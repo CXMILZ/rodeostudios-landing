@@ -100,6 +100,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 900);
   }
 
+  
+  /* 5B. AURA ESMERALDA FOCAL AL SCROLLEAR EN MÓVIL/TABLET */
+  const focusTargets = document.querySelectorAll(".service-node, .achievement-item, .specialty-atmosphere");
+  if (focusTargets.length > 0 && "IntersectionObserver" in window) {
+    const focusObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        entry.target.classList.toggle("scroll-focus", entry.isIntersecting);
+      });
+    }, { rootMargin: "-32% 0px -32% 0px", threshold: 0.1 });
+    focusTargets.forEach(el => focusObserver.observe(el));
+  }
+
   /* 6. FILTROS DE CATEGORÍA EN TIENDA / SERVICIOS */
   const filterPills = document.querySelectorAll('.filter-pill');
   const serviceNodes = document.querySelectorAll('.service-node');

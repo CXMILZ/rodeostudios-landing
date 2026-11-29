@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RODEO STUDIOS (rodeo.lat) — SISTEMA DE DISEÑO OBSIDIAN + AURA ESMERALDA SUTIL
+   RODEO STUDIOS (rodeo.lat) — SISTEMA DE DISEÑO OBSIDIAN + AURA ESMERALDA FOCAL
    ========================================================================== */
 
 :root {
@@ -8,7 +8,8 @@
   --text-secondary: rgba(255, 255, 255, 0.72);
   --text-muted: rgba(255, 255, 255, 0.45);
   --emerald: #10b981;
-  --emerald-soft: rgba(16, 185, 129, 0.16);
+  --emerald-mint: #34d399;
+  --emerald-soft: rgba(16, 185, 129, 0.14);
   --emerald-aura: rgba(16, 185, 129, 0.28);
   --hairline: rgba(255, 255, 255, 0.08);
   --font-main: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
@@ -33,8 +34,8 @@ html {
 body {
   background-color: var(--bg-primary);
   background-image:
-    radial-gradient(circle at 86% 10%, rgba(255, 255, 255, 0.035) 0%, transparent 45%),
-    radial-gradient(circle at 14% 65%, rgba(16, 185, 129, 0.03) 0%, transparent 52%);
+    radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.11) 0%, transparent 42%),
+    radial-gradient(circle at 85% 92%, rgba(16, 185, 129, 0.06) 0%, transparent 45%);
   min-height: 100vh;
   overflow-x: hidden;
   position: relative;
@@ -69,7 +70,7 @@ body {
 .preloader-logo {
   width: 96px;
   height: auto;
-  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.14));
+  filter: drop-shadow(0 0 18px rgba(16, 185, 129, 0.2));
   animation: pulseLogo 1.4s ease-in-out infinite alternate;
 }
 
@@ -144,11 +145,11 @@ body {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-secondary);
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(5, 5, 7, 0.96), rgba(255, 255, 255, 0.03));
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.04), rgba(5, 5, 7, 0.96), rgba(16, 185, 129, 0.04));
 }
 
 /* ==========================================================================
-   HEADER Y NAVEGACIÓN (LOGO COMPLETO ANCLADO ARRIBA DEL MENÚ)
+   HEADER Y NAVEGACIÓN
    ========================================================================== */
 .site-header {
   position: sticky;
@@ -192,13 +193,13 @@ body {
   height: 38px;
   width: auto;
   display: block;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.12));
+  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.16));
   transition: height 0.35s var(--ease-cinematic), filter 0.35s ease;
 }
 
 .nav-logo-wrap:hover img,
-.nav-logo-wrap:hover svg {
-  filter: drop-shadow(0 0 14px var(--emerald-aura));
+.nav-logo-wrap:active img {
+  filter: drop-shadow(0 0 16px var(--emerald-aura));
 }
 
 .site-header.scrolled .nav-logo-wrap img,
@@ -250,7 +251,7 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   bottom: -2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 14px;
+  width: 16px;
   height: 2px;
   border-radius: 99px;
   background: var(--emerald);
@@ -300,7 +301,7 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   position: fixed;
   inset: 0;
   z-index: 190;
-  background: rgba(5, 5, 7, 0.72);
+  background: rgba(5, 5, 7, 0.76);
   backdrop-filter: blur(26px);
   -webkit-backdrop-filter: blur(26px);
   display: flex;
@@ -327,14 +328,19 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   transition: color 0.2s ease, text-shadow 0.25s ease;
 }
 
-.mobile-blur-menu a:hover,
 .mobile-blur-menu a.active {
+  color: var(--emerald-mint);
+  text-shadow: 0 0 22px rgba(16, 185, 129, 0.35);
+}
+
+.mobile-blur-menu a:hover,
+.mobile-blur-menu a:active {
   color: #ffffff;
   text-shadow: 0 0 22px var(--emerald-aura);
 }
 
 /* ==========================================================================
-   BOTONES (MONOCROMO CON RESPLANDOR BLURRY ESMERALDA AL HOVER)
+   BOTONES (MONOCROMO CON RESPLANDOR BLURRY ESMERALDA AL HOVER Y TOQUE)
    ========================================================================== */
 .btn-primary {
   display: inline-flex;
@@ -350,15 +356,14 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   text-decoration: none;
   border: none;
   cursor: pointer;
-  box-shadow: 0 10px 28px rgba(255, 255, 255, 0.08);
-  transition: transform 0.28s var(--ease-cinematic), box-shadow 0.35s ease, background 0.25s ease;
+  box-shadow: 0 8px 26px rgba(16, 185, 129, 0.14);
+  transition: transform 0.25s var(--ease-cinematic), box-shadow 0.3s ease;
 }
 
-.btn-primary:hover {
-  transform: translateY(-2px);
-  background: #ffffff;
-  color: #050507;
-  box-shadow: 0 0 28px var(--emerald-aura), 0 10px 24px rgba(0, 0, 0, 0.5);
+.btn-primary:hover,
+.btn-primary:active {
+  transform: translateY(-2px) scale(0.99);
+  box-shadow: 0 0 30px rgba(16, 185, 129, 0.38), 0 10px 24px rgba(0, 0, 0, 0.5);
 }
 
 .btn-ghost {
@@ -374,18 +379,19 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   text-decoration: none;
   border: 1px solid rgba(255, 255, 255, 0.12);
   cursor: pointer;
-  transition: transform 0.28s var(--ease-cinematic), background 0.3s ease, border-color 0.3s ease, box-shadow 0.35s ease;
+  transition: transform 0.25s var(--ease-cinematic), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.btn-ghost:hover {
+.btn-ghost:hover,
+.btn-ghost:active {
   transform: translateY(-2px);
-  background: rgba(16, 185, 129, 0.08);
-  border-color: rgba(16, 185, 129, 0.35);
-  box-shadow: 0 0 24px rgba(16, 185, 129, 0.18);
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.22);
 }
 
 /* ==========================================================================
-   HERO DEL HOME (LOGO ÍNTEGRO + FONDO SEMI-BLUR A NEGRO)
+   HERO DEL HOME
    ========================================================================== */
 .hero-section {
   position: relative;
@@ -420,12 +426,8 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   height: auto;
   margin-bottom: 24px;
   will-change: transform, opacity;
-  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.14));
+  filter: drop-shadow(0 0 24px rgba(16, 185, 129, 0.24));
   transition: filter 0.35s ease;
-}
-
-.hero-intro-logo:hover {
-  filter: drop-shadow(0 0 26px var(--emerald-aura));
 }
 
 .hero-title {
@@ -443,7 +445,7 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   font-size: clamp(1.15rem, 2.8vw, 1.65rem);
   font-weight: 500;
   letter-spacing: -0.02em;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.88);
   margin-bottom: 20px;
 }
 
@@ -463,7 +465,7 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
 }
 
 /* ==========================================================================
-   SECCIONES ABIERTAS (SIN CAJAS RÍGIDAS)
+   SECCIONES ABIERTAS
    ========================================================================== */
 .section-wrap {
   position: relative;
@@ -479,7 +481,7 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--emerald-mint);
   margin-bottom: 10px;
 }
 
@@ -516,16 +518,17 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   position: absolute;
   top: 0;
   left: 0;
-  width: 28px;
+  width: 30px;
   height: 2px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.45), transparent);
-  transition: background 0.3s ease, box-shadow 0.3s ease, width 0.3s ease;
+  background: linear-gradient(90deg, var(--emerald), transparent);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+  transition: width 0.35s ease, box-shadow 0.35s ease;
 }
 
-.achievement-item:hover::before {
-  width: 44px;
-  background: linear-gradient(90deg, var(--emerald), transparent);
-  box-shadow: 0 0 12px var(--emerald-aura);
+.achievement-item:hover::before,
+.achievement-item.scroll-focus::before {
+  width: 52px;
+  box-shadow: 0 0 14px var(--emerald-aura);
 }
 
 .achievement-number {
@@ -546,23 +549,24 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   position: relative;
   padding: 56px 36px;
   border-radius: 32px;
-  background: radial-gradient(120% 100% at 10% 0%, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 55%, rgba(5, 5, 7, 0) 100%);
+  background: radial-gradient(120% 100% at 10% 0%, rgba(16, 185, 129, 0.06) 0%, rgba(255, 255, 255, 0.02) 55%, rgba(5, 5, 7, 0) 100%);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  transition: box-shadow 0.4s ease;
+  transition: box-shadow 0.45s ease;
 }
 
-.specialty-atmosphere:hover {
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(16, 185, 129, 0.07);
+.specialty-atmosphere:hover,
+.specialty-atmosphere.scroll-focus {
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 42px rgba(16, 185, 129, 0.11);
 }
 
 .store-invite {
   text-align: center;
   padding: 64px 24px;
-  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.03) 0%, transparent 68%);
+  background: radial-gradient(circle at center, rgba(16, 185, 129, 0.05) 0%, transparent 68%);
 }
 
 /* ==========================================================================
-   TIENDA / SERVICIOS (HOVER CON AURA ESMERALDA DIFUMINADA)
+   TIENDA / SERVICIOS (HOVER EN PC + SCROLL-FOCUS AUTOMÁTICO EN MÓVIL/TABLET)
    ========================================================================== */
 .filter-bar {
   display: flex;
@@ -584,18 +588,20 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   transition: background 0.25s ease, color 0.25s ease, box-shadow 0.3s ease, border-color 0.25s ease;
 }
 
-.filter-pill:hover {
+.filter-pill:hover,
+.filter-pill:active {
   color: var(--text-main);
-  background: rgba(16, 185, 129, 0.08);
-  border-color: rgba(16, 185, 129, 0.25);
-  box-shadow: 0 0 18px rgba(16, 185, 129, 0.16);
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.28);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.18);
 }
 
 .filter-pill.active {
   background: #ffffff;
   color: #050507;
   font-weight: 600;
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.26);
 }
 
 .services-flow {
@@ -612,13 +618,15 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   padding: 26px 24px;
   border-radius: 26px;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.04) 0%, rgba(5, 5, 7, 0) 100%);
-  transition: transform 0.32s var(--ease-cinematic), background 0.35s ease, box-shadow 0.35s ease;
+  transition: transform 0.35s var(--ease-cinematic), background 0.4s ease, box-shadow 0.4s ease;
 }
 
-.service-node:hover {
+.service-node:hover,
+.service-node.scroll-focus,
+.service-node:active {
   transform: translateY(-4px);
-  background: linear-gradient(160deg, rgba(16, 185, 129, 0.07) 0%, rgba(255, 255, 255, 0.02) 60%, rgba(5, 5, 7, 0) 100%);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 32px rgba(16, 185, 129, 0.12);
+  background: linear-gradient(160deg, rgba(16, 185, 129, 0.08) 0%, rgba(255, 255, 255, 0.02) 60%, rgba(5, 5, 7, 0) 100%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 34px rgba(16, 185, 129, 0.15);
 }
 
 .service-vector {
@@ -633,9 +641,11 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   transition: background 0.35s ease, box-shadow 0.35s ease;
 }
 
-.service-node:hover .service-vector {
-  background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.18), rgba(255, 255, 255, 0.03));
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.22);
+.service-node:hover .service-vector,
+.service-node.scroll-focus .service-vector,
+.service-node:active .service-vector {
+  background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.2), rgba(255, 255, 255, 0.03));
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.25);
 }
 
 .service-tag {
@@ -645,11 +655,13 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   color: var(--text-muted);
   margin-bottom: 6px;
   font-weight: 600;
-  transition: color 0.3s ease;
+  transition: color 0.35s ease;
 }
 
-.service-node:hover .service-tag {
-  color: #6ee7b7;
+.service-node:hover .service-tag,
+.service-node.scroll-focus .service-tag,
+.service-node:active .service-tag {
+  color: var(--emerald-mint);
 }
 
 .service-node h3 {
@@ -757,13 +769,14 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 20px rgba(16, 185, 129, 0.18);
   transition: transform 0.25s ease, box-shadow 0.3s ease;
 }
 
-.ai-launcher:hover {
+.ai-launcher:hover,
+.ai-launcher:active {
   transform: translateY(-2px);
-  box-shadow: 0 0 24px var(--emerald-aura), 0 12px 28px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 26px var(--emerald-aura), 0 12px 28px rgba(0, 0, 0, 0.7);
 }
 
 .ai-status-dot {
@@ -888,7 +901,8 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
 }
 
-.ai-chip:hover {
+.ai-chip:hover,
+.ai-chip:active {
   color: #ffffff;
   border-color: rgba(16, 185, 129, 0.35);
   box-shadow: 0 0 14px rgba(16, 185, 129, 0.18);
@@ -926,7 +940,8 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   transition: box-shadow 0.25s ease;
 }
 
-.ai-input-row button:hover {
+.ai-input-row button:hover,
+.ai-input-row button:active {
   box-shadow: 0 0 16px var(--emerald-aura);
 }
 
@@ -969,7 +984,8 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   transition: color 0.25s ease, text-shadow 0.25s ease;
 }
 
-.footer-links a:hover {
+.footer-links a:hover,
+.footer-links a:active {
   color: #ffffff;
   text-shadow: 0 0 14px var(--emerald-aura);
 }
