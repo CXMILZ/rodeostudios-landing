@@ -34,8 +34,8 @@ html {
 body {
   background-color: var(--bg-primary);
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.11) 0%, transparent 42%),
-    radial-gradient(circle at 85% 92%, rgba(16, 185, 129, 0.06) 0%, transparent 45%);
+    radial-gradient(circle at 90% 12%, rgba(16, 185, 129, 0.075) 0%, transparent 44%),
+    radial-gradient(circle at 10% 78%, rgba(16, 185, 129, 0.055) 0%, transparent 48%);
   min-height: 100vh;
   overflow-x: hidden;
   position: relative;
@@ -481,7 +481,7 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--emerald-mint);
+  color: rgba(255, 255, 255, 0.58);
   margin-bottom: 10px;
 }
 
