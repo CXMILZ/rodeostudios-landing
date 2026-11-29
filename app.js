@@ -1,20 +1,17 @@
 /* ==========================================================================
-   RODEO STUDIOS (rodeo.lat) — LÓGICA PRINCIPAL E INTERACTIVIDAD
+   RODEO STUDIOS (rodeo.lat) — LÓGICA PRINCIPAL E INTERACTIVIDAD (OPTIMIZADO)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
   const WHATSAPP_NUMBER = '573011466458';
 
-  /* 1. PRELOADER CINEMÁTICO */
+  /* 1. PRELOADER INSTANTÁNEO */
   const preloader = document.getElementById('preloader');
   if (preloader) {
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        preloader.classList.add('hidden');
-      }, 650);
+    requestAnimationFrame(() => {
+      setTimeout(() => preloader.classList.add('hidden'), 180);
     });
-    // Respaldo de seguridad por si alguna imagen tarda
-    setTimeout(() => preloader.classList.add('hidden'), 2400);
+    setTimeout(() => preloader.classList.add('hidden'), 500);
   }
 
   /* 2. TOP BANNER ROTATIVO DE IMÁGENES */
@@ -33,8 +30,6 @@ document.addEventListener('DOMContentLoaded', () => {
   /* 3. HEADER SCROLL & ENCOGIMIENTO DEL LOGO HERO */
   const siteHeader = document.getElementById('siteHeader');
   const heroLogo = document.getElementById('heroIntroLogo');
-  const orb1 = document.querySelector('.orb-1');
-  const orb2 = document.querySelector('.orb-2');
 
   const handleScroll = () => {
     const scrollY = window.scrollY;
@@ -55,12 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const opacity = 1 - progress * 0.95;
       heroLogo.style.transform = `translateY(${translateY}px) scale(${scale})`;
       heroLogo.style.opacity = Math.max(opacity, 0);
-    }
-
-    // Movimiento suave de degradados ambientales con el scroll
-    if (orb1 && orb2) {
-      orb1.style.transform = `translate3d(0, ${scrollY * 0.12}px, 0)`;
-      orb2.style.transform = `translate3d(0, ${-scrollY * 0.08}px, 0)`;
     }
   };
 
@@ -87,19 +76,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 5. SCROLL REVEAL (APARICIÓN PROGRESIVA SIN POPS BRUSCOS) */
+  /* 5. SCROLL REVEAL ULTRARRÁPIDO (SIN RETRASOS EN MÓVIL/TABLET) */
   const revealElements = document.querySelectorAll('.reveal');
   if (revealElements.length > 0) {
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.01, rootMargin: '0px 0px 140px 0px' });
 
-    revealElements.forEach(el => revealObserver.observe(el));
+      revealElements.forEach(el => revealObserver.observe(el));
+    } else {
+      revealElements.forEach(el => el.classList.add('visible'));
+    }
+
+    // Respaldo para asegurar que ningún bloque quede invisible
+    setTimeout(() => {
+      revealElements.forEach(el => el.classList.add('visible'));
+    }, 900);
   }
 
   /* 6. FILTROS DE CATEGORÍA EN TIENDA / SERVICIOS */
@@ -117,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const itemCat = node.getAttribute('data-category');
           if (category === 'all' || itemCat === category) {
             node.style.display = 'flex';
-            requestAnimationFrame(() => node.classList.add('visible'));
+            node.classList.add('visible');
           } else {
             node.style.display = 'none';
           }
@@ -185,7 +183,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* 10. ASISTENTE RODEO (LISTO PARA CONECTAR GEMINI API + BLOQUEO 3 STRIKES) */
-  // Cuando conectes tu Cloudflare Worker con Gemini API, pega aquí su URL:
   const AI_ENDPOINT_URL = '';
 
   const aiLauncher = document.getElementById('aiLauncher');
@@ -224,15 +221,13 @@ document.addEventListener('DOMContentLoaded', () => {
     aiInput.placeholder = 'Chat suspendido.';
   }
 
-  // Filtro anti-abuso y temas externos (blindaje local + backend)
   const isAbusiveOrOffTopic = (text) => {
     const lower = text.toLowerCase();
-    const badWords = ['gonorrea', 'hijueputa', 'malparido', 'pirobo', 'estupido', 'idiota', 'imbecil', 'mierda', 'puta', 'verga', 'marica'];
+    const badWords = ['gonorrea', 'hijueputa', 'malparido', 'pirobo', 'estupido', 'idiota', 'imbecil', 'mierda', 'puta', 'verga'];
     const offTopic = ['python', 'javascript', 'html', 'css', 'código', 'codigo', 'tarea', 'ensayo', 'receta', 'ecuacion', 'matematica', 'traduce', 'hackear'];
     return badWords.some(w => lower.includes(w)) || offTopic.some(w => lower.includes(w));
   };
 
-  // Motor de asesoría comercial Rodeo (respaldo inteligente mientras conectas Gemini API)
   const getRodeoAdvice = (query) => {
     const q = query.toLowerCase();
 
@@ -277,7 +272,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // Si en el futuro conectas tu Cloudflare Worker con Gemini API:
     if (AI_ENDPOINT_URL) {
       try {
         const res = await fetch(AI_ENDPOINT_URL, {
@@ -299,7 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setTimeout(() => {
       appendMessage(getRodeoAdvice(text), 'bot');
-    }, 380);
+    }, 280);
   };
 
   if (aiLauncher && aiPanel) {
