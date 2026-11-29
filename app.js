@@ -109,28 +109,150 @@ document.addEventListener('DOMContentLoaded', () => {
     focusTargets.forEach(el => focusObserver.observe(el));
   }
 
-  /* 6. FILTROS DE CATEGORÍA EN TIENDA / SERVICIOS */
+  /* 6. FILTROS, BUSCADOR Y SELECCIÓN MÚLTIPLE EN TIENDA */
   const filterPills = document.querySelectorAll('.filter-pill');
   const serviceNodes = document.querySelectorAll('.service-node');
+  const searchInput = document.getElementById('tiendaSearchInput');
+  const resultCount = document.getElementById('tiendaResultCount');
+  const servicesFlow = document.querySelector('.services-flow');
+  const quoteTray = document.getElementById('quoteTray');
+  const quoteTrayCount = document.getElementById('quoteTrayCount');
+  const quoteTrayList = document.getElementById('quoteTrayList');
+  const quoteTrayClear = document.getElementById('quoteTrayClear');
+  const quoteTraySend = document.getElementById('quoteTraySend');
 
-  if (filterPills.length > 0 && serviceNodes.length > 0) {
-    filterPills.forEach(pill => {
-      pill.addEventListener('click', () => {
-        filterPills.forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
+  if (serviceNodes.length > 0 && servicesFlow) {
+    let activeCategory = 'all';
+    let searchTerm = '';
+    const selectedServices = new Set();
 
-        const category = pill.getAttribute('data-filter');
-        serviceNodes.forEach(node => {
-          const itemCat = node.getAttribute('data-category');
-          if (category === 'all' || itemCat === category) {
-            node.style.display = 'flex';
-            node.classList.add('visible');
+    serviceNodes.forEach((node) => {
+      const titleEl = node.querySelector('h3');
+      const quoteLink = node.querySelector('a.btn-ghost');
+      const serviceName = titleEl ? titleEl.textContent.trim() : 'Servicio';
+
+      if (quoteLink && !node.querySelector('.tienda-select-btn')) {
+        const actionsWrap = document.createElement('div');
+        actionsWrap.className = 'service-node-actions';
+
+        const selectBtn = document.createElement('button');
+        selectBtn.type = 'button';
+        selectBtn.className = 'tienda-select-btn';
+        selectBtn.textContent = '+ Agregar';
+        selectBtn.setAttribute('aria-label', `Agregar ${serviceName} a la cotización`);
+
+        selectBtn.addEventListener('click', () => {
+          if (selectedServices.has(serviceName)) {
+            selectedServices.delete(serviceName);
+            node.classList.remove('is-selected');
+            selectBtn.textContent = '+ Agregar';
           } else {
-            node.style.display = 'none';
+            selectedServices.add(serviceName);
+            node.classList.add('is-selected');
+            selectBtn.textContent = 'Agregado ✓';
           }
+          updateQuoteTray();
         });
+
+        quoteLink.parentNode.insertBefore(actionsWrap, quoteLink);
+        actionsWrap.appendChild(quoteLink);
+        actionsWrap.appendChild(selectBtn);
+      }
+    });
+
+    const updateQuoteTray = () => {
+      if (!quoteTray || !quoteTrayCount || !quoteTrayList || !quoteTraySend) return;
+      const list = Array.from(selectedServices);
+
+      if (list.length === 0) {
+        quoteTray.classList.remove('visible');
+        quoteTraySend.setAttribute('href', '#');
+        return;
+      }
+
+      quoteTray.classList.add('visible');
+      quoteTrayCount.textContent = `${list.length} ${list.length === 1 ? 'servicio seleccionado' : 'servicios seleccionados'}`;
+      quoteTrayList.textContent = list.join(' • ');
+
+      const text = `Hola Rodeo Studios, quiero cotizar los siguientes servicios:\n${list.map((s) => `- ${s}`).join('\n')}`;
+      quoteTraySend.setAttribute('href', `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`);
+    };
+
+    const applyTiendaFilters = () => {
+      const normalizedQuery = searchTerm
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+      let visibleCount = 0;
+
+      serviceNodes.forEach((node) => {
+        const itemCat = node.getAttribute('data-category');
+        const rawText = node.textContent || '';
+        const normalizedText = rawText
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+
+        const matchesCategory = activeCategory === 'all' || itemCat === activeCategory;
+        const matchesSearch = !normalizedQuery || normalizedText.includes(normalizedQuery);
+
+        if (matchesCategory && matchesSearch) {
+          node.style.display = 'flex';
+          node.classList.add('visible');
+          visibleCount += 1;
+        } else {
+          node.style.display = 'none';
+        }
+      });
+
+      let emptyBox = servicesFlow.querySelector('.tienda-empty-msg');
+      if (visibleCount === 0) {
+        if (!emptyBox) {
+          emptyBox = document.createElement('div');
+          emptyBox.className = 'tienda-empty-msg';
+          emptyBox.textContent = 'No hay servicios que coincidan con ese filtro o búsqueda.';
+          servicesFlow.appendChild(emptyBox);
+        }
+      } else if (emptyBox) {
+        emptyBox.remove();
+      }
+
+      if (resultCount) {
+        resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'servicio' : 'servicios'}`;
+      }
+    };
+
+    filterPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        activeCategory = pill.getAttribute('data-filter') || 'all';
+        applyTiendaFilters();
       });
     });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchTerm = e.target.value || '';
+        applyTiendaFilters();
+      });
+    }
+
+    if (quoteTrayClear) {
+      quoteTrayClear.addEventListener('click', () => {
+        selectedServices.clear();
+        serviceNodes.forEach((node) => {
+          node.classList.remove('is-selected');
+          const btn = node.querySelector('.tienda-select-btn');
+          if (btn) btn.textContent = '+ Agregar';
+        });
+        updateQuoteTray();
+      });
+    }
+
+    applyTiendaFilters();
   }
 
   /* 7. PRESELECCIÓN AUTOMÁTICA DE SERVICIO EN COTIZAR.HTML */
@@ -192,7 +314,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* 10. ASISTENTE RODEO — DIRECTOR CREATIVO INTELIGENTE + CIERRE WHATSAPP */
-  // Cuando despliegues tu Cloudflare Worker con Gemini API, pega su URL aquí:
   const AI_ENDPOINT_URL = 'https://rodeo-ai-brain.somosrodeostudios.workers.dev';
 
   const aiLauncher = document.getElementById('aiLauncher');
@@ -206,7 +327,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const STRIKE_KEY = 'rodeo_ai_strikes_v1';
   const BLOCK_KEY = 'rodeo_ai_blocked_v1';
 
-  // Memoria de sesión para dar continuidad real a la charla
   const sessionMemory = {
     sector: null,
     recommendedPack: null,
@@ -282,14 +402,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const getRodeoSmartAdvice = (query) => {
     const q = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-    // Saludos naturales
     if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|quiubo|parce)\b/.test(q) && q.length < 28) {
       return {
         reply: '¡Qué más! Bienvenido a Rodeo Studios. Cuéntame qué proyecto tienes en mente o de qué trata tu marca y te armo la ruta audiovisual o digital ideal.'
       };
     }
 
-    // Gastronomía / Restaurantes / Bares / Cafés
     if (/(restaurante|comida|hamburguesa|pizza|cafe|bar|gastronomia|plato|licor|bebida)/.test(q)) {
       sessionMemory.sector = 'Gastronomía y Bares';
       sessionMemory.recommendedPack = 'Combo Gastronomía (Fotoproducto + Reels verticales + Flyer promo)';
@@ -299,7 +417,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Eventos (Nuestra especialidad)
     if (/(evento|15|quince|boda|matrimonio|grado|fiesta|concierto|festival|congreso|empresarial|aftermovie)/.test(q)) {
       sessionMemory.sector = 'Eventos y Aftermovies';
       sessionMemory.recommendedPack = 'Cobertura Integral de Evento (Foto + Video + Aftermovie + Drone)';
@@ -309,7 +426,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Moda / Ropa / Marcas / E-commerce
     if (/(ropa|moda|tienda|marca|catalogo|ecommerce|producto|cosmetico|joyeria|emprendimiento)/.test(q)) {
       sessionMemory.sector = 'Moda y Comercio';
       sessionMemory.recommendedPack = 'Lanzamiento de Marca (Fotografía Catálogo + Reels + Web/E-commerce)';
@@ -319,7 +435,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Artistas / Música / Podcast / Creadores
     if (/(musica|cancion|videoclip|artista|cantante|dj|podcast|youtube|stream|streaming|transmision)/.test(q)) {
       sessionMemory.sector = 'Música, Podcast y Streaming';
       sessionMemory.recommendedPack = 'Producción Musical / Podcast / Streaming Multicámara';
@@ -329,7 +444,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Inmobiliaria / Finca raíz / Turismo / Drones
     if (/(inmobiliaria|lote|finca|casa|hotel|turismo|glamping|drone|aereo|construccion)/.test(q)) {
       sessionMemory.sector = 'Inmobiliaria, Turismo y Drone';
       sessionMemory.recommendedPack = 'Producción Aérea con Drone + Video Recorrido + Fotografía';
@@ -339,7 +453,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Diseño / Branding / Logos / Flyers
     if (/(logo|identidad|branding|diseno|flyer|poster|pendon|redise)/.test(q)) {
       sessionMemory.sector = 'Identidad Visual y Diseño';
       sessionMemory.recommendedPack = 'Identidad de Marca + Piezas Gráficas';
@@ -349,7 +462,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Edición externa / Google Drive
     if (/(drive|material|editar|edicion|crudo|mandar|enviar|archivo)/.test(q)) {
       return {
         reply: 'Si ya grabaste tu material y quieres que nosotros lo editemos con nivel cinematográfico: súbelo a una carpeta en Google Drive, activa el permiso "Cualquier persona con el enlace (Lector)" y pégalo en nuestra sección Cotizar. Nosotros nos encargamos del montaje, color y sonido.',
@@ -357,7 +469,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Precios / Cotización / Cierre
     if (/(precio|cuanto|vale|costo|tarifa|cotiz|presupuesto|paquete|combo)/.test(q)) {
       const ref = sessionMemory.recommendedPack
         ? `Basado en lo que hablamos (${sessionMemory.recommendedPack}), `
@@ -368,7 +479,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Productos físicos / NFC
     if (/(fisico|nfc|tarjeta|merch|camiseta)/.test(q)) {
       return {
         reply: 'Nuestra línea física oficial (como tarjetas inteligentes NFC y artículos de estudio) está en fase final de producción y saldrá muy pronto en la pestaña Productos. Mientras tanto, todos nuestros servicios digitales y audiovisuales están activos.',
@@ -376,7 +486,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Ubicación / Quiénes son
     if (/(donde|ubicados|acacias|meta|villavicencio|quienes|milo)/.test(q)) {
       return {
         reply: 'Estamos ubicados en Acacías, Meta (Colombia), dirigidos por Milo, y operamos proyectos audiovisuales, eventos y soluciones digitales en toda la región y a nivel remoto con entrega por Drive.',
@@ -384,7 +493,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // Respuesta abierta inteligente
     return {
       reply: 'En Rodeo Studios cubrimos Fotografía, Video (Reels, Aftermovies, Comerciales, Motion Graphics, Podcast), Diseño de Marca, Drones, Streaming y Web/E-commerce. Cuéntame: ¿es para un negocio, un evento o una marca personal?',
       cta: sessionMemory.recommendedPack ? buildWhatsappCta(sessionMemory.recommendedPack) : null
@@ -417,7 +525,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const typingNode = showTypingIndicator();
 
-    // Si conectas tu Cloudflare Worker con Gemini API real:
     if (AI_ENDPOINT_URL) {
       try {
         const res = await fetch(AI_ENDPOINT_URL, {
