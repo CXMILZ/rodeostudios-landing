@@ -10,12 +10,6 @@
 </head>
 <body>
 
-  <!-- LUCES AMBIENTALES EN DEGRADADO -->
-  <div class="ambient-canvas" aria-hidden="true">
-    <div class="ambient-orb orb-1"></div>
-    <div class="ambient-orb orb-2"></div>
-  </div>
-
   <!-- TOP BANNER ROTATIVO DE IMÁGENES -->
   <div class="top-banner-strip" aria-label="Promociones y novedades">
     <div id="bannerTrack" class="banner-track">
@@ -57,229 +51,518 @@
     <a href="cotizar.html">Cotizar</a>
   </div>
 
-  <main class="section-wrap">
-    <span class="section-eyebrow reveal">Tienda de Servicios</span>
-    <h1 class="section-heading reveal">Soluciones creativas a la medida</h1>
-    <p class="section-lead reveal">
-      Selecciona una categoría para explorar nuestros servicios. Cada proyecto se cotiza de forma personalizada según tus objetivos, tiempos y requerimientos técnicos.
-    </p>
-
-    <!-- FILTROS POR CATEGORÍA -->
-    <div class="filter-bar reveal" role="tablist" aria-label="Filtrar servicios">
-      <button type="button" class="filter-pill active" data-filter="all">Todos</button>
-      <button type="button" class="filter-pill" data-filter="fotografia">Fotografía</button>
-      <button type="button" class="filter-pill" data-filter="video">Video</button>
-      <button type="button" class="filter-pill" data-filter="diseno">Diseño</button>
-      <button type="button" class="filter-pill" data-filter="otros">Otros Servicios</button>
+  <main class="section-wrap store-page">
+    <div class="store-hero-row">
+      <div>
+        <span class="section-eyebrow reveal">Catálogo Comercial • Rodeo Studios</span>
+        <h1 class="section-heading reveal">Soluciones creativas a la medida</h1>
+        <p class="section-lead reveal">
+          Explora por categoría, busca lo que necesitas o arma tu selección para cotizar a medida según tiempos, alcance y formato.
+        </p>
+      </div>
     </div>
 
-    <!-- GRID ORGÁNICO DE SERVICIOS (SIN PRECIOS, BOTONES SIN FLECHAS) -->
-    <div class="services-flow">
+    <!-- BARRA DE FILTROS + BUSCADOR + CONTADOR -->
+    <div class="store-toolbar reveal">
+      <div class="filter-bar" role="tablist" aria-label="Filtrar servicios">
+        <button type="button" class="filter-pill active" data-filter="all">Todos</button>
+        <button type="button" class="filter-pill" data-filter="fotografia">Fotografía</button>
+        <button type="button" class="filter-pill" data-filter="video">Video</button>
+        <button type="button" class="filter-pill" data-filter="diseno">Diseño</button>
+        <button type="button" class="filter-pill" data-filter="otros">Otros Servicios</button>
+      </div>
+
+      <div class="store-controls-right">
+        <input
+          id="storeSearch"
+          type="search"
+          class="store-search"
+          placeholder="Buscar servicio (ej. reel, drone, logo, 15 años)..."
+          aria-label="Buscar servicio en la tienda"
+        />
+        <span id="storeCount" class="store-count" aria-live="polite">20 servicios</span>
+      </div>
+    </div>
+
+    <!-- GRID E-COMMERCE DE SERVICIOS -->
+    <div class="services-flow" id="storeGrid">
 
       <!-- ==================== FOTOGRAFÍA ==================== -->
-      <article class="service-node reveal" data-category="fotografia">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/><circle cx="12" cy="10" r="1.5" stroke="#fff"/></svg>
+      <article class="service-node reveal" data-category="fotografia" data-service="Fotografia 15 Anos" data-title="15 Años">
+        <div class="store-card-media">
+          <span class="store-badge">Presencial</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/><circle cx="12" cy="10" r="1.5" stroke="#fff"/></svg>
+          </div>
+          <span class="store-spec-pill">Alta resolución</span>
         </div>
-        <span class="service-tag">Fotografía</span>
-        <h3>15 Años</h3>
-        <p>Retratos editoriales y cobertura completa de celebración con dirección de arte, iluminación controlada y entrega en alta resolución.</p>
-        <a href="cotizar.html?servicio=Fotografia%2015%20Anos" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Fotografía</span>
+          <h3>15 Años</h3>
+          <p class="store-summary">Retratos editoriales y cobertura completa con dirección de arte e iluminación controlada.</p>
+          <ul class="store-meta-list">
+            <li><span>Modalidad</span><strong>Sesión + Evento</strong></li>
+            <li><span>Entrega</span><strong>Galería digital HD</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Fotografia 15 Anos">Agregar</button>
+          <a href="cotizar.html?servicio=Fotografia%2015%20Anos" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="fotografia">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><circle cx="9.5" cy="12" r="5"/><circle cx="14.5" cy="12" r="5" stroke="#ffffff"/></svg>
+      <article class="service-node reveal" data-category="fotografia" data-service="Fotografia Bodas" data-title="Bodas">
+        <div class="store-card-media">
+          <span class="store-badge">Presencial</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><circle cx="9.5" cy="12" r="5"/><circle cx="14.5" cy="12" r="5" stroke="#ffffff"/></svg>
+          </div>
+          <span class="store-spec-pill">Narrativa real</span>
         </div>
-        <span class="service-tag">Fotografía</span>
-        <h3>Bodas</h3>
-        <p>Narrativa documental y estética cinematográfica para capturar cada instante real de la ceremonia y recepción.</p>
-        <a href="cotizar.html?servicio=Fotografia%20Bodas" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Fotografía</span>
+          <h3>Bodas</h3>
+          <p class="store-summary">Cobertura documental y estética cinematográfica para ceremonia, pareja y recepción.</p>
+          <ul class="store-meta-list">
+            <li><span>Cobertura</span><strong>Jornada adaptable</strong></li>
+            <li><span>Estilo</span><strong>Editorial &amp; Real</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Fotografia Bodas">Agregar</button>
+          <a href="cotizar.html?servicio=Fotografia%20Bodas" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="fotografia">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="12" r="3.5" stroke="#fff"/></svg>
+      <article class="service-node reveal" data-category="fotografia" data-service="Eventos" data-title="Eventos">
+        <div class="store-card-media">
+          <span class="store-badge">Presencial</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="12" r="3.5" stroke="#fff"/></svg>
+          </div>
+          <span class="store-spec-pill">Entrega ágil</span>
         </div>
-        <span class="service-tag">Fotografía</span>
-        <h3>Eventos</h3>
-        <p>Registro profesional de eventos nocturnos, corporativos, lanzamientos de marca y conciertos con entrega ágil para prensa y redes.</p>
-        <a href="cotizar.html?servicio=Eventos" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Fotografía</span>
+          <h3>Eventos</h3>
+          <p class="store-summary">Registro ágil de eventos nocturnos, lanzamientos, conciertos y encuentros corporativos.</p>
+          <ul class="store-meta-list">
+            <li><span>Enfoque</span><strong>Prensa, redes &amp; marca</strong></li>
+            <li><span>Formato</span><strong>Color calibrado</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Eventos">Agregar</button>
+          <a href="cotizar.html?servicio=Eventos" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="fotografia">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M12 20c4.4 0 8-3.6 8-8 0-3.2-1.9-6-4.7-7.3"/><path d="M12 4c-4.4 0-8 3.6-8 8 0 3.2 1.9 6 4.7 7.3" stroke="#ffffff"/><circle cx="12" cy="12" r="2.5"/></svg>
+      <article class="service-node reveal" data-category="fotografia" data-service="Fotografia Maternidad" data-title="Maternidad">
+        <div class="store-card-media">
+          <span class="store-badge">Estudio / Exterior</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M12 20c4.4 0 8-3.6 8-8 0-3.2-1.9-6-4.7-7.3"/><path d="M12 4c-4.4 0-8 3.6-8 8 0 3.2 1.9 6 4.7 7.3" stroke="#ffffff"/><circle cx="12" cy="12" r="2.5"/></svg>
+          </div>
+          <span class="store-spec-pill">Retoque fino</span>
         </div>
-        <span class="service-tag">Fotografía</span>
-        <h3>Maternidad</h3>
-        <p>Sesiones íntimas en estudio o locación natural con estética cálida, dirección de poses y retoque fino de piel.</p>
-        <a href="cotizar.html?servicio=Fotografia%20Maternidad" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Fotografía</span>
+          <h3>Maternidad</h3>
+          <p class="store-summary">Sesiones íntimas con iluminación suave, guía de poses y edición cuidada.</p>
+          <ul class="store-meta-list">
+            <li><span>Locación</span><strong>Estudio o exterior</strong></li>
+            <li><span>Incluye</span><strong>Selección curada</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Fotografia Maternidad">Agregar</button>
+          <a href="cotizar.html?servicio=Fotografia%20Maternidad" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="fotografia">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" stroke="#ffffff"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/></svg>
+      <article class="service-node reveal" data-category="fotografia" data-service="Sesiones de Fotos" data-title="Sesiones de Fotos">
+        <div class="store-card-media">
+          <span class="store-badge">Marca / Personal</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" stroke="#ffffff"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/></svg>
+          </div>
+          <span class="store-spec-pill">Dirección visual</span>
         </div>
-        <span class="service-tag">Fotografía</span>
-        <h3>Sesiones de Fotos</h3>
-        <p>Book personal, marca personal, retratos ejecutivos y editoriales urbanos diseñados para destacar tu identidad.</p>
-        <a href="cotizar.html?servicio=Sesiones%20de%20Fotos" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Fotografía</span>
+          <h3>Sesiones de Fotos</h3>
+          <p class="store-summary">Book personal, retratos de marca y editoriales urbanos con identidad definida.</p>
+          <ul class="store-meta-list">
+            <li><span>Ideal para</span><strong>Creadores &amp; perfiles</strong></li>
+            <li><span>Entrega</span><strong>Listas para feed</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Sesiones de Fotos">Agregar</button>
+          <a href="cotizar.html?servicio=Sesiones%20de%20Fotos" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="fotografia">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"/><polyline points="4 7.5 12 12 20 7.5" stroke="#fff"/><line x1="12" y1="12" x2="12" y2="21" stroke="#fff"/></svg>
+      <article class="service-node reveal" data-category="fotografia" data-service="Fotoproducto" data-title="Fotoproducto">
+        <div class="store-card-media">
+          <span class="store-badge">E-commerce &amp; Gastro</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"/><polyline points="4 7.5 12 12 20 7.5" stroke="#fff"/><line x1="12" y1="12" x2="12" y2="21" stroke="#fff"/></svg>
+          </div>
+          <span class="store-spec-pill">Luz de estudio</span>
         </div>
-        <span class="service-tag">Fotografía</span>
-        <h3>Fotoproducto</h3>
-        <p>Fotografía comercial de gastronomía, moda, accesorios y catálogo e-commerce con iluminación de estudio.</p>
-        <a href="cotizar.html?servicio=Fotoproducto" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Fotografía</span>
+          <h3>Fotoproducto</h3>
+          <p class="store-summary">Fotografía comercial de gastronomía, moda, accesorios y catálogo de tienda online.</p>
+          <ul class="store-meta-list">
+            <li><span>Uso</span><strong>Catálogo, menú &amp; web</strong></li>
+            <li><span>Acabado</span><strong>Nitidez comercial</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Fotoproducto">Agregar</button>
+          <a href="cotizar.html?servicio=Fotoproducto" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
       <!-- ==================== VIDEO ==================== -->
-      <article class="service-node reveal" data-category="video">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><polygon points="10 9.5 15 12 10 14.5 10 9.5" stroke="#ffffff"/></svg>
+      <article class="service-node reveal" data-category="video" data-service="Aftermovie" data-title="Aftermovie">
+        <div class="store-card-media">
+          <span class="store-badge">Video • Eventos</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><polygon points="10 9.5 15 12 10 14.5 10 9.5" stroke="#ffffff"/></svg>
+          </div>
+          <span class="store-spec-pill">Sound design</span>
         </div>
-        <span class="service-tag">Video</span>
-        <h3>Aftermovie</h3>
-        <p>Pieza resumen de alto voltaje con montaje rítmico, diseño sonoro inmersivo y colorimetría de cine para revivir tu evento.</p>
-        <a href="cotizar.html?servicio=Aftermovie" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Video</span>
+          <h3>Aftermovie</h3>
+          <p class="store-summary">Resumen cinematográfico con ritmo, mezcla sonora y color para revivir tu evento.</p>
+          <ul class="store-meta-list">
+            <li><span>Formato</span><strong>Horizontal &amp; vertical</strong></li>
+            <li><span>Postpro</span><strong>Color + audio</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Aftermovie">Agregar</button>
+          <a href="cotizar.html?servicio=Aftermovie" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="video">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><polygon points="10.5 9.5 15 12 10.5 14.5 10.5 9.5" stroke="#fff"/></svg>
+      <article class="service-node reveal" data-category="video" data-service="Reel Vertical" data-title="Reel Vertical">
+        <div class="store-card-media">
+          <span class="store-badge">Presencial o Drive</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><polygon points="10.5 9.5 15 12 10.5 14.5 10.5 9.5" stroke="#fff"/></svg>
+          </div>
+          <span class="store-spec-pill">9:16 Reels / TikTok</span>
         </div>
-        <span class="service-tag">Video</span>
-        <h3>Reel Vertical</h3>
-        <p>Grabación y/o edición dinámica para Instagram, TikTok y Shorts con retención visual, subtítulos animados y ritmo viral.</p>
-        <a href="cotizar.html?servicio=Reel%20Vertical" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Video</span>
+          <h3>Reel Vertical</h3>
+          <p class="store-summary">Piezas verticales dinámicas para Reels, TikTok y Shorts con gancho y subtítulos.</p>
+          <ul class="store-meta-list">
+            <li><span>Modalidad</span><strong>Rodaje o edición Drive</strong></li>
+            <li><span>Plataformas</span><strong>IG, TikTok &amp; Shorts</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Reel Vertical">Agregar</button>
+          <a href="cotizar.html?servicio=Reel%20Vertical" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="video">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3V7z"/><polygon points="18 10 22 8 22 16 18 14 18 10" stroke="#ffffff"/></svg>
+      <article class="service-node reveal" data-category="video" data-service="Video Comercial" data-title="Comercial">
+        <div class="store-card-media">
+          <span class="store-badge">Campañas</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3V7z"/><polygon points="18 10 22 8 22 16 18 14 18 10" stroke="#ffffff"/></svg>
+          </div>
+          <span class="store-spec-pill">Spot &amp; Marca</span>
         </div>
-        <span class="service-tag">Video</span>
-        <h3>Comercial</h3>
-        <p>Spots publicitarios y videos corporativos estratégicos diseñados para presentar productos, marcas o campañas con autoridad.</p>
-        <a href="cotizar.html?servicio=Video%20Comercial" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Video</span>
+          <h3>Comercial</h3>
+          <p class="store-summary">Spots publicitarios y piezas corporativas enfocadas en presentar tu oferta con fuerza.</p>
+          <ul class="store-meta-list">
+            <li><span>Alcance</span><strong>Guion, rodaje &amp; corte</strong></li>
+            <li><span>Uso</span><strong>Pauta, web &amp; TV/redes</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Video Comercial">Agregar</button>
+          <a href="cotizar.html?servicio=Video%20Comercial" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="video">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12a4 4 0 0 1 8 0" stroke="#fff"/><circle cx="12" cy="12" r="1.5" fill="#10b981"/></svg>
+      <article class="service-node reveal" data-category="video" data-service="Video Experiencias" data-title="Experiencias">
+        <div class="store-card-media">
+          <span class="store-badge">Turismo &amp; Gastro</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12a4 4 0 0 1 8 0" stroke="#fff"/><circle cx="12" cy="12" r="1.5" fill="#10b981"/></svg>
+          </div>
+          <span class="store-spec-pill">Storytelling</span>
         </div>
-        <span class="service-tag">Video</span>
-        <h3>Experiencias</h3>
-        <p>Contenido sensorial y storytelling en primera persona para hoteles, restaurantes, turismo y marcas de estilo de vida.</p>
-        <a href="cotizar.html?servicio=Video%20Experiencias" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Video</span>
+          <h3>Experiencias</h3>
+          <p class="store-summary">Contenido sensorial en primera persona para hoteles, glampings, cafés y restaurantes.</p>
+          <ul class="store-meta-list">
+            <li><span>Enfoque</span><strong>Ambiente &amp; vivencia</strong></li>
+            <li><span>Entrega</span><strong>Piezas listos para publicar</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Video Experiencias">Agregar</button>
+          <a href="cotizar.html?servicio=Video%20Experiencias" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="video">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17L10 11L14 15L20 7"/><circle cx="20" cy="7" r="2" stroke="#ffffff"/><circle cx="4" cy="17" r="2" stroke="#ffffff"/></svg>
+      <article class="service-node reveal" data-category="video" data-service="Motion Graphics" data-title="Motion Graphics">
+        <div class="store-card-media">
+          <span class="store-badge">Remoto / Drive</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17L10 11L14 15L20 7"/><circle cx="20" cy="7" r="2" stroke="#ffffff"/><circle cx="4" cy="17" r="2" stroke="#ffffff"/></svg>
+          </div>
+          <span class="store-spec-pill">2D / Tipografía</span>
         </div>
-        <span class="service-tag">Video</span>
-        <h3>Motion Graphics</h3>
-        <p>Animación tipográfica, gráficos en movimiento, intros de marca y composición visual avanzada para elevar cualquier pieza.</p>
-        <a href="cotizar.html?servicio=Motion%20Graphics" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Video</span>
+          <h3>Motion Graphics</h3>
+          <p class="store-summary">Animación tipográfica, intros, transiciones y gráficos en movimiento para tu marca.</p>
+          <ul class="store-meta-list">
+            <li><span>Entrega</span><strong>Alpha / MP4 limpio</strong></li>
+            <li><span>Flujo</span><strong>Remoto o integrado</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Motion Graphics">Agregar</button>
+          <a href="cotizar.html?servicio=Motion%20Graphics" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="video">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 11a7 7 0 0 0 14 0" stroke="#fff"/><line x1="12" y1="18" x2="12" y2="21" stroke="#fff"/></svg>
+      <article class="service-node reveal" data-category="video" data-service="Podcast" data-title="Podcast">
+        <div class="store-card-media">
+          <span class="store-badge">Audio &amp; Video</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 11a7 7 0 0 0 14 0" stroke="#fff"/><line x1="12" y1="18" x2="12" y2="21" stroke="#fff"/></svg>
+          </div>
+          <span class="store-spec-pill">Multicámara</span>
         </div>
-        <span class="service-tag">Video</span>
-        <h3>Podcast</h3>
-        <p>Producción multicámara, captura de audio limpio, edición de episodios completos y extracción de clips verticales.</p>
-        <a href="cotizar.html?servicio=Podcast" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Video</span>
+          <h3>Podcast</h3>
+          <p class="store-summary">Grabación multicámara, audio nítido, episodio completo y clips verticales extraídos.</p>
+          <ul class="store-meta-list">
+            <li><span>Incluye</span><strong>Edición + clips</strong></li>
+            <li><span>Formato</span><strong>YouTube &amp; redes</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Podcast">Agregar</button>
+          <a href="cotizar.html?servicio=Podcast" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
       <!-- ==================== DISEÑO ==================== -->
-      <article class="service-node reveal" data-category="diseno">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8" stroke="#fff"/><line x1="8" y1="12" x2="13" y2="12" stroke="#fff"/></svg>
+      <article class="service-node reveal" data-category="diseno" data-service="Manual de Identidad de Marca" data-title="Manuales de Identidad de Marca">
+        <div class="store-card-media">
+          <span class="store-badge">3 Niveles</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8" stroke="#fff"/><line x1="8" y1="12" x2="13" y2="12" stroke="#fff"/></svg>
+          </div>
+          <span class="store-spec-pill">Básico • Inter • Full</span>
         </div>
-        <span class="service-tag">Diseño</span>
-        <h3>Manuales de Identidad de Marca</h3>
-        <p>Disponibles en niveles <strong>Básico, Intermedio y Completo</strong>: estructura visual, paleta cromática, tipografía, usos correctos y aplicaciones.</p>
-        <a href="cotizar.html?servicio=Manual%20de%20Identidad%20de%20Marca" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Diseño</span>
+          <h3>Manuales de Identidad de Marca</h3>
+          <p class="store-summary">Sistema visual en niveles Básico, Intermedio o Completo: color, tipografía y usos.</p>
+          <ul class="store-meta-list">
+            <li><span>Niveles</span><strong>Básico / Intermedio / Full</strong></li>
+            <li><span>Entrega</span><strong>Guía + editables</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Manual de Identidad de Marca">Agregar</button>
+          <a href="cotizar.html?servicio=Manual%20de%20Identidad%20de%20Marca" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="diseno">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.5" stroke="#ffffff"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+      <article class="service-node reveal" data-category="diseno" data-service="Flyers" data-title="Flyers">
+        <div class="store-card-media">
+          <span class="store-badge">Digital / Impreso</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.5" stroke="#ffffff"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+          </div>
+          <span class="store-spec-pill">Promos &amp; Eventos</span>
         </div>
-        <span class="service-tag">Diseño</span>
-        <h3>Flyers</h3>
-        <p>Piezas publicitarias de alto impacto visual para eventos, lanzamientos, promociones comerciales y difusión digital o impresa.</p>
-        <a href="cotizar.html?servicio=Flyers" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Diseño</span>
+          <h3>Flyers</h3>
+          <p class="store-summary">Piezas promocionales de alto contraste para lanzamientos, ofertas y cartelería.</p>
+          <ul class="store-meta-list">
+            <li><span>Formatos</span><strong>Feed, story o imprenta</strong></li>
+            <li><span>Enfoque</span><strong>Lectura rápida</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Flyers">Agregar</button>
+          <a href="cotizar.html?servicio=Flyers" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="diseno">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><polygon points="10.5 9.5 14.5 12 10.5 14.5 10.5 9.5" stroke="#fff"/></svg>
+      <article class="service-node reveal" data-category="diseno" data-service="Flyers Animados" data-title="Flyers Animados">
+        <div class="store-card-media">
+          <span class="store-badge">Movimiento</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><polygon points="10.5 9.5 14.5 12 10.5 14.5 10.5 9.5" stroke="#fff"/></svg>
+          </div>
+          <span class="store-spec-pill">Stories &amp; Pauta</span>
         </div>
-        <span class="service-tag">Diseño</span>
-        <h3>Flyers Animados</h3>
-        <p>Carteles digitales en movimiento con ritmo tipográfico y efectos visuales listos para historias, estados y pauta en redes.</p>
-        <a href="cotizar.html?servicio=Flyers%20Animados" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Diseño</span>
+          <h3>Flyers Animados</h3>
+          <p class="store-summary">Carteles en movimiento con ritmo tipográfico listos para estados, historias y anuncios.</p>
+          <ul class="store-meta-list">
+            <li><span>Salida</span><strong>MP4 optimizado</strong></li>
+            <li><span>Uso</span><strong>Redes &amp; WhatsApp</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Flyers Animados">Agregar</button>
+          <a href="cotizar.html?servicio=Flyers%20Animados" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="diseno">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 19 3 19 12 3"/><circle cx="12" cy="14" r="2" stroke="#ffffff"/></svg>
+      <article class="service-node reveal" data-category="diseno" data-service="Logos" data-title="Logos">
+        <div class="store-card-media">
+          <span class="store-badge">Vectorial</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 19 3 19 12 3"/><circle cx="12" cy="14" r="2" stroke="#ffffff"/></svg>
+          </div>
+          <span class="store-spec-pill">Escalable</span>
         </div>
-        <span class="service-tag">Diseño</span>
-        <h3>Logos</h3>
-        <p>Creación o rediseño de isotipos, logotipos y emblemas vectoriales limpios, memorables y escalables para cualquier formato.</p>
-        <a href="cotizar.html?servicio=Logos" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Diseño</span>
+          <h3>Logos</h3>
+          <p class="store-summary">Creación o rediseño de isotipos y logotipos limpios y escalables a cualquier tamaño.</p>
+          <ul class="store-meta-list">
+            <li><span>Archivos</span><strong>SVG, PNG &amp; vector</strong></li>
+            <li><span>Variantes</span><strong>Color, blanco &amp; negro</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Logos">Agregar</button>
+          <a href="cotizar.html?servicio=Logos" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="diseno">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="4" stroke="#fff"/></svg>
+      <article class="service-node reveal" data-category="diseno" data-service="Diseno Otros" data-title="Piezas Gráficas a Medida">
+        <div class="store-card-media">
+          <span class="store-badge">A Medida</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="4" stroke="#fff"/></svg>
+          </div>
+          <span class="store-spec-pill">Vinilos • Cartas • Covers</span>
         </div>
-        <span class="service-tag">Diseño • Otros</span>
-        <h3>Piezas Gráficas a Medida</h3>
-        <p>Menús, señalética comercial, vinilos decorativos, empaques, portadas musicales y adaptaciones gráficas especiales.</p>
-        <a href="cotizar.html?servicio=Diseno%20Otros" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Diseño • Otros</span>
+          <h3>Piezas Gráficas a Medida</h3>
+          <p class="store-summary">Menús, señalética, vinilos de corte, empaques, portadas musicales y piezas especiales.</p>
+          <ul class="store-meta-list">
+            <li><span>Alcance</span><strong>Según requerimiento</strong></li>
+            <li><span>Preparación</span><strong>Lista para producción</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Diseno Otros">Agregar</button>
+          <a href="cotizar.html?servicio=Diseno%20Otros" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
       <!-- ==================== OTROS SERVICIOS ==================== -->
-      <article class="service-node reveal" data-category="otros">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="2.5" fill="#fff"/><path d="M7.5 16.5a6.5 6.5 0 0 1 0-9M16.5 7.5a6.5 6.5 0 0 1 0 9"/><path d="M4.5 19.5a10.5 10.5 0 0 1 0-15M19.5 4.5a10.5 10.5 0 0 1 0 15" stroke="#fff"/></svg>
+      <article class="service-node reveal" data-category="otros" data-service="Streaming" data-title="Streaming">
+        <div class="store-card-media">
+          <span class="store-badge">En Vivo</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="2.5" fill="#fff"/><path d="M7.5 16.5a6.5 6.5 0 0 1 0-9M16.5 7.5a6.5 6.5 0 0 1 0 9"/><path d="M4.5 19.5a10.5 10.5 0 0 1 0-15M19.5 4.5a10.5 10.5 0 0 1 0 15" stroke="#fff"/></svg>
+          </div>
+          <span class="store-spec-pill">Audio + Video</span>
         </div>
-        <span class="service-tag">Otros Servicios</span>
-        <h3>Streaming</h3>
-        <p>Transmisiones en vivo profesionales para eventos, conferencias, lanzamientos y shows con mezcla de audio y video en tiempo real.</p>
-        <a href="cotizar.html?servicio=Streaming" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Otros Servicios</span>
+          <h3>Streaming</h3>
+          <p class="store-summary">Transmisiones en vivo para eventos, conferencias, shows y lanzamientos con mezcla real.</p>
+          <ul class="store-meta-list">
+            <li><span>Operación</span><strong>En tiempo real</strong></li>
+            <li><span>Ideal para</span><strong>Eventos &amp; lanzamientos</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Streaming">Agregar</button>
+          <a href="cotizar.html?servicio=Streaming" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="otros">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="15" rx="2.5"/><line x1="3" y1="9" x2="21" y2="9" stroke="#ffffff"/><circle cx="7" cy="6.5" r="0.8" fill="#10b981"/></svg>
+      <article class="service-node reveal" data-category="otros" data-service="Ecommerce" data-title="E-commerce">
+        <div class="store-card-media">
+          <span class="store-badge">Web &amp; Ventas</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="15" rx="2.5"/><line x1="3" y1="9" x2="21" y2="9" stroke="#ffffff"/><circle cx="7" cy="6.5" r="0.8" fill="#10b981"/></svg>
+          </div>
+          <span class="store-spec-pill">Mobile-first</span>
         </div>
-        <span class="service-tag">Otros Servicios</span>
-        <h3>E-commerce</h3>
-        <p>Desarrollo, optimización y estructura visual de tiendas online y landing pages enfocadas en conversión y experiencia móvil.</p>
-        <a href="cotizar.html?servicio=Ecommerce" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Otros Servicios</span>
+          <h3>E-commerce</h3>
+          <p class="store-summary">Tiendas online y landing pages enfocadas en claridad visual, velocidad y conversión.</p>
+          <ul class="store-meta-list">
+            <li><span>Enfoque</span><strong>Catálogo &amp; cierre</strong></li>
+            <li><span>Experiencia</span><strong>Rápida en móvil</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Ecommerce">Agregar</button>
+          <a href="cotizar.html?servicio=Ecommerce" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
-      <article class="service-node reveal" data-category="otros">
-        <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><line x1="8" y1="8" x2="16" y2="16" stroke="#fff"/><line x1="16" y1="8" x2="8" y2="16" stroke="#fff"/></svg>
+      <article class="service-node reveal" data-category="otros" data-service="Drones" data-title="Drones">
+        <div class="store-card-media">
+          <span class="store-badge">Aéreo HD</span>
+          <div class="service-vector" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><line x1="8" y1="8" x2="16" y2="16" stroke="#fff"/><line x1="16" y1="8" x2="8" y2="16" stroke="#fff"/></svg>
+          </div>
+          <span class="store-spec-pill">Tomas aéreas</span>
         </div>
-        <span class="service-tag">Otros Servicios</span>
-        <h3>Drones</h3>
-        <p>Tomas aéreas cinematográficas en alta definición para eventos, arquitectura, bienes raíces, turismo y producciones comerciales.</p>
-        <a href="cotizar.html?servicio=Drones" class="btn-ghost">Cotizar</a>
+        <div class="store-card-body">
+          <span class="service-tag">Otros Servicios</span>
+          <h3>Drones</h3>
+          <p class="store-summary">Planos aéreos para eventos, finca raíz, arquitectura, turismo y producciones.</p>
+          <ul class="store-meta-list">
+            <li><span>Sujeto a</span><strong>Clima y zona</strong></li>
+            <li><span>Aporte</span><strong>Perspectiva total</strong></li>
+          </ul>
+        </div>
+        <div class="store-card-actions">
+          <button type="button" class="btn-select-item" data-pick="Drones">Agregar</button>
+          <a href="cotizar.html?servicio=Drones" class="btn-ghost">Cotizar</a>
+        </div>
       </article>
 
+    </div>
+
+    <!-- BANDEJA DE SELECCIÓN MÚLTIPLE PARA COTIZAR -->
+    <div id="quoteTray" class="quote-tray" aria-live="polite">
+      <div class="quote-tray-info">
+        <strong id="quoteTrayCount">0 seleccionados</strong>
+        <span id="quoteTrayList">Elige servicios para armar tu solicitud</span>
+      </div>
+      <div class="quote-tray-actions">
+        <button type="button" id="quoteTrayClear" class="btn-tray-clear">Limpiar</button>
+        <a id="quoteTrayLink" href="cotizar.html" class="btn-primary btn-tray-go">Cotizar selección →</a>
+      </div>
     </div>
   </main>
 

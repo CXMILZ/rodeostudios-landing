@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RODEO STUDIOS (rodeo.lat) — LÓGICA PRINCIPAL + CEREBRO ASISTENTE COMERCIAL
+   RODEO STUDIOS (rodeo.lat) — LÓGICA PRINCIPAL + TIENDA + ASISTENTE COMERCIAL
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -27,28 +27,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  /* 3. HEADER SCROLL & ENCOGIMIENTO DEL LOGO HERO */
+  /* 3. HEADER SCROLL */
   const siteHeader = document.getElementById('siteHeader');
   const heroLogo = document.getElementById('heroIntroLogo');
 
   const handleScroll = () => {
     const scrollY = window.scrollY;
-
     if (siteHeader) {
-      if (scrollY > 90) {
-        siteHeader.classList.add('scrolled');
-      } else {
-        siteHeader.classList.remove('scrolled');
-      }
+      siteHeader.classList.toggle('scrolled', scrollY > 60);
     }
-
     if (heroLogo) {
       const progress = Math.min(scrollY / 220, 1);
-      const scale = 1 - progress * 0.65;
-      const translateY = -progress * 45;
-      const opacity = 1 - progress * 0.95;
-      heroLogo.style.transform = `translateY(${translateY}px) scale(${scale})`;
-      heroLogo.style.opacity = Math.max(opacity, 0);
+      heroLogo.style.transform = `translateY(${-progress * 45}px) scale(${1 - progress * 0.65})`;
+      heroLogo.style.opacity = String(Math.max(1 - progress * 0.95, 0));
     }
   };
 
@@ -75,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 5. SCROLL REVEAL ULTRARRÁPIDO */
+  /* 5. SCROLL REVEAL */
   const revealElements = document.querySelectorAll('.reveal');
   if (revealElements.length > 0) {
     if ('IntersectionObserver' in window) {
@@ -95,41 +86,126 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setTimeout(() => {
       revealElements.forEach(el => el.classList.add('visible'));
-    }, 900);
+    }, 700);
   }
 
-  /* 5B. AURA ESMERALDA FOCAL AL SCROLLEAR EN MÓVIL/TABLET */
-  const focusTargets = document.querySelectorAll('.service-node, .achievement-item, .specialty-atmosphere');
-  if (focusTargets.length > 0 && 'IntersectionObserver' in window) {
-    const focusObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        entry.target.classList.toggle('scroll-focus', entry.isIntersecting);
-      });
-    }, { rootMargin: '-40% 0px -40% 0px', threshold: 0.1 });
-    focusTargets.forEach(el => focusObserver.observe(el));
-  }
-
-  /* 6. FILTROS DE CATEGORÍA EN TIENDA / SERVICIOS */
+  /* 6. FILTROS, BUSCADOR Y CONTADOR EN TIENDA */
   const filterPills = document.querySelectorAll('.filter-pill');
   const serviceNodes = document.querySelectorAll('.service-node');
+  const storeSearch = document.getElementById('storeSearch');
+  const storeCount = document.getElementById('storeCount');
+
+  let activeCategory = 'all';
+
+  const applyStoreFilters = () => {
+    const query = (storeSearch ? storeSearch.value : '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+
+    let visibleCount = 0;
+
+    serviceNodes.forEach(node => {
+      const itemCat = node.getAttribute('data-category');
+      const searchable = (node.textContent || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+      const matchesCat = activeCategory === 'all' || itemCat === activeCategory;
+      const matchesQuery = !query || searchable.includes(query);
+
+      if (matchesCat && matchesQuery) {
+        node.style.display = 'flex';
+        node.classList.add('visible');
+        visibleCount++;
+      } else {
+        node.style.display = 'none';
+      }
+    });
+
+    if (storeCount) {
+      storeCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'servicio' : 'servicios'}`;
+    }
+  };
 
   if (filterPills.length > 0 && serviceNodes.length > 0) {
     filterPills.forEach(pill => {
       pill.addEventListener('click', () => {
         filterPills.forEach(p => p.classList.remove('active'));
         pill.classList.add('active');
-
-        const category = pill.getAttribute('data-filter');
-        serviceNodes.forEach(node => {
-          const itemCat = node.getAttribute('data-category');
-          if (category === 'all' || itemCat === category) {
-            node.style.display = 'flex';
-            node.classList.add('visible');
-          } else {
-            node.style.display = 'none';
-          }
-        });
+        activeCategory = pill.getAttribute('data-filter') || 'all';
+        applyStoreFilters();
       });
+    });
+
+    if (storeSearch) {
+      storeSearch.addEventListener('input', applyStoreFilters);
+    }
+
+    applyStoreFilters();
+  }
+
+  /* 6B. SELECCIÓN MÚLTIPLE DE SERVICIOS PARA COTIZAR */
+  const pickButtons = document.querySelectorAll('.btn-select-item');
+  const quoteTray = document.getElementById('quoteTray');
+  const quoteTrayCount = document.getElementById('quoteTrayCount');
+  const quoteTrayList = document.getElementById('quoteTrayList');
+  const quoteTrayClear = document.getElementById('quoteTrayClear');
+  const quoteTrayLink = document.getElementById('quoteTrayLink');
+  const selectedServices = [];
+
+  const syncQuoteTray = () => {
+    if (!quoteTray) return;
+    if (selectedServices.length === 0) {
+      quoteTray.classList.remove('visible');
+      return;
+    }
+    quoteTray.classList.add('visible');
+    if (quoteTrayCount) {
+      quoteTrayCount.textContent = `${selectedServices.length} ${selectedServices.length === 1 ? 'servicio seleccionado' : 'servicios seleccionados'}`;
+    }
+    if (quoteTrayList) {
+      quoteTrayList.textContent = selectedServices.join(' • ');
+    }
+    if (quoteTrayLink) {
+      const joined = encodeURIComponent(selectedServices.join(', '));
+      quoteTrayLink.href = `cotizar.html?servicio=${joined}`;
+    }
+  };
+
+  pickButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const serviceName = btn.getAttribute('data-pick');
+      const card = btn.closest('.service-node');
+      const idx = selectedServices.indexOf(serviceName);
+
+      if (idx === -1) {
+        selectedServices.push(serviceName);
+        btn.classList.add('active');
+        btn.textContent = 'Listo ✓';
+        if (card) card.classList.add('is-selected');
+      } else {
+        selectedServices.splice(idx, 1);
+        btn.classList.remove('active');
+        btn.textContent = 'Agregar';
+        if (card) card.classList.remove('is-selected');
+      }
+      syncQuoteTray();
+    });
+  });
+
+  if (quoteTrayClear) {
+    quoteTrayClear.addEventListener('click', () => {
+      selectedServices.length = 0;
+      pickButtons.forEach(btn => {
+        btn.classList.remove('active');
+        btn.textContent = 'Agregar';
+        const card = btn.closest('.service-node');
+        if (card) card.classList.remove('is-selected');
+      });
+      syncQuoteTray();
     });
   }
 
@@ -137,12 +213,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   const preselectedService = urlParams.get('servicio');
   const serviceSelect = document.getElementById('servicioSelect');
+  const detailsTextarea = document.getElementById('clienteDetalles');
+
   if (preselectedService && serviceSelect) {
+    const firstService = preselectedService.split(',')[0].trim();
     Array.from(serviceSelect.options).forEach(opt => {
-      if (opt.value.toLowerCase() === preselectedService.toLowerCase()) {
+      if (opt.value.toLowerCase() === firstService.toLowerCase()) {
         serviceSelect.value = opt.value;
       }
     });
+    if (preselectedService.includes(',') && detailsTextarea && !detailsTextarea.value) {
+      detailsTextarea.value = `Servicios seleccionados: ${preselectedService}`;
+    }
   }
 
   /* 8. FORMULARIO DE COTIZACIÓN -> WHATSAPP OFICIAL */
@@ -191,8 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 10. ASISTENTE RODEO — DIRECTOR CREATIVO INTELIGENTE + CIERRE WHATSAPP */
-  // Cuando despliegues tu Cloudflare Worker con Gemini API, pega su URL aquí:
+  /* 10. ASISTENTE RODEO */
   const AI_ENDPOINT_URL = 'https://rodeo-ai-brain.somosrodeostudios.workers.dev';
 
   const aiLauncher = document.getElementById('aiLauncher');
@@ -206,9 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const STRIKE_KEY = 'rodeo_ai_strikes_v1';
   const BLOCK_KEY = 'rodeo_ai_blocked_v1';
 
-  // Memoria de sesión para dar continuidad real a la charla
   const sessionMemory = {
-    sector: null,
     recommendedPack: null,
     history: []
   };
@@ -254,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const submitBtn = aiForm ? aiForm.querySelector('button') : null;
     if (submitBtn) submitBtn.disabled = true;
-    appendMessage('Asistente bloqueado por reiteración de mensajes fuera de lugar u ofensivos. Para cotizaciones reales escríbenos directo a WhatsApp.', 'blocked');
+    appendMessage('Asistente bloqueado por reiteración de mensajes fuera de lugar u ofensivos.', 'blocked');
   };
 
   if (localStorage.getItem(BLOCK_KEY) === 'true' && aiInput) {
@@ -279,118 +358,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   };
 
-  const getRodeoSmartAdvice = (query) => {
-    const q = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
-    // Saludos naturales
-    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|quiubo|parce)\b/.test(q) && q.length < 28) {
-      return {
-        reply: '¡Qué más! Bienvenido a Rodeo Studios. Cuéntame qué proyecto tienes en mente o de qué trata tu marca y te armo la ruta audiovisual o digital ideal.'
-      };
-    }
-
-    // Gastronomía / Restaurantes / Bares / Cafés
-    if (/(restaurante|comida|hamburguesa|pizza|cafe|bar|gastronomia|plato|licor|bebida)/.test(q)) {
-      sessionMemory.sector = 'Gastronomía y Bares';
-      sessionMemory.recommendedPack = 'Combo Gastronomía (Fotoproducto + Reels verticales + Flyer promo)';
-      return {
-        reply: 'Para gastronomía la fórmula ganadora es: 1) Sesión de Fotoproducto con iluminación apetitosa para carta y apps, 2) Paquete de 4 Reels verticales dinámicos mostrando preparación y ambiente, y 3) Flyer animado para fechas pico. ¿Ya tienes el local en Acacías o alrededores, o quieres que te cotice este combo?',
-        cta: buildWhatsappCta(sessionMemory.recommendedPack)
-      };
-    }
-
-    // Eventos (Nuestra especialidad)
-    if (/(evento|15|quince|boda|matrimonio|grado|fiesta|concierto|festival|congreso|empresarial|aftermovie)/.test(q)) {
-      sessionMemory.sector = 'Eventos y Aftermovies';
-      sessionMemory.recommendedPack = 'Cobertura Integral de Evento (Foto + Video + Aftermovie + Drone)';
-      return {
-        reply: 'Los eventos son nuestra especialidad en Rodeo Studios. Cubrimos desde 15 años y bodas hasta eventos masivos y corporativos con fotografía documental, video cinematográfico, aftermovie de alto impacto y tomas aéreas con drone. ¿Para qué fecha y ciudad sería?',
-        cta: buildWhatsappCta(sessionMemory.recommendedPack)
-      };
-    }
-
-    // Moda / Ropa / Marcas / E-commerce
-    if (/(ropa|moda|tienda|marca|catalogo|ecommerce|producto|cosmetico|joyeria|emprendimiento)/.test(q)) {
-      sessionMemory.sector = 'Moda y Comercio';
-      sessionMemory.recommendedPack = 'Lanzamiento de Marca (Fotografía Catálogo + Reels + Web/E-commerce)';
-      return {
-        reply: 'Para marcas y tiendas recomendamos unir Fotografía de Catálogo o Lookbook limpio, Reels de transición para pauta en Instagram/TikTok y, si buscas vender en piloto automático, una tienda web E-commerce. ¿Qué producto vendes exactamente?',
-        cta: buildWhatsappCta(sessionMemory.recommendedPack)
-      };
-    }
-
-    // Artistas / Música / Podcast / Creadores
-    if (/(musica|cancion|videoclip|artista|cantante|dj|podcast|youtube|stream|streaming|transmision)/.test(q)) {
-      sessionMemory.sector = 'Música, Podcast y Streaming';
-      sessionMemory.recommendedPack = 'Producción Musical / Podcast / Streaming Multicámara';
-      return {
-        reply: 'Trabajamos videoclips musicales con dirección de arte, producción de Podcast multicámara con audio limpio y Streaming profesional en vivo. Si ya tienes el audio o guion listo, podemos planear el rodaje esta misma semana.',
-        cta: buildWhatsappCta(sessionMemory.recommendedPack)
-      };
-    }
-
-    // Inmobiliaria / Finca raíz / Turismo / Drones
-    if (/(inmobiliaria|lote|finca|casa|hotel|turismo|glamping|drone|aereo|construccion)/.test(q)) {
-      sessionMemory.sector = 'Inmobiliaria, Turismo y Drone';
-      sessionMemory.recommendedPack = 'Producción Aérea con Drone + Video Recorrido + Fotografía';
-      return {
-        reply: 'Para finca raíz, glampings y proyectos turísticos combinamos tomas aéreas en 4K con Drone para mostrar ubicación y entorno, junto con recorridos en video fluido y fotografía arquitectónica. ¿En qué zona está ubicado el proyecto?',
-        cta: buildWhatsappCta(sessionMemory.recommendedPack)
-      };
-    }
-
-    // Diseño / Branding / Logos / Flyers
-    if (/(logo|identidad|branding|diseno|flyer|poster|pendon|redise)/.test(q)) {
-      sessionMemory.sector = 'Identidad Visual y Diseño';
-      sessionMemory.recommendedPack = 'Identidad de Marca + Piezas Gráficas';
-      return {
-        reply: 'Diseñamos desde la identidad visual completa de tu marca (logo, paleta, tipografía y línea gráfica) hasta flyers promocionales, posters y piezas para redes sociales con estética premium.',
-        cta: buildWhatsappCta(sessionMemory.recommendedPack)
-      };
-    }
-
-    // Edición externa / Google Drive
-    if (/(drive|material|editar|edicion|crudo|mandar|enviar|archivo)/.test(q)) {
-      return {
-        reply: 'Si ya grabaste tu material y quieres que nosotros lo editemos con nivel cinematográfico: súbelo a una carpeta en Google Drive, activa el permiso "Cualquier persona con el enlace (Lector)" y pégalo en nuestra sección Cotizar. Nosotros nos encargamos del montaje, color y sonido.',
-        cta: { label: 'Ir al formulario Cotizar →', url: 'cotizar.html', external: false }
-      };
-    }
-
-    // Precios / Cotización / Cierre
-    if (/(precio|cuanto|vale|costo|tarifa|cotiz|presupuesto|paquete|combo)/.test(q)) {
-      const ref = sessionMemory.recommendedPack
-        ? `Basado en lo que hablamos (${sessionMemory.recommendedPack}), `
-        : '';
-      return {
-        reply: `${ref}en Rodeo Studios no usamos tarifas rígidas para que nunca pagues por cosas que no necesitas: ajustamos la propuesta según duración, locación y entregables. Mándanos los datos por WhatsApp y te respondemos hoy mismo.`,
-        cta: buildWhatsappCta(sessionMemory.recommendedPack)
-      };
-    }
-
-    // Productos físicos / NFC
-    if (/(fisico|nfc|tarjeta|merch|camiseta)/.test(q)) {
-      return {
-        reply: 'Nuestra línea física oficial (como tarjetas inteligentes NFC y artículos de estudio) está en fase final de producción y saldrá muy pronto en la pestaña Productos. Mientras tanto, todos nuestros servicios digitales y audiovisuales están activos.',
-        cta: { label: 'Ver todos los servicios →', url: 'tienda.html', external: false }
-      };
-    }
-
-    // Ubicación / Quiénes son
-    if (/(donde|ubicados|acacias|meta|villavicencio|quienes|milo)/.test(q)) {
-      return {
-        reply: 'Estamos ubicados en Acacías, Meta (Colombia), dirigidos por Milo, y operamos proyectos audiovisuales, eventos y soluciones digitales en toda la región y a nivel remoto con entrega por Drive.',
-        cta: buildWhatsappCta()
-      };
-    }
-
-    // Respuesta abierta inteligente
-    return {
-      reply: 'En Rodeo Studios cubrimos Fotografía, Video (Reels, Aftermovies, Comerciales, Motion Graphics, Podcast), Diseño de Marca, Drones, Streaming y Web/E-commerce. Cuéntame: ¿es para un negocio, un evento o una marca personal?',
-      cta: sessionMemory.recommendedPack ? buildWhatsappCta(sessionMemory.recommendedPack) : null
-    };
-  };
-
   const handleUserQuestion = async (rawText) => {
     const text = rawText.trim();
     if (!text) return;
@@ -406,7 +373,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isAbusiveOrOffTopic(text)) {
       const strikes = parseInt(localStorage.getItem(STRIKE_KEY) || '0', 10) + 1;
       localStorage.setItem(STRIKE_KEY, String(strikes));
-
       if (strikes >= 3) {
         lockAssistant();
       } else {
@@ -417,7 +383,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const typingNode = showTypingIndicator();
 
-    // Si conectas tu Cloudflare Worker con Gemini API real:
     if (AI_ENDPOINT_URL) {
       try {
         const res = await fetch(AI_ENDPOINT_URL, {
@@ -436,17 +401,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         appendMessage(data.reply, 'bot', buildWhatsappCta(data.topic || null));
         return;
-      } catch (err) {
-        // Si falla la red, cae suave al motor inteligente local
+      } catch (_) {
+        // Fallback silencioso
       }
     }
 
-    setTimeout(() => {
-      if (typingNode) typingNode.remove();
-      const result = getRodeoSmartAdvice(text);
-      sessionMemory.history.push({ role: 'bot', text: result.reply });
-      appendMessage(result.reply, 'bot', result.cta || null);
-    }, 450);
+    if (typingNode) typingNode.remove();
+    appendMessage(
+      'En Rodeo Studios armamos tu propuesta a medida para eventos, reels, foto, drone, diseño web o edición por Google Drive.',
+      'bot',
+      buildWhatsappCta()
+    );
   };
 
   if (aiLauncher && aiPanel) {
