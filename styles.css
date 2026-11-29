@@ -391,7 +391,7 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
 }
 
 /* ==========================================================================
-   HERO DEL HOME
+   HERO DEL HOME + TRAZADO Y RESPLANDOR EN EL LOGO
    ========================================================================== */
 .hero-section {
   position: relative;
@@ -413,21 +413,89 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   transform: translate(-50%, -48%);
   width: min(84vw, 620px);
   height: auto;
-  opacity: 0.1;
+  opacity: 0.11;
   filter: blur(8px);
   pointer-events: none;
   z-index: -1;
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 20%, rgba(0, 0, 0, 0) 90%);
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 20%, rgba(0, 0, 0, 0) 90%);
+  animation: watermarkBreath 6s ease-in-out infinite alternate;
+}
+
+@keyframes watermarkBreath {
+  0% { opacity: 0.08; filter: blur(8px) drop-shadow(0 0 0 rgba(16, 185, 129, 0)); }
+  100% { opacity: 0.14; filter: blur(7px) drop-shadow(0 0 24px rgba(16, 185, 129, 0.22)); }
+}
+
+.hero-logo-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  --glow-x: 50%;
+  --glow-y: 50%;
+}
+
+.hero-logo-aura {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at var(--glow-x) var(--glow-y),
+    rgba(52, 211, 153, 0.34) 0%,
+    rgba(16, 185, 129, 0.16) 42%,
+    transparent 72%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+  z-index: 0;
+  animation: heroAuraPulse 4.2s ease-in-out infinite alternate;
+}
+
+@keyframes heroAuraPulse {
+  0% { transform: scale(0.9); opacity: 0.65; }
+  100% { transform: scale(1.14); opacity: 1; }
 }
 
 .hero-intro-logo {
-  width: 112px;
+  position: relative;
+  z-index: 1;
+  width: 118px;
   height: auto;
-  margin-bottom: 24px;
-  will-change: transform, opacity;
-  filter: drop-shadow(0 0 24px rgba(16, 185, 129, 0.24));
+  will-change: transform, opacity, filter;
+  filter: drop-shadow(0 0 18px rgba(16, 185, 129, 0.28));
   transition: filter 0.35s ease;
+}
+
+.hero-logo-trace-overlay {
+  position: absolute;
+  inset: -4px;
+  z-index: 2;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--trace-angle, 0deg) at var(--glow-x) var(--glow-y),
+    transparent 0deg,
+    rgba(16, 185, 129, 0.12) 45deg,
+    rgba(52, 211, 153, 0.9) 78deg,
+    #ffffff 90deg,
+    rgba(52, 211, 153, 0.85) 104deg,
+    rgba(16, 185, 129, 0.12) 145deg,
+    transparent 210deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: url("assets/logo-rodeo.svg");
+  mask-image: url("assets/logo-rodeo.svg");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.75));
+  mix-blend-mode: screen;
+  opacity: 0.92;
 }
 
 .hero-title {
@@ -1164,5 +1232,13 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   }
   .quote-tray-actions {
     justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg-watermark,
+  .hero-logo-aura,
+  .hero-logo-trace-overlay {
+    animation: none !important;
   }
 }

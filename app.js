@@ -27,9 +27,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  /* 3. HEADER SCROLL & ENCOGIMIENTO DEL LOGO HERO */
+  /* 3. HEADER SCROLL, ENCOGIMIENTO DEL LOGO HERO Y RESPLANDOR TRAZADOR */
   const siteHeader = document.getElementById('siteHeader');
   const heroLogo = document.getElementById('heroIntroLogo');
+  const heroLogoStage = document.getElementById('heroLogoStage');
+  const heroTraceOverlay = document.getElementById('heroLogoTraceOverlay');
+
+  let scrollProgress = 0;
+  let traceAngle = 0;
+  let pointerActive = false;
+  let targetGlowX = 50;
+  let targetGlowY = 50;
+  let currentGlowX = 50;
+  let currentGlowY = 50;
+
+  const updateHeroLogoTransform = () => {
+    if (!heroLogo) return;
+    const scale = 1 - scrollProgress * 0.65;
+    const translateY = -scrollProgress * 45;
+    const opacity = 1 - scrollProgress * 0.95;
+    heroLogo.style.transform = `translateY(${translateY}px) scale(${scale})`;
+    heroLogo.style.opacity = Math.max(opacity, 0);
+
+    if (heroTraceOverlay) {
+      heroTraceOverlay.style.transform = `translateY(${translateY}px) scale(${scale})`;
+      heroTraceOverlay.style.opacity = String(Math.max(0, 0.92 * (1 - scrollProgress * 1.4)));
+    }
+  };
 
   const handleScroll = () => {
     const scrollY = window.scrollY;
@@ -42,18 +66,57 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    if (heroLogo) {
-      const progress = Math.min(scrollY / 220, 1);
-      const scale = 1 - progress * 0.65;
-      const translateY = -progress * 45;
-      const opacity = 1 - progress * 0.95;
-      heroLogo.style.transform = `translateY(${translateY}px) scale(${scale})`;
-      heroLogo.style.opacity = Math.max(opacity, 0);
-    }
+    scrollProgress = Math.min(scrollY / 220, 1);
+    updateHeroLogoTransform();
   };
 
   window.addEventListener('scroll', handleScroll, { passive: true });
   handleScroll();
+
+  if (heroLogoStage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const updatePointerPosition = (clientX, clientY) => {
+      const rect = heroLogoStage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const xPct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+      targetGlowX = xPct;
+      targetGlowY = yPct;
+      pointerActive = true;
+    };
+
+    heroLogoStage.addEventListener('pointermove', (e) => {
+      updatePointerPosition(e.clientX, e.clientY);
+    }, { passive: true });
+
+    heroLogoStage.addEventListener('pointerdown', (e) => {
+      updatePointerPosition(e.clientX, e.clientY);
+    }, { passive: true });
+
+    heroLogoStage.addEventListener('pointerleave', () => {
+      pointerActive = false;
+    });
+
+    const animateLogoTrace = () => {
+      traceAngle = (traceAngle + 1.35) % 360;
+
+      if (!pointerActive) {
+        const rad = (traceAngle * Math.PI) / 180;
+        targetGlowX = 50 + Math.cos(rad) * 32;
+        targetGlowY = 50 + Math.sin(rad) * 32;
+      }
+
+      currentGlowX += (targetGlowX - currentGlowX) * 0.1;
+      currentGlowY += (targetGlowY - currentGlowY) * 0.1;
+
+      heroLogoStage.style.setProperty('--trace-angle', `${traceAngle.toFixed(1)}deg`);
+      heroLogoStage.style.setProperty('--glow-x', `${currentGlowX.toFixed(1)}%`);
+      heroLogoStage.style.setProperty('--glow-y', `${currentGlowY.toFixed(1)}%`);
+
+      requestAnimationFrame(animateLogoTrace);
+    };
+
+    requestAnimationFrame(animateLogoTrace);
+  }
 
   /* 4. MENÚ HAMBURGUESA CON FONDO EN BLUR */
   const hamburgerBtn = document.getElementById('hamburgerBtn');
