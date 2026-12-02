@@ -7,8 +7,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const LEGAL_WHATSAPP_NUMBER = '573227182944';
   const POLICY_VERSION = 'v2026.11.30';
   const EVIDENCE_STORAGE_KEY = 'rodeo_consent_evidence_v1';
+  const RODEO_DB_API_URL = 'https://script.google.com/macros/s/AKfycbwB_3f5WBEE74m5EvQ1sl1ZHKlSI4rbeLRwFd1OCxIoh7Zk2ztBsQ4oWGcWLnGnmfZq/exec';
 
-  const buildConsentEvidence = ({
+  const fetchClientIp = async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+    try {
+      const res = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
+      const data = await res.json();
+      return (data && data.ip) || 'No disponible';
+    } catch (_) {
+      return 'No disponible';
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const buildConsentEvidence = async ({
     formId,
     requiredCheckboxId,
     optionalCheckboxId,
@@ -17,11 +32,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }) => {
     const reqEl = document.getElementById(requiredCheckboxId);
     const optEl = document.getElementById(optionalCheckboxId);
-    const timestampIso = new Date().toISOString();
-    const timestampLocal = new Date().toLocaleString('es-CO', {
+    const now = new Date();
+    const timestampIso = now.toISOString();
+    const timestampLocal = now.toLocaleString('es-CO', {
       dateStyle: 'short',
       timeStyle: 'medium'
     });
+    const ip = await fetchClientIp();
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const localeTimezone = `${navigator.language || 'es-CO'} | ${tz} | ${window.screen.width}x${window.screen.height}`;
+    const userAgent = navigator.userAgent || '';
 
     const record = {
       evidenceId: `EV-${Date.now().toString(36).toUpperCase()}`,
@@ -31,7 +51,10 @@ document.addEventListener('DOMContentLoaded', () => {
       optionalMarketingConsent: Boolean(optEl && optEl.checked),
       timestampIso,
       timestampLocal,
+      ip,
       pageUrl: window.location.href,
+      localeTimezone,
+      userAgent,
       contact: {
         label: contactLabel,
         value: contactValue
@@ -47,6 +70,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     return record;
+  };
+
+  const sendToRodeoDb = async (payload) => {
+    if (!RODEO_DB_API_URL) return;
+    try {
+      await fetch(RODEO_DB_API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+    } catch (_) {
+      // No bloquear apertura de WhatsApp si hay fallo puntual de red
+    }
   };
 
   /* 1. PRELOADER INSTANTÁNEO */
@@ -374,11 +411,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 8. FORMULARIO DE COTIZACIÓN -> WHATSAPP OFICIAL + EVIDENCIA DE CONSENTIMIENTO */
+  /* 8. FORMULARIO DE COTIZACIÓN -> BD GOOGLE SHEETS + WHATSAPP OFICIAL + EVIDENCIA */
   const quoteForm = document.getElementById('quoteForm');
   if (quoteForm) {
     const quoteError = document.getElementById('quoteConsentError');
-    quoteForm.addEventListener('submit', (e) => {
+    quoteForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const reqCheck = document.getElementById('quoteDatosObligatorio');
       if (!reqCheck || !reqCheck.checked) {
@@ -392,12 +429,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const nombre = document.getElementById('clienteNombre').value.trim();
       const marca = document.getElementById('clienteMarca').value.trim() || 'No especificada';
+      const contactoEl = document.getElementById('clienteContacto');
+      const contacto = (contactoEl && contactoEl.value.trim()) || 'Vía WhatsApp';
       const servicio = document.getElementById('servicioSelect').value;
       const fecha = document.getElementById('clienteFecha').value.trim() || 'Por definir';
       const drive = document.getElementById('clienteDrive').value.trim() || 'Sin enlace adjunto';
       const detalles = document.getElementById('clienteDetalles').value.trim() || 'Sin detalles adicionales';
 
-      const evidence = buildConsentEvidence({
+      const evidence = await buildConsentEvidence({
         formId: 'quoteForm',
         requiredCheckboxId: 'quoteDatosObligatorio',
         optionalCheckboxId: 'quoteMarketingOpcional',
@@ -405,15 +444,38 @@ document.addEventListener('DOMContentLoaded', () => {
         contactValue: nombre
       });
 
+      await sendToRodeoDb({
+        action: 'cotizacion',
+        evidenceId: evidence.evidenceId,
+        timestampLocal: evidence.timestampLocal,
+        timestampIso: evidence.timestampIso,
+        nombre,
+        marca,
+        contacto,
+        servicio,
+        fecha,
+        drive,
+        detalles,
+        requiredDataConsent: evidence.requiredDataConsent,
+        optionalMarketingConsent: evidence.optionalMarketingConsent,
+        policyVersion: evidence.policyVersion,
+        ip: evidence.ip,
+        pageUrl: evidence.pageUrl,
+        localeTimezone: evidence.localeTimezone,
+        userAgent: evidence.userAgent
+      });
+
       const msg =
         `Hola Rodeo Studios, quiero solicitar una cotizacion:%0A%0A` +
         `*Nombre:* ${encodeURIComponent(nombre)}%0A` +
         `*Marca / Empresa:* ${encodeURIComponent(marca)}%0A` +
+        `*Contacto:* ${encodeURIComponent(contacto)}%0A` +
         `*Servicio:* ${encodeURIComponent(servicio)}%0A` +
         `*Fecha estimada:* ${encodeURIComponent(fecha)}%0A` +
         `*Carpeta Drive:* ${encodeURIComponent(drive)}%0A` +
         `*Detalles:* ${encodeURIComponent(detalles)}%0A%0A` +
         `*Evidencia consentimiento:* ${encodeURIComponent(evidence.evidenceId)} | ` +
+        `IP: ${encodeURIComponent(evidence.ip)} | ` +
         `Datos obligatorios: ${evidence.requiredDataConsent ? 'SI' : 'NO'} | ` +
         `Comunicaciones comerciales: ${evidence.optionalMarketingConsent ? 'SI' : 'NO'} | ` +
         `Fecha/Hora: ${encodeURIComponent(evidence.timestampLocal)} | ` +
@@ -423,11 +485,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 9. FORMULARIO DE TALENTO CREATIVO -> WHATSAPP OFICIAL + EVIDENCIA DE CONSENTIMIENTO */
+  /* 9. FORMULARIO DE TALENTO CREATIVO -> BD GOOGLE SHEETS + WHATSAPP OFICIAL + EVIDENCIA */
   const talentForm = document.getElementById('talentForm');
   if (talentForm) {
     const talentError = document.getElementById('talentConsentError');
-    talentForm.addEventListener('submit', (e) => {
+    talentForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const reqCheck = document.getElementById('talentDatosObligatorio');
       if (!reqCheck || !reqCheck.checked) {
@@ -444,12 +506,30 @@ document.addEventListener('DOMContentLoaded', () => {
       const ciudad = document.getElementById('talentoCiudad').value.trim();
       const portafolio = document.getElementById('talentoPortafolio').value.trim();
 
-      const evidence = buildConsentEvidence({
+      const evidence = await buildConsentEvidence({
         formId: 'talentForm',
         requiredCheckboxId: 'talentDatosObligatorio',
         optionalCheckboxId: 'talentMarketingOpcional',
         contactLabel: 'Talento',
         contactValue: nombre
+      });
+
+      await sendToRodeoDb({
+        action: 'talento',
+        evidenceId: evidence.evidenceId,
+        timestampLocal: evidence.timestampLocal,
+        timestampIso: evidence.timestampIso,
+        nombre,
+        rol,
+        ciudad,
+        portafolio,
+        requiredDataConsent: evidence.requiredDataConsent,
+        optionalMarketingConsent: evidence.optionalMarketingConsent,
+        policyVersion: evidence.policyVersion,
+        ip: evidence.ip,
+        pageUrl: evidence.pageUrl,
+        localeTimezone: evidence.localeTimezone,
+        userAgent: evidence.userAgent
       });
 
       const msg =
@@ -459,6 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `*Ciudad:* ${encodeURIComponent(ciudad)}%0A` +
         `*Portafolio / Drive:* ${encodeURIComponent(portafolio)}%0A%0A` +
         `*Evidencia consentimiento:* ${encodeURIComponent(evidence.evidenceId)} | ` +
+        `IP: ${encodeURIComponent(evidence.ip)} | ` +
         `Datos obligatorios: ${evidence.requiredDataConsent ? 'SI' : 'NO'} | ` +
         `Comunicaciones comerciales: ${evidence.optionalMarketingConsent ? 'SI' : 'NO'} | ` +
         `Fecha/Hora: ${encodeURIComponent(evidence.timestampLocal)} | ` +
