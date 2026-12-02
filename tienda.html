@@ -10,13 +10,11 @@
 </head>
 <body>
 
-  <!-- LUCES AMBIENTALES EN DEGRADADO -->
   <div class="ambient-canvas" aria-hidden="true">
     <div class="ambient-orb orb-1"></div>
     <div class="ambient-orb orb-2"></div>
   </div>
 
-  <!-- TOP BANNER ROTATIVO DE IMÁGENES -->
   <div class="top-banner-strip" aria-label="Promociones y novedades">
     <div id="bannerTrack" class="banner-track">
       <div class="banner-slide">
@@ -28,7 +26,6 @@
     </div>
   </div>
 
-  <!-- HEADER -->
   <header id="siteHeader" class="site-header scrolled">
     <div class="header-inner">
       <a href="index.html" class="nav-logo-wrap" aria-label="Rodeo Studios Inicio"><img src="assets/logo-rodeo.svg" alt="Rodeo Studios" /></a>
@@ -48,7 +45,6 @@
     </div>
   </header>
 
-  <!-- MENÚ HAMBURGUESA MÓVIL EN BLUR TOTAL -->
   <div id="mobileBlurMenu" class="mobile-blur-menu" aria-label="Menú móvil">
     <a href="index.html">Inicio</a>
     <a href="tienda.html" class="active">Tienda</a>
@@ -61,10 +57,9 @@
     <span class="section-eyebrow reveal">Tienda de Servicios</span>
     <h1 class="section-heading reveal">Soluciones creativas a la medida</h1>
     <p class="section-lead reveal">
-      Selecciona una categoría para explorar nuestros servicios. Cada proyecto se cotiza de forma personalizada según tus objetivos, tiempos y requerimientos técnicos.
+      Selecciona una categoría o busca por palabra clave para explorar nuestros servicios. Puedes cotizar uno o seleccionar varios y enviarlos juntos por WhatsApp.
     </p>
 
-    <!-- FILTROS POR CATEGORÍA + BUSCADOR -->
     <div class="filter-bar reveal" role="tablist" aria-label="Filtrar servicios">
       <button type="button" class="filter-pill active" data-filter="all">Todos</button>
       <button type="button" class="filter-pill" data-filter="fotografia">Fotografía</button>
@@ -80,14 +75,13 @@
           placeholder="Buscar servicio (ej. drone, 15 años, flyer...)"
           aria-label="Buscar servicio en la tienda"
         />
-        <span id="tiendaResultCount" class="tienda-result-count">21 servicios</span>
+        <span id="tiendaResultCount" class="tienda-result-count">20 servicios</span>
       </div>
     </div>
 
-    <!-- GRID ORGÁNICO DE SERVICIOS (SIN PRECIOS, BOTONES SIN FLECHAS) -->
     <div class="services-flow">
 
-      <!-- ==================== FOTOGRAFÍA ==================== -->
+      <!-- FOTOGRAFÍA -->
       <article class="service-node reveal" data-category="fotografia">
         <div class="service-vector" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/><circle cx="12" cy="10" r="1.5" stroke="#fff"/></svg>
@@ -148,7 +142,7 @@
         <a href="cotizar.html?servicio=Fotoproducto" class="btn-ghost">Cotizar</a>
       </article>
 
-      <!-- ==================== VIDEO ==================== -->
+      <!-- VIDEO -->
       <article class="service-node reveal" data-category="video">
         <div class="service-vector" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><polygon points="10 9.5 15 12 10 14.5 10 9.5" stroke="#ffffff"/></svg>
@@ -171,7 +165,7 @@
 
       <article class="service-node reveal" data-category="video">
         <div class="service-vector" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3V7z"/><polygon points="18 10 22 8 22 16 18 14 18 10" stroke="#ffffff"/></svg>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3V7z"/><polygon points="18 10 22 8 22 16 18 14 18 10" stroke="#fff"/></svg>
         </div>
         <span class="service-tag">Video</span>
         <h3>Comercial</h3>
@@ -209,7 +203,7 @@
         <a href="cotizar.html?servicio=Podcast" class="btn-ghost">Cotizar</a>
       </article>
 
-      <!-- ==================== DISEÑO ==================== -->
+      <!-- DISEÑO -->
       <article class="service-node reveal" data-category="diseno">
         <div class="service-vector" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8" stroke="#fff"/><line x1="8" y1="12" x2="13" y2="12" stroke="#fff"/></svg>
@@ -260,7 +254,7 @@
         <a href="cotizar.html?servicio=Diseno%20Otros" class="btn-ghost">Cotizar</a>
       </article>
 
-      <!-- ==================== OTROS SERVICIOS ==================== -->
+      <!-- OTROS SERVICIOS -->
       <article class="service-node reveal" data-category="otros">
         <div class="service-vector" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="2.5" fill="#fff"/><path d="M7.5 16.5a6.5 6.5 0 0 1 0-9M16.5 7.5a6.5 6.5 0 0 1 0 9"/><path d="M4.5 19.5a10.5 10.5 0 0 1 0-15M19.5 4.5a10.5 10.5 0 0 1 0 15" stroke="#fff"/></svg>
@@ -293,7 +287,6 @@
 
     </div>
 
-    <!-- BANDEJA DE COTIZACIÓN MÚLTIPLE -->
     <div id="quoteTray" class="quote-tray" aria-live="polite">
       <div class="quote-tray-text">
         <strong id="quoteTrayCount">0 seleccionados</strong>
@@ -308,7 +301,6 @@
     </div>
   </main>
 
-  <!-- ASISTENTE IA FLOTANTE -->
   <button id="aiLauncher" class="ai-launcher" aria-label="Abrir Asistente Rodeo">
     <span class="ai-status-dot"></span>
     <span>Asistente Rodeo</span>
@@ -338,15 +330,36 @@
     </form>
   </aside>
 
-  <!-- FOOTER -->
   <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-copy">Rodeo Studios 2026. Todos los derechos reservados.</div>
-      <nav class="footer-links" aria-label="Enlaces legales y corporativos">
-        <a href="legal.html#faq">Frequently Asked Questions</a>
-        <a href="nosotros.html">Nosotros</a>
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <p class="footer-brand-title">Rodeo Studios</p>
+        <p class="footer-legal-meta">
+          Marca comercial operada por <strong>Juan Camilo Barrero Mosquera</strong> (persona natural).<br />
+          C.C. 1.122.518.930 • NIT 1122518930-3<br />
+          Calle 13A # 28-21, Acacías, Meta, Colombia<br />
+          Correo: <a href="mailto:somosrodeostudios@gmail.com">somosrodeostudios@gmail.com</a> • WhatsApp Legal / PQR: <a href="https://wa.me/573227182944" target="_blank" rel="noopener">322 718 2944</a>
+        </p>
+        <p class="footer-copy">Rodeo Studios 2026. Todos los derechos reservados.</p>
+      </div>
+
+      <nav class="footer-col" aria-label="Información legal">
+        <span class="footer-col-heading">Información legal</span>
+        <a href="terminos.html">Términos y Condiciones</a>
+        <a href="privacidad.html">Política de Datos y Privacidad</a>
+        <a href="propiedad-intelectual.html">Propiedad Intelectual</a>
+        <a href="garantia.html">Garantía y Conservación</a>
+        <a href="pqr.html">PQR y Seguimiento</a>
+        <a href="legal.html#faq">Preguntas Frecuentes (FAQ)</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Explorar y control">
+        <span class="footer-col-heading">Explorar y control</span>
+        <a href="tienda.html">Tienda de Servicios</a>
+        <a href="cotizar.html">Cotizar Proyecto</a>
         <a href="cotizar.html#talento">Talento Creativo</a>
-        <a href="legal.html#terminos">Términos y Condiciones</a>
+        <a href="nosotros.html">Nosotros</a>
+        <a href="https://www.sic.gov.co" target="_blank" rel="noopener noreferrer">Superintendencia de Industria y Comercio (SIC)</a>
       </nav>
     </div>
   </footer>

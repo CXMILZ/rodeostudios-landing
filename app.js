@@ -4,6 +4,50 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   const WHATSAPP_NUMBER = '573011466458';
+  const LEGAL_WHATSAPP_NUMBER = '573227182944';
+  const POLICY_VERSION = 'v2026.11.30';
+  const EVIDENCE_STORAGE_KEY = 'rodeo_consent_evidence_v1';
+
+  const buildConsentEvidence = ({
+    formId,
+    requiredCheckboxId,
+    optionalCheckboxId,
+    contactLabel,
+    contactValue
+  }) => {
+    const reqEl = document.getElementById(requiredCheckboxId);
+    const optEl = document.getElementById(optionalCheckboxId);
+    const timestampIso = new Date().toISOString();
+    const timestampLocal = new Date().toLocaleString('es-CO', {
+      dateStyle: 'short',
+      timeStyle: 'medium'
+    });
+
+    const record = {
+      evidenceId: `EV-${Date.now().toString(36).toUpperCase()}`,
+      formId,
+      policyVersion: POLICY_VERSION,
+      requiredDataConsent: Boolean(reqEl && reqEl.checked),
+      optionalMarketingConsent: Boolean(optEl && optEl.checked),
+      timestampIso,
+      timestampLocal,
+      pageUrl: window.location.href,
+      contact: {
+        label: contactLabel,
+        value: contactValue
+      }
+    };
+
+    try {
+      const existing = JSON.parse(localStorage.getItem(EVIDENCE_STORAGE_KEY) || '[]');
+      existing.push(record);
+      localStorage.setItem(EVIDENCE_STORAGE_KEY, JSON.stringify(existing.slice(-100)));
+    } catch (_) {
+      // Ignorar errores de almacenamiento local
+    }
+
+    return record;
+  };
 
   /* 1. PRELOADER INSTANTÁNEO */
   const preloader = document.getElementById('preloader');
@@ -330,17 +374,36 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 8. FORMULARIO DE COTIZACIÓN -> WHATSAPP OFICIAL */
+  /* 8. FORMULARIO DE COTIZACIÓN -> WHATSAPP OFICIAL + EVIDENCIA DE CONSENTIMIENTO */
   const quoteForm = document.getElementById('quoteForm');
   if (quoteForm) {
+    const quoteError = document.getElementById('quoteConsentError');
     quoteForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      const reqCheck = document.getElementById('quoteDatosObligatorio');
+      if (!reqCheck || !reqCheck.checked) {
+        if (quoteError) {
+          quoteError.textContent = 'Debes marcar la autorización obligatoria de tratamiento de datos personales para enviar tu solicitud.';
+          quoteError.classList.add('visible');
+        }
+        return;
+      }
+      if (quoteError) quoteError.classList.remove('visible');
+
       const nombre = document.getElementById('clienteNombre').value.trim();
       const marca = document.getElementById('clienteMarca').value.trim() || 'No especificada';
       const servicio = document.getElementById('servicioSelect').value;
       const fecha = document.getElementById('clienteFecha').value.trim() || 'Por definir';
       const drive = document.getElementById('clienteDrive').value.trim() || 'Sin enlace adjunto';
       const detalles = document.getElementById('clienteDetalles').value.trim() || 'Sin detalles adicionales';
+
+      const evidence = buildConsentEvidence({
+        formId: 'quoteForm',
+        requiredCheckboxId: 'quoteDatosObligatorio',
+        optionalCheckboxId: 'quoteMarketingOpcional',
+        contactLabel: 'Cliente',
+        contactValue: nombre
+      });
 
       const msg =
         `Hola Rodeo Studios, quiero solicitar una cotizacion:%0A%0A` +
@@ -349,28 +412,57 @@ document.addEventListener('DOMContentLoaded', () => {
         `*Servicio:* ${encodeURIComponent(servicio)}%0A` +
         `*Fecha estimada:* ${encodeURIComponent(fecha)}%0A` +
         `*Carpeta Drive:* ${encodeURIComponent(drive)}%0A` +
-        `*Detalles:* ${encodeURIComponent(detalles)}`;
+        `*Detalles:* ${encodeURIComponent(detalles)}%0A%0A` +
+        `*Evidencia consentimiento:* ${encodeURIComponent(evidence.evidenceId)} | ` +
+        `Datos obligatorios: ${evidence.requiredDataConsent ? 'SI' : 'NO'} | ` +
+        `Comunicaciones comerciales: ${evidence.optionalMarketingConsent ? 'SI' : 'NO'} | ` +
+        `Fecha/Hora: ${encodeURIComponent(evidence.timestampLocal)} | ` +
+        `Version: ${encodeURIComponent(evidence.policyVersion)}`;
 
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
     });
   }
 
-  /* 9. FORMULARIO DE TALENTO CREATIVO -> WHATSAPP OFICIAL */
+  /* 9. FORMULARIO DE TALENTO CREATIVO -> WHATSAPP OFICIAL + EVIDENCIA DE CONSENTIMIENTO */
   const talentForm = document.getElementById('talentForm');
   if (talentForm) {
+    const talentError = document.getElementById('talentConsentError');
     talentForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      const reqCheck = document.getElementById('talentDatosObligatorio');
+      if (!reqCheck || !reqCheck.checked) {
+        if (talentError) {
+          talentError.textContent = 'Debes marcar la autorización obligatoria de tratamiento de datos personales para postular tu portafolio.';
+          talentError.classList.add('visible');
+        }
+        return;
+      }
+      if (talentError) talentError.classList.remove('visible');
+
       const nombre = document.getElementById('talentoNombre').value.trim();
       const rol = document.getElementById('talentoRol').value;
       const ciudad = document.getElementById('talentoCiudad').value.trim();
       const portafolio = document.getElementById('talentoPortafolio').value.trim();
+
+      const evidence = buildConsentEvidence({
+        formId: 'talentForm',
+        requiredCheckboxId: 'talentDatosObligatorio',
+        optionalCheckboxId: 'talentMarketingOpcional',
+        contactLabel: 'Talento',
+        contactValue: nombre
+      });
 
       const msg =
         `Hola Rodeo Studios, me postulo a *Talento Creativo*:%0A%0A` +
         `*Nombre:* ${encodeURIComponent(nombre)}%0A` +
         `*Especialidad:* ${encodeURIComponent(rol)}%0A` +
         `*Ciudad:* ${encodeURIComponent(ciudad)}%0A` +
-        `*Portafolio / Drive:* ${encodeURIComponent(portafolio)}`;
+        `*Portafolio / Drive:* ${encodeURIComponent(portafolio)}%0A%0A` +
+        `*Evidencia consentimiento:* ${encodeURIComponent(evidence.evidenceId)} | ` +
+        `Datos obligatorios: ${evidence.requiredDataConsent ? 'SI' : 'NO'} | ` +
+        `Comunicaciones comerciales: ${evidence.optionalMarketingConsent ? 'SI' : 'NO'} | ` +
+        `Fecha/Hora: ${encodeURIComponent(evidence.timestampLocal)} | ` +
+        `Version: ${encodeURIComponent(evidence.policyVersion)}`;
 
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
     });
@@ -648,4 +740,6 @@ document.addEventListener('DOMContentLoaded', () => {
       handleUserQuestion(chip.textContent);
     });
   });
+
+  void LEGAL_WHATSAPP_NUMBER;
 });

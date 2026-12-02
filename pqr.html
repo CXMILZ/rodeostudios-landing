@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PQR y Seguimiento | Rodeo Studios</title>
+  <meta name="description" content="Sistema de Peticiones, Quejas, Reclamos, Garantías, Retracto y Habeas Data de Rodeo Studios." />
+  <link rel="icon" type="image/svg+xml" href="assets/logo-rodeo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <div class="top-banner-strip" aria-label="Promociones y novedades">
+    <div id="bannerTrack" class="banner-track">
+      <div class="banner-slide">
+        <div class="banner-placeholder">Rodeo Studios — Atención al Consumidor y Habeas Data • WhatsApp Legal 322 718 2944</div>
+      </div>
+      <div class="banner-slide">
+        <div class="banner-placeholder">Juan Camilo Barrero Mosquera • Acacías, Meta • rodeo.lat</div>
+      </div>
+    </div>
+  </div>
+
+  <header id="siteHeader" class="site-header scrolled">
+    <div class="header-inner">
+      <a href="index.html" class="nav-logo-wrap" aria-label="Rodeo Studios Inicio"><img src="assets/logo-rodeo.svg" alt="Rodeo Studios" /></a>
+
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="tienda.html">Tienda</a>
+        <a href="productos.html">Productos</a>
+        <a href="nosotros.html">Nosotros</a>
+        <a href="cotizar.html">Cotizar</a>
+      </nav>
+
+      <button id="hamburgerBtn" class="hamburger-btn" aria-label="Abrir menú">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobileBlurMenu" class="mobile-blur-menu" aria-label="Menú móvil">
+    <a href="index.html">Inicio</a>
+    <a href="tienda.html">Tienda</a>
+    <a href="productos.html">Productos</a>
+    <a href="nosotros.html">Nosotros</a>
+    <a href="cotizar.html">Cotizar</a>
+  </div>
+
+  <main class="section-wrap">
+    <span class="section-eyebrow reveal">Atención al consumidor y Habeas Data • Ley 1480 de 2011 y Ley 1581 de 2012</span>
+    <h1 class="section-heading reveal">PQR, Garantías, Retracto y Seguimiento</h1>
+    <p class="section-lead reveal" style="margin-bottom: 36px;">
+      Radica peticiones, quejas, reclamos, solicitudes de garantía, retracto o ejercicio de derechos de datos personales (consultas, rectificación, revocatoria o supresión) ante <strong>Juan Camilo Barrero Mosquera — Rodeo Studios</strong>.
+    </p>
+
+    <div class="legal-doc-card reveal" style="margin-bottom: 36px;">
+      <div class="legal-doc-meta">
+        <strong>Canales directos de radicación:</strong> Correo <code>somosrodeostudios@gmail.com</code> • WhatsApp Legal / PQR <code>322 718 2944</code> • Dirección: Calle 13A # 28-21, Acacías, Meta, Colombia
+      </div>
+
+      <section class="legal-section-block" style="margin-bottom: 18px;">
+        <h2>Términos legales de respuesta</h2>
+        <ul>
+          <li><strong>Consultas de datos personales (Art. 14, Ley 1581 de 2012):</strong> Máximo <strong>10 días hábiles</strong> siguientes a su recepción.</li>
+          <li><strong>Reclamos de datos personales (Art. 15, Ley 1581 de 2012):</strong> Máximo <strong>15 días hábiles</strong> siguientes a su recepción (con 5 días hábiles para subsanar si está incompleto y leyenda <em>"reclamo en trámite"</em> dentro de los 2 días hábiles siguientes).</li>
+          <li><strong>Reclamos de garantía y protección al consumidor (Ley 1480 de 2011):</strong> Máximo <strong>15 días hábiles</strong> para respuesta directa al consumidor.</li>
+          <li><strong>Derecho de retracto (Ley 1480 de 2011 y Ley 2439 de 2024):</strong> Dentro de los <strong>5 días hábiles</strong> siguientes a la entrega del bien o celebración del contrato (cuando no aplique excepción legal de producto personalizado), con devolución del dinero dentro de los <strong>15 días calendario</strong> siguientes.</li>
+          <li><strong>Autoridad de vigilancia:</strong> Puedes acudir ante la <a href="https://www.sic.gov.co" target="_blank" rel="noopener noreferrer">Superintendencia de Industria y Comercio (SIC)</a> conforme a los requisitos legales aplicables.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="services-flow" style="grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); align-items: start;">
+      <!-- FORMULARIO RADICACIÓN PQR -->
+      <section class="legal-doc-card reveal">
+        <h2 style="font-size: 1.35rem; margin-bottom: 8px;">Radicar nueva PQR</h2>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 22px;">
+          Al radicar se genera tu código único con fecha y hora exacta y se prepara el envío oficial por correo o WhatsApp Legal (<strong>322 718 2944</strong>).
+        </p>
+
+        <form id="pqrForm" class="clean-form">
+          <div class="field-group">
+            <label for="pqrTipo">Tipo de solicitud *</label>
+            <select id="pqrTipo" required>
+              <option value="Peticion general">Petición general o información (15 días hábiles)</option>
+              <option value="Queja por atencion">Queja sobre atención o servicio (15 días hábiles)</option>
+              <option value="Reclamo garantia">Reclamo de garantía o corrección técnica (15 días hábiles)</option>
+              <option value="Derecho de retracto">Solicitud de derecho de retracto (5 días hábiles / devolución 15 días calendario)</option>
+              <option value="Consulta Habeas Data">Consulta de datos personales — Habeas Data (10 días hábiles)</option>
+              <option value="Reclamo Habeas Data">Reclamo / Supresión / Revocatoria de datos — Habeas Data (15 días hábiles)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="pqrNombre">Nombre completo del titular o solicitante *</label>
+            <input id="pqrNombre" type="text" required placeholder="Ej. Laura Gómez" />
+          </div>
+
+          <div class="field-group">
+            <label for="pqrDocumento">Tipo y número de documento *</label>
+            <input id="pqrDocumento" type="text" required placeholder="Ej. C.C. 1.000.000.000" />
+          </div>
+
+          <div class="field-group">
+            <label for="pqrCorreo">Correo electrónico para notificación *</label>
+            <input id="pqrCorreo" type="email" required placeholder="tucorreo@ejemplo.com" />
+          </div>
+
+          <div class="field-group">
+            <label for="pqrTelefono">Teléfono / WhatsApp de contacto *</label>
+            <input id="pqrTelefono" type="tel" required placeholder="Ej. 300 000 0000" />
+          </div>
+
+          <div class="field-group">
+            <label for="pqrDetalle">Descripción de los hechos y solicitud concreta *</label>
+            <textarea id="pqrDetalle" rows="4" required placeholder="Indica el servicio o producto, fecha aproximada, hechos y la solución que solicitas..."></textarea>
+          </div>
+
+          <div class="consent-box">
+            <label class="consent-item" for="pqrDatosObligatorio">
+              <input id="pqrDatosObligatorio" type="checkbox" />
+              <span>
+                <strong>Autorización obligatoria de datos personales (Ley 1581 de 2012):</strong> Autorizo a Juan Camilo Barrero Mosquera (Rodeo Studios) para tratar mis datos personales con el fin de registrar, tramitar y responder esta PQR conforme a la <a href="privacidad.html">Política de Tratamiento de Datos Personales y Aviso de Privacidad</a>.
+              </span>
+            </label>
+          </div>
+
+          <div id="pqrFeedback" class="form-error-msg" role="alert"></div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <button type="submit" class="btn-primary">Radicar y enviar por WhatsApp Legal</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- CONSULTA DE ESTADO DE RADICADO -->
+      <section class="legal-doc-card reveal">
+        <h2 style="font-size: 1.35rem; margin-bottom: 8px;">Consultar estado de radicado</h2>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 22px;">
+          Ingresa tu código de radicado (ej. <code>PQR-2026-...</code>) para verificar el estado, plazo máximo legal y resumen de tu solicitud registrada.
+        </p>
+
+        <form id="pqrLookupForm" class="clean-form">
+          <div class="field-group">
+            <label for="pqrRadicadoInput">Número de radicado *</label>
+            <input id="pqrRadicadoInput" type="text" required placeholder="Ej. PQR-2026-XXXXXX" />
+          </div>
+
+          <div>
+            <button type="submit" class="btn-ghost">Consultar radicado</button>
+          </div>
+        </form>
+
+        <div id="pqrLookupResult" style="margin-top: 20px; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const PQR_STORAGE_KEY = 'rodeo_pqr_records_v1';
+      const LEGAL_WA = '573227182944';
+      const pqrForm = document.getElementById('pqrForm');
+      const pqrFeedback = document.getElementById('pqrFeedback');
+      const lookupForm = document.getElementById('pqrLookupForm');
+      const lookupResult = document.getElementById('pqrLookupResult');
+
+      const addBusinessDays = (startDate, days) => {
+        const d = new Date(startDate.getTime());
+        let added = 0;
+        while (added < days) {
+          d.setDate(d.getDate() + 1);
+          const day = d.getDay();
+          if (day !== 0 && day !== 6) added++;
+        }
+        return d;
+      };
+
+      const loadRecords = () => {
+        try {
+          return JSON.parse(localStorage.getItem(PQR_STORAGE_KEY) || '[]');
+        } catch (_) {
+          return [];
+        }
+      };
+
+      const saveRecord = (rec) => {
+        try {
+          const all = loadRecords();
+          all.push(rec);
+          localStorage.setItem(PQR_STORAGE_KEY, JSON.stringify(all));
+        } catch (_) {}
+      };
+
+      if (pqrForm) {
+        pqrForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const check = document.getElementById('pqrDatosObligatorio');
+          if (!check || !check.checked) {
+            pqrFeedback.style.background = 'rgba(239, 68, 68, 0.14)';
+            pqrFeedback.style.color = '#fca5a5';
+            pqrFeedback.style.borderColor = 'rgba(239, 68, 68, 0.35)';
+            pqrFeedback.textContent = 'Debes marcar la autorización obligatoria de tratamiento de datos personales para radicar la solicitud.';
+            pqrFeedback.classList.add('visible');
+            return;
+          }
+
+          const tipo = document.getElementById('pqrTipo').value;
+          const nombre = document.getElementById('pqrNombre').value.trim();
+          const documento = document.getElementById('pqrDocumento').value.trim();
+          const correo = document.getElementById('pqrCorreo').value.trim();
+          const telefono = document.getElementById('pqrTelefono').value.trim();
+          const detalle = document.getElementById('pqrDetalle').value.trim();
+
+          const now = new Date();
+          const businessDays = tipo.includes('Consulta Habeas Data') ? 10 : 15;
+          const dueDate = addBusinessDays(now, businessDays);
+          const radicado = `PQR-${now.getFullYear()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+
+          const record = {
+            radicado,
+            tipo,
+            nombre,
+            documento,
+            correo,
+            telefono,
+            detalle,
+            estado: 'Radicado — En trámite',
+            fechaRadicacion: now.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'medium' }),
+            fechaLimiteEstimada: dueDate.toLocaleDateString('es-CO', { dateStyle: 'medium' }),
+            plazoHabiles: businessDays,
+            policyVersion: 'v2026.11.30'
+          };
+
+          saveRecord(record);
+
+          pqrFeedback.style.background = 'rgba(16, 185, 129, 0.14)';
+          pqrFeedback.style.color = '#a7f3d0';
+          pqrFeedback.style.borderColor = 'rgba(16, 185, 129, 0.38)';
+          pqrFeedback.innerHTML =
+            `<strong>Radicado generado: ${radicado}</strong><br />` +
+            `Estado: ${record.estado} • Plazo máximo legal: ${businessDays} días hábiles (aprox. ${record.fechaLimiteEstimada}).<br />` +
+            `Guarda este código para seguimiento o envío por correo a <code>somosrodeostudios@gmail.com</code>.`;
+          pqrFeedback.classList.add('visible');
+
+          const waText =
+            `Hola Rodeo Studios (Atención Legal / PQR), registro la siguiente solicitud:%0A%0A` +
+            `*Radicado:* ${encodeURIComponent(radicado)}%0A` +
+            `*Tipo:* ${encodeURIComponent(tipo)}%0A` +
+            `*Titular:* ${encodeURIComponent(nombre)} (${encodeURIComponent(documento)})%0A` +
+            `*Correo:* ${encodeURIComponent(correo)}%0A` +
+            `*Telefono:* ${encodeURIComponent(telefono)}%0A` +
+            `*Fecha/Hora:* ${encodeURIComponent(record.fechaRadicacion)}%0A` +
+            `*Plazo legal:* ${businessDays} dias habiles%0A` +
+            `*Detalle:* ${encodeURIComponent(detalle)}`;
+
+          window.open(`https://wa.me/${LEGAL_WA}?text=${waText}`, '_blank');
+        });
+      }
+
+      if (lookupForm) {
+        lookupForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = document.getElementById('pqrRadicadoInput').value.trim().toUpperCase();
+          const found = loadRecords().find(r => r.radicado === code);
+          if (!found) {
+            lookupResult.innerHTML =
+              `<div class="form-error-msg visible">No se encontró un radicado local con el código <strong>${code}</strong> en este navegador. Si radicaste desde otro dispositivo o por correo, escríbenos con tu código a <code>somosrodeostudios@gmail.com</code> o al WhatsApp <code>322 718 2944</code>.</div>`;
+            return;
+          }
+
+          lookupResult.innerHTML =
+            `<div style="padding:16px;border-radius:16px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);color:#d1fae5;">` +
+            `<strong>Radicado:</strong> ${found.radicado}<br />` +
+            `<strong>Estado actual:</strong> ${found.estado}<br />` +
+            `<strong>Tipo:</strong> ${found.tipo}<br />` +
+            `<strong>Solicitante:</strong> ${found.nombre}<br />` +
+            `<strong>Fecha de radicación:</strong> ${found.fechaRadicacion}<br />` +
+            `<strong>Plazo máximo legal:</strong> ${found.plazoHabiles} días hábiles (${found.fechaLimiteEstimada})` +
+            `</div>`;
+        });
+      }
+    });
+  </script>
+
+  <button id="aiLauncher" class="ai-launcher" aria-label="Abrir Asistente Rodeo">
+    <span class="ai-status-dot"></span>
+    <span>Asistente Rodeo</span>
+  </button>
+
+  <aside id="aiPanel" class="ai-panel" aria-label="Asistente virtual Rodeo Studios">
+    <div class="ai-panel-header">
+      <div>
+        <div class="ai-panel-title">Asistente Rodeo</div>
+        <div class="ai-panel-sub">Asesoría comercial • Rodeo Studios</div>
+      </div>
+      <button id="aiClose" class="ai-close" aria-label="Cerrar asistente">×</button>
+    </div>
+    <div id="aiMessages" class="ai-messages">
+      <div class="ai-msg bot">
+        Hola. Si tienes dudas legales, de garantías o quieres radicar una PQR, revisa esta sección o contáctanos por WhatsApp al 322 718 2944.
+      </div>
+    </div>
+    <div class="ai-suggestions">
+      <button type="button" class="ai-chip">¿Cómo envío material por Drive?</button>
+      <button type="button" class="ai-chip">¿Cómo cotizo un evento?</button>
+    </div>
+    <form id="aiForm" class="ai-input-row">
+      <input id="aiInput" type="text" placeholder="Escribe tu consulta..." autocomplete="off" />
+      <button type="submit">Enviar</button>
+    </form>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <p class="footer-brand-title">Rodeo Studios</p>
+        <p class="footer-legal-meta">
+          Marca comercial operada por <strong>Juan Camilo Barrero Mosquera</strong> (persona natural).<br />
+          C.C. 1.122.518.930 • NIT 1122518930-3<br />
+          Calle 13A # 28-21, Acacías, Meta, Colombia<br />
+          Correo: <a href="mailto:somosrodeostudios@gmail.com">somosrodeostudios@gmail.com</a> • WhatsApp Legal / PQR: <a href="https://wa.me/573227182944" target="_blank" rel="noopener">322 718 2944</a>
+        </p>
+        <p class="footer-copy">Rodeo Studios 2026. Todos los derechos reservados.</p>
+      </div>
+
+      <nav class="footer-col" aria-label="Información legal">
+        <span class="footer-col-heading">Información legal</span>
+        <a href="terminos.html">Términos y Condiciones</a>
+        <a href="privacidad.html">Política de Datos y Privacidad</a>
+        <a href="propiedad-intelectual.html">Propiedad Intelectual</a>
+        <a href="garantia.html">Garantía y Conservación</a>
+        <a href="pqr.html">PQR y Seguimiento</a>
+        <a href="legal.html#faq">Preguntas Frecuentes (FAQ)</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Explorar y control">
+        <span class="footer-col-heading">Explorar y control</span>
+        <a href="tienda.html">Tienda de Servicios</a>
+        <a href="cotizar.html">Cotizar Proyecto</a>
+        <a href="cotizar.html#talento">Talento Creativo</a>
+        <a href="nosotros.html">Nosotros</a>
+        <a href="https://www.sic.gov.co" target="_blank" rel="noopener noreferrer">Superintendencia de Industria y Comercio (SIC)</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
