@@ -506,6 +506,7 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   margin-bottom: 12px;
   background: linear-gradient(180deg, #ffffff 35%, rgba(255, 255, 255, 0.74) 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
