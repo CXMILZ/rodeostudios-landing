@@ -102,6 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentSlide = 0;
     if (slides.length > 1) {
       setInterval(() => {
+        if (document.hidden) return;
         currentSlide = (currentSlide + 1) % slides.length;
         bannerTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
       }, 4800);
@@ -178,20 +179,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const animateLogoTrace = () => {
-      traceAngle = (traceAngle + 1.35) % 360;
+      if (!document.hidden) {
+        traceAngle = (traceAngle + 1.35) % 360;
 
-      if (!pointerActive) {
-        const rad = (traceAngle * Math.PI) / 180;
-        targetGlowX = 50 + Math.cos(rad) * 32;
-        targetGlowY = 50 + Math.sin(rad) * 32;
+        if (!pointerActive) {
+          const rad = (traceAngle * Math.PI) / 180;
+          targetGlowX = 50 + Math.cos(rad) * 32;
+          targetGlowY = 50 + Math.sin(rad) * 32;
+        }
+
+        currentGlowX += (targetGlowX - currentGlowX) * 0.1;
+        currentGlowY += (targetGlowY - currentGlowY) * 0.1;
+
+        heroLogoStage.style.setProperty('--trace-angle', `${traceAngle.toFixed(1)}deg`);
+        heroLogoStage.style.setProperty('--glow-x', `${currentGlowX.toFixed(1)}%`);
+        heroLogoStage.style.setProperty('--glow-y', `${currentGlowY.toFixed(1)}%`);
       }
-
-      currentGlowX += (targetGlowX - currentGlowX) * 0.1;
-      currentGlowY += (targetGlowY - currentGlowY) * 0.1;
-
-      heroLogoStage.style.setProperty('--trace-angle', `${traceAngle.toFixed(1)}deg`);
-      heroLogoStage.style.setProperty('--glow-x', `${currentGlowX.toFixed(1)}%`);
-      heroLogoStage.style.setProperty('--glow-y', `${currentGlowY.toFixed(1)}%`);
 
       requestAnimationFrame(animateLogoTrace);
     };
@@ -253,157 +256,82 @@ document.addEventListener('DOMContentLoaded', () => {
     focusTargets.forEach(el => focusObserver.observe(el));
   }
 
-  /* 5C. GALERÍA / CARRUSEL DE FOTOS DE FONDO EN TARJETAS DE TIENDA */
+  /* 5C. GALERÍA / CARRUSEL LIGERO (2 FOTOS POR ÍTEM) EN TARJETAS DE TIENDA */
   const SERVICE_MEDIA_MAP = [
     // FOTOGRAFÍA
     {
       match: ['15 anos', 'quince'],
-      images: [
-        'assets/quinceanos1.jpg',
-        'assets/quinceanos2.jpg',
-        'assets/quinceanos3.jpg',
-        'assets/quinceanos4.jpg'
-      ]
+      images: ['assets/quinceanos1.jpg', 'assets/quinceanos2.jpg']
     },
     {
       match: ['boda', 'matrimonio'],
-      images: [
-        'assets/boda1.jpg',
-        'assets/boda2.jpg',
-        'assets/boda3.jpg'
-      ]
+      images: ['assets/boda1.jpg', 'assets/boda2.jpg']
     },
     {
       match: ['maternidad'],
-      images: [
-        'assets/maternidad1.jpg',
-        'assets/maternidad2.jpg',
-        'assets/maternidad3.jpg',
-        'assets/maternidad4.jpg'
-      ]
+      images: ['assets/maternidad1.jpg', 'assets/maternidad2.jpg']
     },
     {
       match: ['sesiones de fotos', 'sesion de fotos', 'retrato', 'book'],
-      images: [
-        'assets/retrato1.jpg',
-        'assets/retrato2.jpg',
-        'assets/retrato3.jpg',
-        'assets/retrato4.jpg'
-      ]
+      images: ['assets/retrato1.jpg', 'assets/retrato2.jpg']
     },
     {
       match: ['fotoproducto', 'producto'],
-      images: [
-        'assets/producto1.jpg',
-        'assets/producto2.jpg',
-        'assets/producto3.jpg',
-        'assets/producto4.jpg'
-      ]
+      images: ['assets/producto1.jpg', 'assets/producto2.jpg']
     },
 
     // VIDEO
     {
       match: ['aftermovie'],
-      images: [
-        'assets/aftermovie1.jpg',
-        'assets/aftermovie2.jpg',
-        'assets/aftermovie3.jpg',
-        'assets/aftermovie4.jpg',
-        'assets/aftermovie5.jpg'
-      ]
+      images: ['assets/aftermovie1.jpg', 'assets/aftermovie2.jpg']
     },
     {
       match: ['reel vertical', 'reel'],
-      images: [
-        'assets/reel1.jpg',
-        'assets/reel2.jpg',
-        'assets/reel3.jpg'
-      ]
+      images: ['assets/reel1.jpg', 'assets/reel2.jpg']
     },
     {
       match: ['comercial'],
-      images: [
-        'assets/comercial1.jpg',
-        'assets/comercial2.jpg',
-        'assets/comercial3.jpg'
-      ]
+      images: ['assets/comercial1.jpg', 'assets/comercial2.jpg']
     },
     {
       match: ['experiencias', 'experiencia'],
-      images: [
-        'assets/experiencia1.jpg',
-        'assets/experiencia2.jpg',
-        'assets/experiencia3.jpg',
-        'assets/experiencia4.jpg'
-      ]
+      images: ['assets/experiencia1.jpg', 'assets/experiencia2.jpg']
     },
     {
       match: ['motion graphics', 'motion'],
-      images: [
-        'assets/motion1.jpg',
-        'assets/motion2.jpg',
-        'assets/motion3.jpg'
-      ]
+      images: ['assets/motion1.jpg', 'assets/motion2.jpg']
     },
     {
       match: ['podcast'],
-      images: [
-        'assets/podcast1.jpg',
-        'assets/podcast2.jpg',
-        'assets/podcast3.jpg'
-      ]
+      images: ['assets/podcast1.jpg', 'assets/podcast2.jpg']
     },
 
     // DISEÑO
     {
       match: ['flyers animados', 'flyer animado'],
-      images: [
-        'assets/flyer1.jpg',
-        'assets/flyer2.jpg',
-        'assets/flyer3.jpg'
-      ]
+      images: ['assets/flyer1.jpg', 'assets/flyer2.jpg']
     },
     {
       match: ['flyers', 'flyer'],
-      images: [
-        'assets/flyer1.jpg',
-        'assets/flyer2.jpg',
-        'assets/flyer3.jpg'
-      ]
+      images: ['assets/flyer1.jpg', 'assets/flyer2.jpg']
     },
     {
       match: ['logos', 'logo'],
-      images: [
-        'assets/logo1.jpg',
-        'assets/logo2.jpg',
-        'assets/logo3.jpg',
-        'assets/logo4.jpg'
-      ]
+      images: ['assets/logo1.jpg', 'assets/logo2.jpg']
     },
 
     // OTROS SERVICIOS
     {
       match: ['streaming'],
-      images: [
-        'assets/streaming1.jpg',
-        'assets/streaming2.jpg',
-        'assets/streaming3.jpg'
-      ]
+      images: ['assets/streaming1.jpg', 'assets/streaming2.jpg']
     },
     {
       match: ['e-commerce', 'ecommerce'],
-      images: [
-        'assets/ecommerce1.jpg',
-        'assets/ecommerce2.jpg'
-      ]
+      images: ['assets/ecommerce1.jpg', 'assets/ecommerce2.jpg']
     },
     {
       match: ['drones', 'drone', 'dron'],
-      images: [
-        'assets/dron1.jpg',
-        'assets/dron2.jpg',
-        'assets/dron3.jpg'
-      ]
+      images: ['assets/dron1.jpg', 'assets/dron2.jpg']
     }
   ];
 
@@ -425,16 +353,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!entry || !entry.images || entry.images.length === 0) return;
 
+      const limitedImages = entry.images.slice(0, 2);
       node.classList.add('has-media');
 
       const mediaLayer = document.createElement('div');
       mediaLayer.className = 'service-node-media';
       mediaLayer.setAttribute('aria-hidden', 'true');
 
-      entry.images.forEach((src, imgIdx) => {
+      limitedImages.forEach((src, imgIdx) => {
         const img = document.createElement('img');
         img.src = src;
         img.alt = '';
+        img.decoding = 'async';
         img.loading = imgIdx === 0 ? 'eager' : 'lazy';
         if (imgIdx === 0) img.classList.add('active');
         mediaLayer.appendChild(img);
@@ -442,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       node.insertBefore(mediaLayer, node.firstChild);
 
-      if (entry.images.length > 1) {
+      if (limitedImages.length > 1) {
         const dotsWrap = document.createElement('div');
         dotsWrap.className = 'service-media-dots';
         dotsWrap.setAttribute('aria-hidden', 'true');
@@ -470,7 +400,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const startCycle = () => {
           if (timer) return;
-          timer = setInterval(() => goTo(current + 1), 3800 + (cardIdx % 4) * 350);
+          timer = setInterval(() => {
+            if (!document.hidden) goTo(current + 1);
+          }, 4500 + (cardIdx % 4) * 400);
         };
 
         const stopCycle = () => {
