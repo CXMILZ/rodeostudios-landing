@@ -256,88 +256,100 @@ document.addEventListener('DOMContentLoaded', () => {
     focusTargets.forEach(el => focusObserver.observe(el));
   }
 
-  /* 5C. GALERÍA / CARRUSEL LIGERO (2 FOTOS POR ÍTEM) EN TARJETAS DE TIENDA */
+  /* 5C. UNA SOLA FOTO POR ÍTEM EN TARJETAS DE TIENDA */
   const SERVICE_MEDIA_MAP = [
     // FOTOGRAFÍA
     {
       match: ['15 anos', 'quince'],
-      images: ['assets/quinceanos1.jpg', 'assets/quinceanos2.jpg']
+      image: 'assets/quinceanos1.jpg'
     },
     {
       match: ['boda', 'matrimonio'],
-      images: ['assets/boda1.jpg', 'assets/boda2.jpg']
+      image: 'assets/boda1.jpg'
+    },
+    {
+      match: ['evento', 'eventos'],
+      image: 'assets/eventos1.jpg'
     },
     {
       match: ['maternidad'],
-      images: ['assets/maternidad1.jpg', 'assets/maternidad2.jpg']
+      image: 'assets/maternidad1.jpg'
     },
     {
       match: ['sesiones de fotos', 'sesion de fotos', 'retrato', 'book'],
-      images: ['assets/retrato1.jpg', 'assets/retrato2.jpg']
+      image: 'assets/retrato1.jpg'
     },
     {
       match: ['fotoproducto', 'producto'],
-      images: ['assets/producto1.jpg', 'assets/producto2.jpg']
+      image: 'assets/producto1.jpg'
     },
 
     // VIDEO
     {
       match: ['aftermovie'],
-      images: ['assets/aftermovie1.jpg', 'assets/aftermovie2.jpg']
+      image: 'assets/aftermovie1.jpg'
     },
     {
       match: ['reel vertical', 'reel'],
-      images: ['assets/reel1.jpg', 'assets/reel2.jpg']
+      image: 'assets/reel1.jpg'
     },
     {
       match: ['comercial'],
-      images: ['assets/comercial1.jpg', 'assets/comercial2.jpg']
+      image: 'assets/comercial1.jpg'
     },
     {
       match: ['experiencias', 'experiencia'],
-      images: ['assets/experiencia1.jpg', 'assets/experiencia2.jpg']
+      image: 'assets/experiencia1.jpg'
     },
     {
       match: ['motion graphics', 'motion'],
-      images: ['assets/motion1.jpg', 'assets/motion2.jpg']
+      image: 'assets/motion1.jpg'
     },
     {
       match: ['podcast'],
-      images: ['assets/podcast1.jpg', 'assets/podcast2.jpg']
+      image: 'assets/podcast1.jpg'
     },
 
     // DISEÑO
     {
+      match: ['manuales de identidad', 'manual de identidad', 'identidad de marca'],
+      image: 'assets/manual1.jpg'
+    },
+    {
       match: ['flyers animados', 'flyer animado'],
-      images: ['assets/flyer1.jpg', 'assets/flyer2.jpg']
+      image: 'assets/flyeranimado1.jpg'
     },
     {
       match: ['flyers', 'flyer'],
-      images: ['assets/flyer1.jpg', 'assets/flyer2.jpg']
+      image: 'assets/flyer1.jpg'
     },
     {
       match: ['logos', 'logo'],
-      images: ['assets/logo1.jpg', 'assets/logo2.jpg']
+      image: 'assets/logo1.jpg'
+    },
+    {
+      match: ['piezas graficas', 'diseno otros', 'a medida'],
+      image: 'assets/piezas1.jpg'
     },
 
     // OTROS SERVICIOS
     {
       match: ['streaming'],
-      images: ['assets/streaming1.jpg', 'assets/streaming2.jpg']
+      image: 'assets/streaming1.jpg'
     },
     {
       match: ['e-commerce', 'ecommerce'],
-      images: ['assets/ecommerce1.jpg', 'assets/ecommerce2.jpg']
+      image: 'assets/ecommerce1.jpg'
     },
     {
       match: ['drones', 'drone', 'dron'],
-      images: ['assets/dron1.jpg', 'assets/dron2.jpg']
+      image: 'assets/dron1.jpg'
     }
   ];
 
   const allServiceCards = document.querySelectorAll('.service-node');
   if (allServiceCards.length > 0) {
-    allServiceCards.forEach((node, cardIdx) => {
+    allServiceCards.forEach((node) => {
       const titleEl = node.querySelector('h3');
       if (!titleEl) return;
 
@@ -351,69 +363,23 @@ document.addEventListener('DOMContentLoaded', () => {
         item.match.some((keyword) => normalizedTitle.includes(keyword))
       );
 
-      if (!entry || !entry.images || entry.images.length === 0) return;
+      if (!entry || !entry.image) return;
 
-      const limitedImages = entry.images.slice(0, 2);
       node.classList.add('has-media');
 
       const mediaLayer = document.createElement('div');
       mediaLayer.className = 'service-node-media';
       mediaLayer.setAttribute('aria-hidden', 'true');
 
-      limitedImages.forEach((src, imgIdx) => {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = '';
-        img.decoding = 'async';
-        img.loading = imgIdx === 0 ? 'eager' : 'lazy';
-        if (imgIdx === 0) img.classList.add('active');
-        mediaLayer.appendChild(img);
-      });
+      const img = document.createElement('img');
+      img.src = entry.image;
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'eager';
+      img.classList.add('active');
+      mediaLayer.appendChild(img);
 
       node.insertBefore(mediaLayer, node.firstChild);
-
-      if (limitedImages.length > 1) {
-        const dotsWrap = document.createElement('div');
-        dotsWrap.className = 'service-media-dots';
-        dotsWrap.setAttribute('aria-hidden', 'true');
-
-        const slides = mediaLayer.querySelectorAll('img');
-        slides.forEach((_, dotIdx) => {
-          const dot = document.createElement('span');
-          if (dotIdx === 0) dot.classList.add('active');
-          dotsWrap.appendChild(dot);
-        });
-
-        node.insertBefore(dotsWrap, mediaLayer.nextSibling);
-
-        const dots = dotsWrap.querySelectorAll('span');
-        let current = 0;
-        let timer = null;
-
-        const goTo = (nextIdx) => {
-          slides[current].classList.remove('active');
-          dots[current].classList.remove('active');
-          current = (nextIdx + slides.length) % slides.length;
-          slides[current].classList.add('active');
-          dots[current].classList.add('active');
-        };
-
-        const startCycle = () => {
-          if (timer) return;
-          timer = setInterval(() => {
-            if (!document.hidden) goTo(current + 1);
-          }, 4500 + (cardIdx % 4) * 400);
-        };
-
-        const stopCycle = () => {
-          clearInterval(timer);
-          timer = null;
-        };
-
-        node.addEventListener('mouseenter', stopCycle);
-        node.addEventListener('mouseleave', startCycle);
-        startCycle();
-      }
     });
   }
 
