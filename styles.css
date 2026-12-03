@@ -768,19 +768,20 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   object-fit: cover;
   opacity: 0;
   transform: scale(1.06);
-  filter: grayscale(28%) contrast(1.08) brightness(0.88);
+  filter: grayscale(24%) contrast(1.08) brightness(0.9);
   transition: opacity 1.15s ease-in-out, transform 4.5s var(--ease-cinematic), filter 0.4s ease;
 }
 
 .service-node-media img.active {
-  opacity: 0.34;
+  opacity: 0.38;
   transform: scale(1);
 }
 
 .service-node.has-media:hover .service-node-media img.active,
 .service-node.has-media.scroll-focus .service-node-media img.active {
-  opacity: 0.44;
-  filter: grayscale(12%) contrast(1.1) brightness(0.95);
+  opacity: 0.5;
+  transform: scale(1.03);
+  filter: grayscale(8%) contrast(1.1) brightness(0.96);
 }
 
 .service-node-media::after {
@@ -789,8 +790,8 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(5, 5, 7, 0.28) 0%,
-    rgba(5, 5, 7, 0.78) 46%,
+    rgba(5, 5, 7, 0.22) 0%,
+    rgba(5, 5, 7, 0.72) 45%,
     rgba(5, 5, 7, 0.96) 100%
   );
 }
@@ -801,10 +802,10 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
 }
 
 .service-node.has-media .service-vector {
-  background: rgba(5, 5, 7, 0.62);
+  background: rgba(5, 5, 7, 0.65);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .service-media-dots {
@@ -822,7 +823,7 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   width: 5px;
   height: 5px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.3);
   transition: width 0.35s var(--ease-cinematic), background 0.35s ease, box-shadow 0.35s ease;
 }
 
@@ -896,7 +897,7 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   justify-content: center;
   padding: 11px 18px;
   border-radius: 999px;
-  background: transparent;
+  background: rgba(5, 5, 7, 0.55);
   color: var(--emerald-mint);
   font-family: var(--font-main);
   font-size: 0.85rem;
@@ -907,8 +908,8 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
 }
 
 .tienda-select-btn:hover {
-  background: rgba(16, 185, 129, 0.14);
-  box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
+  background: rgba(16, 185, 129, 0.16);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
 }
 
 .service-node.is-selected .tienda-select-btn {

@@ -255,6 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* 5C. GALERÍA / CARRUSEL DE FOTOS DE FONDO EN TARJETAS DE TIENDA */
   const SERVICE_MEDIA_MAP = [
+    // FOTOGRAFÍA
     {
       match: ['15 anos', 'quince'],
       images: [
@@ -297,6 +298,111 @@ document.addEventListener('DOMContentLoaded', () => {
         'assets/producto2.jpg',
         'assets/producto3.jpg',
         'assets/producto4.jpg'
+      ]
+    },
+
+    // VIDEO
+    {
+      match: ['aftermovie'],
+      images: [
+        'assets/aftermovie1.jpg',
+        'assets/aftermovie2.jpg',
+        'assets/aftermovie3.jpg',
+        'assets/aftermovie4.jpg',
+        'assets/aftermovie5.jpg'
+      ]
+    },
+    {
+      match: ['reel vertical', 'reel'],
+      images: [
+        'assets/reel1.jpg',
+        'assets/reel2.jpg',
+        'assets/reel3.jpg'
+      ]
+    },
+    {
+      match: ['comercial'],
+      images: [
+        'assets/comercial1.jpg',
+        'assets/comercial2.jpg',
+        'assets/comercial3.jpg'
+      ]
+    },
+    {
+      match: ['experiencias', 'experiencia'],
+      images: [
+        'assets/experiencia1.jpg',
+        'assets/experiencia2.jpg',
+        'assets/experiencia3.jpg',
+        'assets/experiencia4.jpg'
+      ]
+    },
+    {
+      match: ['motion graphics', 'motion'],
+      images: [
+        'assets/motion1.jpg',
+        'assets/motion2.jpg',
+        'assets/motion3.jpg'
+      ]
+    },
+    {
+      match: ['podcast'],
+      images: [
+        'assets/podcast1.jpg',
+        'assets/podcast2.jpg',
+        'assets/podcast3.jpg'
+      ]
+    },
+
+    // DISEÑO
+    {
+      match: ['flyers animados', 'flyer animado'],
+      images: [
+        'assets/flyer1.jpg',
+        'assets/flyer2.jpg',
+        'assets/flyer3.jpg'
+      ]
+    },
+    {
+      match: ['flyers', 'flyer'],
+      images: [
+        'assets/flyer1.jpg',
+        'assets/flyer2.jpg',
+        'assets/flyer3.jpg'
+      ]
+    },
+    {
+      match: ['logos', 'logo'],
+      images: [
+        'assets/logo1.jpg',
+        'assets/logo2.jpg',
+        'assets/logo3.jpg',
+        'assets/logo4.jpg'
+      ]
+    },
+
+    // OTROS SERVICIOS
+    {
+      match: ['streaming'],
+      images: [
+        'assets/streaming1.jpg',
+        'assets/streaming2.jpg',
+        'assets/streaming3.jpg'
+      ]
+    },
+    {
+      match: ['e-commerce', 'ecommerce'],
+      images: [
+        'assets/ecommerce1.jpg',
+        'assets/ecommerce2.jpg'
+      ]
+    },
+    {
+      match: ['drones', 'drone', 'dron'],
+      images: [
+        'assets/dron1.jpg',
+        'assets/dron2.jpg',
+        'assets/dron3.jpg'
       ]
     }
   ];
