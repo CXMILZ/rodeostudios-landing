@@ -253,6 +253,132 @@ document.addEventListener('DOMContentLoaded', () => {
     focusTargets.forEach(el => focusObserver.observe(el));
   }
 
+  /* 5C. GALERÍA / CARRUSEL DE FOTOS DE FONDO EN TARJETAS DE TIENDA */
+  const SERVICE_MEDIA_MAP = [
+    {
+      match: ['15 anos', 'quince'],
+      images: [
+        'assets/quinceanos1.jpg',
+        'assets/quinceanos2.jpg',
+        'assets/quinceanos3.jpg',
+        'assets/quinceanos4.jpg'
+      ]
+    },
+    {
+      match: ['boda', 'matrimonio'],
+      images: [
+        'assets/boda1.jpg',
+        'assets/boda2.jpg',
+        'assets/boda3.jpg'
+      ]
+    },
+    {
+      match: ['maternidad'],
+      images: [
+        'assets/maternidad1.jpg',
+        'assets/maternidad2.jpg',
+        'assets/maternidad3.jpg',
+        'assets/maternidad4.jpg'
+      ]
+    },
+    {
+      match: ['sesiones de fotos', 'sesion de fotos', 'retrato', 'book'],
+      images: [
+        'assets/retrato1.jpg',
+        'assets/retrato2.jpg',
+        'assets/retrato3.jpg',
+        'assets/retrato4.jpg'
+      ]
+    },
+    {
+      match: ['fotoproducto', 'producto'],
+      images: [
+        'assets/producto1.jpg',
+        'assets/producto2.jpg',
+        'assets/producto3.jpg',
+        'assets/producto4.jpg'
+      ]
+    }
+  ];
+
+  const allServiceCards = document.querySelectorAll('.service-node');
+  if (allServiceCards.length > 0) {
+    allServiceCards.forEach((node, cardIdx) => {
+      const titleEl = node.querySelector('h3');
+      if (!titleEl) return;
+
+      const normalizedTitle = titleEl.textContent
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+      const entry = SERVICE_MEDIA_MAP.find((item) =>
+        item.match.some((keyword) => normalizedTitle.includes(keyword))
+      );
+
+      if (!entry || !entry.images || entry.images.length === 0) return;
+
+      node.classList.add('has-media');
+
+      const mediaLayer = document.createElement('div');
+      mediaLayer.className = 'service-node-media';
+      mediaLayer.setAttribute('aria-hidden', 'true');
+
+      entry.images.forEach((src, imgIdx) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        img.loading = imgIdx === 0 ? 'eager' : 'lazy';
+        if (imgIdx === 0) img.classList.add('active');
+        mediaLayer.appendChild(img);
+      });
+
+      node.insertBefore(mediaLayer, node.firstChild);
+
+      if (entry.images.length > 1) {
+        const dotsWrap = document.createElement('div');
+        dotsWrap.className = 'service-media-dots';
+        dotsWrap.setAttribute('aria-hidden', 'true');
+
+        const slides = mediaLayer.querySelectorAll('img');
+        slides.forEach((_, dotIdx) => {
+          const dot = document.createElement('span');
+          if (dotIdx === 0) dot.classList.add('active');
+          dotsWrap.appendChild(dot);
+        });
+
+        node.insertBefore(dotsWrap, mediaLayer.nextSibling);
+
+        const dots = dotsWrap.querySelectorAll('span');
+        let current = 0;
+        let timer = null;
+
+        const goTo = (nextIdx) => {
+          slides[current].classList.remove('active');
+          dots[current].classList.remove('active');
+          current = (nextIdx + slides.length) % slides.length;
+          slides[current].classList.add('active');
+          dots[current].classList.add('active');
+        };
+
+        const startCycle = () => {
+          if (timer) return;
+          timer = setInterval(() => goTo(current + 1), 3800 + (cardIdx % 4) * 350);
+        };
+
+        const stopCycle = () => {
+          clearInterval(timer);
+          timer = null;
+        };
+
+        node.addEventListener('mouseenter', stopCycle);
+        node.addEventListener('mouseleave', startCycle);
+        startCycle();
+      }
+    });
+  }
+
   /* 6. FILTROS, BUSCADOR Y SELECCIÓN MÚLTIPLE EN TIENDA */
   const filterPills = document.querySelectorAll('.filter-pill');
   const serviceNodes = document.querySelectorAll('.service-node');

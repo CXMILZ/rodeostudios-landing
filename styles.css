@@ -741,6 +741,96 @@ body.is-home .site-header.scrolled .nav-logo-wrap {
   box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 16px 38px rgba(0, 0, 0, 0.55);
 }
 
+/* ==========================================================================
+   GALERÍA / CARRUSEL EDITORIAL DE FONDO EN TARJETAS (.service-node)
+   ========================================================================== */
+.service-node.has-media {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #08090c;
+}
+
+.service-node-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.service-node-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  filter: grayscale(28%) contrast(1.08) brightness(0.88);
+  transition: opacity 1.15s ease-in-out, transform 4.5s var(--ease-cinematic), filter 0.4s ease;
+}
+
+.service-node-media img.active {
+  opacity: 0.34;
+  transform: scale(1);
+}
+
+.service-node.has-media:hover .service-node-media img.active,
+.service-node.has-media.scroll-focus .service-node-media img.active {
+  opacity: 0.44;
+  filter: grayscale(12%) contrast(1.1) brightness(0.95);
+}
+
+.service-node-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 5, 7, 0.28) 0%,
+    rgba(5, 5, 7, 0.78) 46%,
+    rgba(5, 5, 7, 0.96) 100%
+  );
+}
+
+.service-node.has-media > :not(.service-node-media):not(.service-media-dots) {
+  position: relative;
+  z-index: 2;
+}
+
+.service-node.has-media .service-vector {
+  background: rgba(5, 5, 7, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.service-media-dots {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.service-media-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: width 0.35s var(--ease-cinematic), background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.service-media-dots span.active {
+  width: 15px;
+  background: var(--emerald-mint);
+  box-shadow: 0 0 8px var(--emerald);
+}
+
 .service-vector {
   width: 50px;
   height: 50px;
