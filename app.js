@@ -2,6 +2,22 @@
    RODEO STUDIOS (rodeo.lat) — LÓGICA PRINCIPAL + CEREBRO ASISTENTE COMERCIAL
    ========================================================================== */
 
+(() => {
+  const hidePreloaderInstant = () => {
+    const preloader = document.getElementById('preloader');
+    if (preloader && !preloader.classList.contains('hidden')) {
+      preloader.classList.add('hidden');
+    }
+  };
+
+  if (document.readyState !== 'loading') {
+    hidePreloaderInstant();
+  } else {
+    document.addEventListener('DOMContentLoaded', hidePreloaderInstant, { once: true });
+  }
+  setTimeout(hidePreloaderInstant, 140);
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
   const WHATSAPP_NUMBER = '573011466458';
   const LEGAL_WHATSAPP_NUMBER = '573227182944';
@@ -89,10 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* 1. PRELOADER INSTANTÁNEO */
   const preloader = document.getElementById('preloader');
   if (preloader) {
-    requestAnimationFrame(() => {
-      setTimeout(() => preloader.classList.add('hidden'), 180);
-    });
-    setTimeout(() => preloader.classList.add('hidden'), 500);
+    preloader.classList.add('hidden');
   }
 
   /* 2. TOP BANNER ROTATIVO DE IMÁGENES */
