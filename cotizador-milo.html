@@ -1101,7 +1101,7 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz18hp9i1_VkXkHsWQT0eyBIcqBMpnvtxjAhAouRPs6ErUafHDVq-_pX7EY0pDiR0NZ/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWUTKhjqvvHHXX0hjK0rjPSswPERe5hTIhVqJ8xytX88qeSn9NG1pI9VvzbMrgwsu9/exec";
 
     const CATALOGO_RODEO = [
       { label: "Fotografía de 15 años", name: "Fotografía de 15 años", desc: "Cobertura fotográfica de celebración de 15 años y edición de selección final", floor: 250000, price: 420000 },
@@ -1408,11 +1408,14 @@
         : '<div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Sin documentos legales adicionales asociados.</div>';
 
       const cambiosHtml = (p.historialCambios || []).length
-        ? p.historialCambios.map(c => `
+        ? p.historialCambios.map((c, idx) => `
           <div class="round-log-item ${c.costo > 0 ? "extra" : ""}">
-            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong>Ronda #${c.numero} · ${escapeHtml(c.tipoLabel || "")}</strong>
-              <span style="color:var(--muted); font-size:0.74rem;">${escapeHtml(c.fecha || "")} ${c.costo > 0 ? "· +" + fmtCOP(c.costo) : ""}</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--muted); font-size:0.74rem;">${escapeHtml(c.fecha || "")} ${c.costo > 0 ? "· +" + fmtCOP(c.costo) : ""}</span>
+                <button class="btn btn-danger btn-xs" onclick="deleteProjectRound('${escapeHtml(p.idProyecto)}', ${Number(c.numero)}, ${idx}, this)" title="Eliminar este cambio de la base de datos">🗑 Eliminar</button>
+              </div>
             </div>
             <div style="margin-top:4px; color:#e2e8f0;">${escapeHtml(c.detalle || "")}</div>
           </div>
@@ -1624,6 +1627,26 @@
       }
     }
 
+    async function deleteProjectRound(idProyecto, roundNumber, roundIndex, btnEl) {
+      const ok = confirm(`¿Eliminar la Ronda #${roundNumber} de la base de datos y recalcular los contadores y totales del proyecto?`);
+      if (!ok) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "Borrando...";
+      }
+
+      const res = await runProjectAction(idProyecto, "delete_round", {
+        roundNumber,
+        roundIndex
+      });
+
+      if (!res && btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = "🗑 Eliminar";
+      }
+    }
+
     async function handleStartProject(idProyecto) {
       const p = savedProjects.find(x => x.idProyecto === idProyecto);
       if (p && p.abono1Estado !== "CONFIRMADO") {
@@ -1648,7 +1671,8 @@
       const res = await runProjectAction(idProyecto, "add_round", {
         roundType,
         detail,
-        extraCost
+        extraCost,
+        regeneratePdf: extraCost > 0
       });
       if (res && res.ok && extraCost > 0) {
         alert(`Ronda adicional registrada (+${fmtCOP(extraCost)}). El PDF de Pagos y Abonos en Drive se actualizó automáticamente.`);
