@@ -383,6 +383,68 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* 5D. SLIDER INFINITO DE MARCAS Y CLIENTES (INDEX + NOSOTROS) */
+  const BRANDS_PORTFOLIO = [
+    { name: 'Awoo', logo: 'assets/logo-awoo.png', work: 'Aftermovie, Foto de eventos' },
+    { name: 'Boulevard', logo: 'assets/logo-boulevard.png', work: 'Fotografía de productos' },
+    { name: 'Divershow', logo: 'assets/logo-divershow.png', work: 'Experiencias y eventos' },
+    { name: 'Cuba Visión', logo: 'assets/logo-cubavision.png', work: 'Reels' },
+    { name: 'La Molienda', logo: 'assets/logo-lamolienda.png', work: 'Fotoproducto y video comercial' },
+    { name: 'PAP', logo: 'assets/logo-pap.png', work: 'Creación de identidad de marca' },
+    { name: 'Puebla', logo: 'assets/logo-puebla.png', work: 'Foto y video de eventos' },
+    { name: 'Sabana Real', logo: 'assets/logo-sabanareal.png', work: 'Comerciales' },
+    { name: 'Spa Ángeles', logo: 'assets/logo-spaangeles.png', work: 'Reels y fotografía' },
+    { name: 'StreamyFood', logo: 'assets/logo-streamyfood.png', work: 'Fotoproducto para el Burger Máster 2026' },
+    { name: 'El Vaquero', logo: 'assets/logo-vaquero.png', work: 'Aftermovie' },
+    { name: 'Verdecielo', logo: 'assets/logo-verdecielo.png', work: 'Comerciales' }
+  ];
+
+  const brandSliders = document.querySelectorAll('[data-brands-slider]');
+  if (brandSliders.length > 0) {
+    brandSliders.forEach((container) => {
+      const track = document.createElement('div');
+      track.className = 'brands-track';
+
+      const buildCard = (brand, isDuplicate = false) => {
+        const card = document.createElement('article');
+        card.className = 'brand-card';
+        if (isDuplicate) card.setAttribute('aria-hidden', 'true');
+
+        const logoBox = document.createElement('div');
+        logoBox.className = 'brand-logo-box';
+
+        const img = document.createElement('img');
+        img.src = brand.logo;
+        img.alt = isDuplicate ? '' : `${brand.name} — Cliente Rodeo Studios`;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        logoBox.appendChild(img);
+
+        const title = document.createElement('h3');
+        title.className = 'brand-name';
+        title.textContent = brand.name;
+
+        const desc = document.createElement('p');
+        desc.className = 'brand-work';
+        desc.textContent = brand.work;
+
+        card.appendChild(logoBox);
+        card.appendChild(title);
+        card.appendChild(desc);
+        return card;
+      };
+
+      BRANDS_PORTFOLIO.forEach((brand) => track.appendChild(buildCard(brand, false)));
+      BRANDS_PORTFOLIO.forEach((brand) => track.appendChild(buildCard(brand, true)));
+
+      container.appendChild(track);
+
+      container.addEventListener('pointerdown', () => container.classList.add('is-paused'), { passive: true });
+      container.addEventListener('pointerup', () => container.classList.remove('is-paused'), { passive: true });
+      container.addEventListener('pointercancel', () => container.classList.remove('is-paused'), { passive: true });
+    });
+  }
+
   /* 6. FILTROS, BUSCADOR Y SELECCIÓN MÚLTIPLE EN TIENDA */
   const filterPills = document.querySelectorAll('.filter-pill');
   const serviceNodes = document.querySelectorAll('.service-node');
