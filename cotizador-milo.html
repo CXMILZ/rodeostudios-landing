@@ -92,6 +92,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .form-grid {
@@ -122,7 +123,29 @@
       outline: 1px solid var(--emerald);
       border-color: var(--emerald);
     }
-    textarea { min-height: 64px; resize: vertical; }
+
+    .check-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--emerald);
+    }
+    .check-item strong { font-size: 0.86rem; display: block; color: var(--text); }
+    .check-item small { font-size: 0.76rem; color: var(--muted); display: block; }
 
     .item-row {
       background: var(--surface-2);
@@ -165,6 +188,7 @@
       align-items: center;
       gap: 6px;
     }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--emerald); color: #062118; }
     .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; padding: 8px 10px; }
@@ -192,6 +216,28 @@
       border-top: 1px solid var(--border);
       padding-top: 8px;
       margin-top: 6px;
+    }
+
+    .result-box {
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+    }
+    .result-box a { color: var(--emerald); font-weight: 600; }
+    .token-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 6px;
+      font-size: 0.8rem;
     }
 
     /* Pestañas de vista previa PDF */
@@ -327,9 +373,9 @@
   <div id="lockScreen" class="lock-screen">
     <div class="brand-tag" style="margin: 0 auto 12px;">RODEO STUDIOS · ACCESO PRIVADO</div>
     <h1>Panel de Cotizaciones</h1>
-    <p>Ingresa tu clave de acceso para gestionar cotizaciones y abonos.</p>
-    <input type="password" id="pinInput" placeholder="Clave de acceso" style="margin-bottom: 12px;" />
-    <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="unlockPanel()">Entrar</button>
+    <p>Ingresa tu clave de administrador validada contra Google Apps Script.</p>
+    <input type="password" id="pinInput" placeholder="Clave ADMIN_PIN" style="margin-bottom: 12px;" onkeydown="if(event.key==='Enter') unlockPanel()" />
+    <button id="btnUnlock" class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="unlockPanel()">Entrar</button>
     <p id="pinError" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px;"></p>
   </div>
 
@@ -338,13 +384,16 @@
     <div class="topbar no-print">
       <div>
         <span class="brand-tag">RODEO STUDIOS · MILO</span>
-        <h1 style="font-size: 1.35rem; margin-top: 6px;">Sistema de Cotizaciones y Abonos</h1>
+        <h1 style="font-size: 1.35rem; margin-top: 6px;">Sistema de Cotizaciones, Abonos y Documentos</h1>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <button class="btn btn-secondary" onclick="exportCurrentPdf()">Descargar / Imprimir PDF Actual</button>
-        <button class="btn btn-primary" onclick="sendToBackend()">Guardar en BD y Drive</button>
+        <button id="btnSaveAll" class="btn btn-primary" onclick="sendToBackend()">Guardar en BD y Drive</button>
       </div>
     </div>
+
+    <!-- Resultado del guardado (carpeta Drive + tokens generados) -->
+    <div id="saveResultBox" class="result-box hidden no-print"></div>
 
     <div class="grid-2">
       <!-- Columna Izquierda: Formulario -->
@@ -353,7 +402,7 @@
           <h2>1. Control y Estado</h2>
           <div class="form-grid">
             <div>
-              <label>Código de cotización</label>
+              <label>Código base de cotización</label>
               <input type="text" id="quoteCode" value="COT-2026-001" oninput="renderAll()" />
             </div>
             <div>
@@ -381,7 +430,18 @@
         </div>
 
         <div class="card">
-          <h2>2. Cliente y Proyecto</h2>
+          <h2>
+            <span>2. Cliente y Proyecto</span>
+            <button id="btnSaveClient" class="btn btn-secondary" onclick="saveCurrentClient()">+ Guardar cliente</button>
+          </h2>
+
+          <div style="margin-bottom: 12px;">
+            <label>Cargar cliente guardado (opcional)</label>
+            <select id="savedClientsSelect" onchange="applySelectedClient()">
+              <option value="">— Seleccionar cliente existente o escribir nuevo —</option>
+            </select>
+          </div>
+
           <div class="form-grid">
             <div>
               <label>Nombre del cliente</label>
@@ -400,6 +460,10 @@
               <input type="text" id="clientPhone" placeholder="3XX XXX XXXX" oninput="renderAll()" />
             </div>
             <div>
+              <label>Correo electrónico</label>
+              <input type="email" id="clientEmail" placeholder="cliente@correo.com" oninput="renderAll()" />
+            </div>
+            <div>
               <label>Ciudad</label>
               <input type="text" id="projectCity" value="Acacías, Meta" oninput="renderAll()" />
             </div>
@@ -411,7 +475,7 @@
               <label>Rondas de cambios incluidas</label>
               <input type="number" id="changeRounds" value="2" min="0" oninput="renderAll()" />
             </div>
-            <div>
+            <div style="grid-column: span 2;">
               <label>Tiempo estimado de entrega</label>
               <input type="text" id="deliveryTime" value="3 a 5 días hábiles" oninput="renderAll()" />
             </div>
@@ -425,7 +489,7 @@
           </h2>
           <div id="itemsContainer"></div>
 
-          <!-- Entrega prioritaria -->
+          <!-- Entrega prioritaria y abonos -->
           <div class="summary-box">
             <div class="form-grid">
               <div>
@@ -492,6 +556,57 @@
             <div class="summary-total"><span>TOTAL COTIZACIÓN:</span><span id="sumTotal">$0</span></div>
             <div class="summary-line" style="margin-top: 8px;"><span id="lblAbono1">Abono 1:</span><strong id="valAbono1">$0</strong></div>
             <div class="summary-line"><span id="lblAbono2">Abono 2:</span><strong id="valAbono2">$0</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>4. Documentos Legales Condicionales</h2>
+          <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 10px;">
+            Marca las condiciones que aplican a este proyecto para generar automáticamente sus tokens individuales:
+          </p>
+          <div class="check-list">
+            <label class="check-item">
+              <input type="checkbox" id="ruleDatos" checked />
+              <div>
+                <strong>Autorización Tratamiento de Datos Personales (Ley 1581)</strong>
+                <small>Base obligatoria cuando se recolectan datos del titular.</small>
+              </div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="ruleContrato" checked />
+              <div>
+                <strong>Contrato Modelo de Prestación de Servicios</strong>
+                <small>Formaliza alcance, pagos, ajustes, PI y exclusión de archivos RAW/fuente.</small>
+              </div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="ruleMateriales" />
+              <div>
+                <strong>¿El cliente entrega logos, fotos, videos o audios propios?</strong>
+                <small>Genera Autorización de Uso de Materiales Entregados por el Cliente.</small>
+              </div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="ruleImagenAdulto" />
+              <div>
+                <strong>¿Hay captación de imagen o voz de personas mayores de edad?</strong>
+                <small>Genera Autorización de Uso de Imagen, Voz y Material Audiovisual.</small>
+              </div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="ruleImagenMenor" />
+              <div>
+                <strong>¿Participan niños, niñas o adolescentes (menores de edad)?</strong>
+                <small>Genera Autorización Reforzada de Menores (representante legal + opinión del menor).</small>
+              </div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="ruleColaborador" />
+              <div>
+                <strong>¿Participa algún colaborador o freelancer externo?</strong>
+                <small>Genera Acuerdo de Colaboración y Prestación de Servicios Independientes.</small>
+              </div>
+            </label>
           </div>
         </div>
       </div>
@@ -619,23 +734,131 @@
   </div>
 
   <script>
-    const ACCESS_PIN = "2026"; // Cambia esto al conectar validación por Apps Script
-    const APPS_SCRIPT_URL = ""; // Pega aquí la URL de tu Web App de Google Apps Script
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynleRv1CXxiwHJDUXz29hmFqjY_RFmlxp3Bd22Y90zHMyiN0bIzI2edQGn9Uo2_5hx/exec";
 
+    let verifiedPin = "";
+    let savedClients = [];
+    let selectedClientId = "";
     let items = [
       { name: "Producción audiovisual / Reel", desc: "Grabación, edición dinámica, color y entrega final", qty: 1, floor: 150000, price: 250000 }
     ];
     let activeDoc = "quote";
 
-    function unlockPanel() {
+    async function callApi(payload) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function unlockPanel() {
       const val = document.getElementById("pinInput").value.trim();
-      if (val === ACCESS_PIN) {
+      const errEl = document.getElementById("pinError");
+      const btn = document.getElementById("btnUnlock");
+      if (!val) {
+        errEl.textContent = "Escribe tu clave.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+      errEl.textContent = "";
+
+      try {
+        const boot = await callApi({ action: "admin_bootstrap", pin: val });
+        if (!boot.ok) {
+          errEl.textContent = boot.error || "Clave incorrecta.";
+          btn.disabled = false;
+          btn.textContent = "Entrar";
+          return;
+        }
+
+        verifiedPin = val;
+        savedClients = boot.clientes || [];
+        populateClientsDropdown();
+
+        // Sugerir siguiente código automáticamente
+        const nextNum = (boot.cotizaciones ? boot.cotizaciones.length : 0) + 1;
+        document.getElementById("quoteCode").value = `COT-2026-${String(nextNum).padStart(3, "0")}`;
+
         document.getElementById("lockScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
         renderItemsForm();
         renderAll();
-      } else {
-        document.getElementById("pinError").textContent = "Clave incorrecta.";
+      } catch (e) {
+        errEl.textContent = "Error conectando con Apps Script: " + e.message;
+        btn.disabled = false;
+        btn.textContent = "Entrar";
+      }
+    }
+
+    function populateClientsDropdown() {
+      const sel = document.getElementById("savedClientsSelect");
+      sel.innerHTML = '<option value="">— Seleccionar cliente existente o escribir nuevo —</option>';
+      savedClients.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.nombre}${c.marca ? " (" + c.marca + ")" : ""} — ${c.ciudad || ""}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function applySelectedClient() {
+      const id = document.getElementById("savedClientsSelect").value;
+      selectedClientId = id;
+      const found = savedClients.find(c => c.id === id);
+      if (!found) return;
+      document.getElementById("clientName").value = found.nombre || "";
+      document.getElementById("clientBrand").value = found.marca || "";
+      document.getElementById("clientDoc").value = found.documento || "";
+      document.getElementById("clientPhone").value = found.telefono || "";
+      document.getElementById("clientEmail").value = found.correo || "";
+      if (found.ciudad) document.getElementById("projectCity").value = found.ciudad;
+      renderAll();
+    }
+
+    async function saveCurrentClient() {
+      const nombre = document.getElementById("clientName").value.trim();
+      if (!nombre) {
+        alert("Escribe al menos el nombre del cliente antes de guardarlo.");
+        return;
+      }
+      const btn = document.getElementById("btnSaveClient");
+      btn.disabled = true;
+      btn.textContent = "Guardando...";
+      try {
+        const res = await callApi({
+          action: "save_client",
+          pin: verifiedPin,
+          nombre,
+          marca: document.getElementById("clientBrand").value.trim(),
+          documento: document.getElementById("clientDoc").value.trim(),
+          telefono: document.getElementById("clientPhone").value.trim(),
+          correo: document.getElementById("clientEmail").value.trim(),
+          ciudad: document.getElementById("projectCity").value.trim()
+        });
+        if (res.ok) {
+          selectedClientId = res.idCliente;
+          savedClients.push({
+            id: res.idCliente,
+            nombre,
+            marca: document.getElementById("clientBrand").value.trim(),
+            documento: document.getElementById("clientDoc").value.trim(),
+            telefono: document.getElementById("clientPhone").value.trim(),
+            correo: document.getElementById("clientEmail").value.trim(),
+            ciudad: document.getElementById("projectCity").value.trim()
+          });
+          populateClientsDropdown();
+          document.getElementById("savedClientsSelect").value = res.idCliente;
+          alert(`Cliente guardado (${res.idCliente}).`);
+        } else {
+          alert(res.error || "No se pudo guardar el cliente.");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Guardar cliente";
       }
     }
 
@@ -776,7 +999,7 @@
         a2Label = "Segundo Abono (Saldo)";
       }
 
-      return { subtotal, priorityFee, discount, total, a1, a2, a1Label, a2Label };
+      return { subtotal, priorityFee, discount, total, a1, a2, a1Label, a2Label, pct };
     }
 
     function renderAll() {
@@ -853,35 +1076,94 @@
       document.getElementById("p2RefText").textContent = ref ? `Soporte / Referencia registrada: ${ref}` : "";
     }
 
+    function copyText(txt, btnEl) {
+      navigator.clipboard.writeText(txt);
+      const prev = btnEl.textContent;
+      btnEl.textContent = "¡Copiado!";
+      setTimeout(() => { btnEl.textContent = prev; }, 1500);
+    }
+
     async function sendToBackend() {
-      if (!APPS_SCRIPT_URL) {
-        alert("Listo en vista previa. Cuando pegues la URL de tu Google Apps Script en APPS_SCRIPT_URL, guardará directo en BD_Rodeo_Studios y Google Drive.");
-        return;
-      }
+      const btn = document.getElementById("btnSaveAll");
+      const resBox = document.getElementById("saveResultBox");
+      btn.disabled = true;
+      btn.textContent = "Guardando en BD y Drive...";
+
+      const totals = computeTotals();
       const payload = {
-        action: "saveQuote",
-        pin: document.getElementById("pinInput").value,
-        code: document.getElementById("quoteCode").value,
+        action: "save_quote_pro",
+        pin: verifiedPin,
+        codigoBase: document.getElementById("quoteCode").value.trim(),
         version: document.getElementById("quoteVersion").value,
-        status: document.getElementById("quoteStatus").value,
-        clientName: document.getElementById("clientName").value,
-        clientBrand: document.getElementById("clientBrand").value,
-        clientDoc: document.getElementById("clientDoc").value,
-        clientPhone: document.getElementById("clientPhone").value,
-        projectCity: document.getElementById("projectCity").value,
-        projectName: document.getElementById("projectName").value,
+        estado: document.getElementById("quoteStatus").value,
+        idCliente: selectedClientId,
+        clienteNombre: document.getElementById("clientName").value.trim(),
+        clienteMarca: document.getElementById("clientBrand").value.trim(),
+        clienteDoc: document.getElementById("clientDoc").value.trim(),
+        clienteTel: document.getElementById("clientPhone").value.trim(),
+        clienteCorreo: document.getElementById("clientEmail").value.trim(),
+        ciudad: document.getElementById("projectCity").value.trim(),
+        proyecto: document.getElementById("projectName").value.trim(),
+        entregaEstimada: document.getElementById("deliveryTime").value.trim(),
+        rondasCambios: Number(document.getElementById("changeRounds").value || 2),
+        vigenciaDias: Number(document.getElementById("validityDays").value || 7),
+        prioridadModo: document.getElementById("priorityMode").value,
+        prioridadPct: totals.pct,
+        esquemaPago: document.getElementById("paymentScheme").value,
+        abono1Estado: document.getElementById("abono1Status").value,
+        abono2Estado: document.getElementById("abono2Status").value,
+        referenciaPago: document.getElementById("paymentRef").value.trim(),
+        reglasDocs: {
+          datos: document.getElementById("ruleDatos").checked,
+          contrato: document.getElementById("ruleContrato").checked,
+          materiales: document.getElementById("ruleMateriales").checked,
+          imagen_adulto: document.getElementById("ruleImagenAdulto").checked,
+          imagen_menor: document.getElementById("ruleImagenMenor").checked,
+          colaborador: document.getElementById("ruleColaborador").checked
+        },
         items,
-        totals: computeTotals(),
-        abono1Status: document.getElementById("abono1Status").value,
-        abono2Status: document.getElementById("abono2Status").value,
-        paymentRef: document.getElementById("paymentRef").value
+        totals
       };
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      alert(data.message || "Guardado correctamente.");
+
+      try {
+        const data = await callApi(payload);
+        if (!data.ok) {
+          alert(data.error || "Error al guardar.");
+          return;
+        }
+
+        const baseOrigin = window.location.origin.startsWith("http")
+          ? window.location.origin
+          : "https://rodeo.lat";
+        const approveLink = `${baseOrigin}/aprobar.html?quoteToken=${data.tokenAprobacion}`;
+
+        let docsHtml = (data.documentos || []).map(d => {
+          const docLink = `${baseOrigin}/firmar.html?docToken=${d.token}`;
+          return `
+            <div class="token-pill">
+              <span><strong>${escapeHtml(d.titulo)}</strong></span>
+              <button class="btn btn-secondary" onclick="copyText('${docLink}', this)">Copiar enlace</button>
+            </div>
+          `;
+        }).join("");
+
+        resBox.innerHTML = `
+          <strong>✅ ${escapeHtml(data.codigoVersion)} guardada en BD_Rodeo_Studios</strong>
+          ${data.folderUrl ? ` · <a href="${data.folderUrl}" target="_blank">Abrir carpeta en Google Drive ↗</a>` : ""}
+          <div class="token-pill">
+            <span><strong>Enlace de aprobación de cotización:</strong> ${approveLink}</span>
+            <button class="btn btn-primary" onclick="copyText('${approveLink}', this)">Copiar</button>
+          </div>
+          ${docsHtml}
+        `;
+        resBox.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar en BD y Drive";
+      }
     }
 
     function escapeHtml(str) {
