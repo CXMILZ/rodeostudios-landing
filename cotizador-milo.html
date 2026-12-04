@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Cotizador Rodeo Studios — Milo</title>
+  <style>
+    :root {
+      --bg: #0b0d0e;
+      --surface: #13171a;
+      --surface-2: #1a1f24;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f4f6f8;
+      --muted: #9aa4b0;
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* Bloqueo por clave */
+    .lock-screen {
+      max-width: 400px;
+      margin: 90px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+    }
+    .lock-screen h1 { font-size: 1.25rem; margin-bottom: 8px; }
+    .lock-screen p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+
+    /* Layout principal */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--emerald);
+      background: var(--emerald-dim);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 1px solid var(--emerald);
+      border-color: var(--emerald);
+    }
+    textarea { min-height: 64px; resize: vertical; }
+
+    .item-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .item-top {
+      display: grid;
+      grid-template-columns: 2fr 0.8fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 720px) {
+      .item-top { grid-template-columns: 1fr 1fr; }
+    }
+
+    .floor-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .floor-alert {
+      font-size: 0.74rem;
+      color: var(--amber);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--emerald); color: #062118; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; padding: 8px 10px; }
+
+    .summary-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--emerald);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+
+    /* Pestañas de vista previa PDF */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    /* Hoja PDF (diseño limpio imprimible) */
+    .pdf-sheet {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      font-size: 12.5px;
+    }
+    .pdf-header {
+      background: #0b0d0e;
+      color: #ffffff;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .pdf-header h3 { font-size: 16px; letter-spacing: 0.5px; }
+    .pdf-header small { color: #9ca3af; display: block; font-size: 11px; }
+    .pdf-badge {
+      background: #10b981;
+      color: #052017;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      text-align: right;
+    }
+    .pdf-body { padding: 18px 22px; }
+    .pdf-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .pdf-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafafa;
+    }
+    .pdf-box strong { display: block; font-size: 11px; text-transform: uppercase; color: #4b5563; margin-bottom: 4px; }
+
+    table.pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      table-layout: fixed;
+    }
+    table.pdf-table th {
+      background: #0b0d0e;
+      color: #ffffff;
+      text-align: left;
+      padding: 8px;
+      font-size: 11px;
+    }
+    table.pdf-table td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 8px;
+      vertical-align: top;
+      word-wrap: break-word;
+    }
+    .text-right { text-align: right; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .pill-pending { background: #fef3c7; color: #92400e; }
+    .pill-ok { background: #d1fae5; color: #065f46; }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px) {
+      .pay-grid { grid-template-columns: 1fr; }
+    }
+    .pay-card {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px;
+      background: #f9fafb;
+    }
+    .pay-title {
+      font-weight: 800;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #0b0d0e;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .grid-2 { display: block; }
+      .pdf-sheet { box-shadow: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pantalla de acceso -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="brand-tag" style="margin: 0 auto 12px;">RODEO STUDIOS · ACCESO PRIVADO</div>
+    <h1>Panel de Cotizaciones</h1>
+    <p>Ingresa tu clave de acceso para gestionar cotizaciones y abonos.</p>
+    <input type="password" id="pinInput" placeholder="Clave de acceso" style="margin-bottom: 12px;" />
+    <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="unlockPanel()">Entrar</button>
+    <p id="pinError" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px;"></p>
+  </div>
+
+  <!-- Aplicación principal -->
+  <div id="appScreen" class="container hidden">
+    <div class="topbar no-print">
+      <div>
+        <span class="brand-tag">RODEO STUDIOS · MILO</span>
+        <h1 style="font-size: 1.35rem; margin-top: 6px;">Sistema de Cotizaciones y Abonos</h1>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-secondary" onclick="exportCurrentPdf()">Descargar / Imprimir PDF Actual</button>
+        <button class="btn btn-primary" onclick="sendToBackend()">Guardar en BD y Drive</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Columna Izquierda: Formulario -->
+      <div class="no-print">
+        <div class="card">
+          <h2>1. Control y Estado</h2>
+          <div class="form-grid">
+            <div>
+              <label>Código de cotización</label>
+              <input type="text" id="quoteCode" value="COT-2026-001" oninput="renderAll()" />
+            </div>
+            <div>
+              <label>Versión</label>
+              <select id="quoteVersion" onchange="renderAll()">
+                <option value="V1">V1 (Original)</option>
+                <option value="V2">V2</option>
+                <option value="V3">V3</option>
+              </select>
+            </div>
+            <div>
+              <label>Estado de la cotización</label>
+              <select id="quoteStatus" onchange="renderAll()">
+                <option value="En revisión">En revisión</option>
+                <option value="Aprobada">Aprobada</option>
+                <option value="En curso">En curso</option>
+                <option value="Aprobada - Entregada">Aprobada - Entregada</option>
+              </select>
+            </div>
+            <div>
+              <label>Vigencia (días calendario)</label>
+              <input type="number" id="validityDays" value="7" min="1" oninput="renderAll()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Cliente y Proyecto</h2>
+          <div class="form-grid">
+            <div>
+              <label>Nombre del cliente</label>
+              <input type="text" id="clientName" placeholder="Ej. Andrea / PAP" oninput="renderAll()" />
+            </div>
+            <div>
+              <label>Marca o empresa</label>
+              <input type="text" id="clientBrand" placeholder="Ej. PAP Acacías" oninput="renderAll()" />
+            </div>
+            <div>
+              <label>Documento / NIT</label>
+              <input type="text" id="clientDoc" placeholder="CC o NIT" oninput="renderAll()" />
+            </div>
+            <div>
+              <label>WhatsApp / Teléfono</label>
+              <input type="text" id="clientPhone" placeholder="3XX XXX XXXX" oninput="renderAll()" />
+            </div>
+            <div>
+              <label>Ciudad</label>
+              <input type="text" id="projectCity" value="Acacías, Meta" oninput="renderAll()" />
+            </div>
+            <div>
+              <label>Nombre del proyecto</label>
+              <input type="text" id="projectName" placeholder="Ej. Producción Reels & Foto" oninput="renderAll()" />
+            </div>
+            <div>
+              <label>Rondas de cambios incluidas</label>
+              <input type="number" id="changeRounds" value="2" min="0" oninput="renderAll()" />
+            </div>
+            <div>
+              <label>Tiempo estimado de entrega</label>
+              <input type="text" id="deliveryTime" value="3 a 5 días hábiles" oninput="renderAll()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>3. Servicios / Ítems</span>
+            <button class="btn btn-secondary" onclick="addItem()">+ Agregar servicio</button>
+          </h2>
+          <div id="itemsContainer"></div>
+
+          <!-- Entrega prioritaria -->
+          <div class="summary-box">
+            <div class="form-grid">
+              <div>
+                <label>Entrega prioritaria</label>
+                <select id="priorityMode" onchange="renderAll()">
+                  <option value="none">No aplica (tiempo estándar)</option>
+                  <option value="24h">Sí — 24 horas (+35% sugerido)</option>
+                  <option value="48h">Sí — 48 horas (+20% sugerido)</option>
+                </select>
+              </div>
+              <div>
+                <label>Recargo prioritario (%)</label>
+                <input type="number" id="priorityPercent" value="0" min="0" max="200" oninput="renderAll()" />
+              </div>
+              <div>
+                <label>Descuento ($ COP)</label>
+                <input type="number" id="discountAmount" value="0" min="0" oninput="renderAll()" />
+              </div>
+              <div>
+                <label>Esquema de abonos</label>
+                <select id="paymentScheme" onchange="toggleCustomScheme(); renderAll();">
+                  <option value="50_50">50% / 50%</option>
+                  <option value="60_40">60% / 40%</option>
+                  <option value="100">100% Anticipado</option>
+                  <option value="custom_pct">Personalizado (% Abono 1)</option>
+                  <option value="custom_val">Personalizado ($ Valor Abono 1)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="customSchemeBox" class="form-grid hidden" style="margin-top: 10px;">
+              <div>
+                <label id="customSchemeLabel">Valor personalizado Abono 1</label>
+                <input type="number" id="customSchemeValue" value="50" min="0" oninput="renderAll()" />
+              </div>
+              <div>
+                <label>Referencia de comprobante</label>
+                <input type="text" id="paymentRef" placeholder="Ej. Comprobante #8492" oninput="renderAll()" />
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top: 10px;">
+              <div>
+                <label>Estado Primer Abono</label>
+                <select id="abono1Status" onchange="renderAll()">
+                  <option value="PENDIENTE">PENDIENTE</option>
+                  <option value="CONFIRMADO">CONFIRMADO</option>
+                </select>
+              </div>
+              <div>
+                <label>Estado Segundo Abono</label>
+                <select id="abono2Status" onchange="renderAll()">
+                  <option value="PENDIENTE">PENDIENTE</option>
+                  <option value="CONFIRMADO">CONFIRMADO</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-line"><span>Subtotal servicios:</span><span id="sumSubtotal">$0</span></div>
+            <div class="summary-line"><span>Recargo prioridad:</span><span id="sumPriority">$0</span></div>
+            <div class="summary-line"><span>Descuento:</span><span id="sumDiscount">$0</span></div>
+            <div class="summary-total"><span>TOTAL COTIZACIÓN:</span><span id="sumTotal">$0</span></div>
+            <div class="summary-line" style="margin-top: 8px;"><span id="lblAbono1">Abono 1:</span><strong id="valAbono1">$0</strong></div>
+            <div class="summary-line"><span id="lblAbono2">Abono 2:</span><strong id="valAbono2">$0</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Vista Previa de los 2 PDFs -->
+      <div>
+        <div class="tabs no-print">
+          <button id="tabQuote" class="tab-btn active" onclick="switchDoc('quote')">PDF 1: Cotización Formal</button>
+          <button id="tabPay" class="tab-btn" onclick="switchDoc('pay')">PDF 2: Datos de Pago y Abonos</button>
+        </div>
+
+        <!-- PDF 1 -->
+        <div id="docQuote" class="pdf-sheet">
+          <div class="pdf-header">
+            <div>
+              <h3>RODEO STUDIOS</h3>
+              <small>Dirección: Milo · rodeo.lat · somosrodeostudios@gmail.com</small>
+            </div>
+            <div class="pdf-badge" id="p1Badge">COT-2026-001 · V1</div>
+          </div>
+          <div class="pdf-body">
+            <div class="pdf-meta">
+              <div class="pdf-box">
+                <strong>Cliente</strong>
+                <div id="p1Client">Cliente por definir</div>
+                <div id="p1Doc" style="color:#4b5563; font-size:11px;"></div>
+                <div id="p1City" style="color:#4b5563; font-size:11px;"></div>
+              </div>
+              <div class="pdf-box">
+                <strong>Proyecto y Condiciones</strong>
+                <div id="p1Project">Proyecto por definir</div>
+                <div id="p1Delivery" style="color:#4b5563; font-size:11px;"></div>
+                <div id="p1Validity" style="color:#4b5563; font-size:11px;"></div>
+              </div>
+            </div>
+
+            <table class="pdf-table">
+              <thead>
+                <tr>
+                  <th style="width: 44%;">Servicio y alcance</th>
+                  <th style="width: 12%;">Cant.</th>
+                  <th class="text-right" style="width: 22%;">Valor unit.</th>
+                  <th class="text-right" style="width: 22%;">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="p1ItemsBody"></tbody>
+            </table>
+
+            <div class="pdf-box" style="margin-bottom: 10px;">
+              <div style="display:flex; justify-content:space-between;"><span>Subtotal</span><strong id="p1Subtotal">$0</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span>Entrega prioritaria</span><strong id="p1Priority">$0</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span>Descuento</span><strong id="p1Discount">$0</strong></div>
+              <div style="display:flex; justify-content:space-between; font-size:14px; margin-top:6px; border-top:1px solid #d1d5db; padding-top:6px;">
+                <span>TOTAL</span><strong id="p1Total">$0</strong>
+              </div>
+            </div>
+
+            <p style="font-size: 10.5px; color: #4b5563;">
+              Sujeto a los <strong>Términos y Condiciones Generales de Rodeo Studios</strong> (rodeo.lat/terminos.html). La aceptación formal se realiza mediante enlace de confirmación y lectura previa de términos.
+            </p>
+          </div>
+        </div>
+
+        <!-- PDF 2 -->
+        <div id="docPay" class="pdf-sheet hidden">
+          <div class="pdf-header">
+            <div>
+              <h3>DATOS DE PAGO Y ESTADO DE ABONOS</h3>
+              <small>Rodeo Studios · Control de Cuotas</small>
+            </div>
+            <div class="pdf-badge" id="p2Badge">COT-2026-001 · V1</div>
+          </div>
+          <div class="pdf-body">
+            <div class="pdf-box" style="margin-bottom: 12px;">
+              <strong>Resumen del Proyecto</strong>
+              <div id="p2SummaryLine">Cliente — Proyecto</div>
+              <div style="margin-top: 6px; font-weight: 700;">Total cotizado: <span id="p2Total">$0</span></div>
+            </div>
+
+            <table class="pdf-table">
+              <thead>
+                <tr>
+                  <th>Cuota</th>
+                  <th class="text-right">Monto</th>
+                  <th class="text-right">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong id="p2A1Name">Primer Abono</strong></td>
+                  <td class="text-right" id="p2A1Val">$0</td>
+                  <td class="text-right"><span id="p2A1Pill" class="status-pill pill-pending">PENDIENTE</span></td>
+                </tr>
+                <tr>
+                  <td><strong id="p2A2Name">Segundo Abono</strong></td>
+                  <td class="text-right" id="p2A2Val">$0</td>
+                  <td class="text-right"><span id="p2A2Pill" class="status-pill pill-pending">PENDIENTE</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <strong style="font-size: 11px; text-transform: uppercase; color: #374151;">Medios de Pago Oficiales</strong>
+            <div class="pay-grid">
+              <div class="pay-card">
+                <div class="pay-title">NEQUI</div>
+                <div>322 718 2944</div>
+                <div style="font-size:10.5px; color:#4b5563;">Juan Camilo Barrero Mosquera</div>
+              </div>
+              <div class="pay-card">
+                <div class="pay-title">LLAVES BRE-B</div>
+                <div>@bar280</div>
+                <div>@3227182944</div>
+              </div>
+              <div class="pay-card">
+                <div class="pay-title">BANCOLOMBIA</div>
+                <div>912 - 766142 - 45</div>
+                <div style="font-size:10.5px; color:#4b5563;">C.C. 1122518930</div>
+              </div>
+            </div>
+            <p id="p2RefText" style="font-size: 10.5px; color: #4b5563; margin-top: 10px;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACCESS_PIN = "2026"; // Cambia esto al conectar validación por Apps Script
+    const APPS_SCRIPT_URL = ""; // Pega aquí la URL de tu Web App de Google Apps Script
+
+    let items = [
+      { name: "Producción audiovisual / Reel", desc: "Grabación, edición dinámica, color y entrega final", qty: 1, floor: 150000, price: 250000 }
+    ];
+    let activeDoc = "quote";
+
+    function unlockPanel() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === ACCESS_PIN) {
+        document.getElementById("lockScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+        renderItemsForm();
+        renderAll();
+      } else {
+        document.getElementById("pinError").textContent = "Clave incorrecta.";
+      }
+    }
+
+    function fmtCOP(num) {
+      return new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 0
+      }).format(Math.round(num || 0));
+    }
+
+    function addItem() {
+      items.push({ name: "", desc: "", qty: 1, floor: 0, price: 0 });
+      renderItemsForm();
+      renderAll();
+    }
+
+    function removeItem(idx) {
+      if (items.length <= 1) return;
+      items.splice(idx, 1);
+      renderItemsForm();
+      renderAll();
+    }
+
+    function renderItemsForm() {
+      const box = document.getElementById("itemsContainer");
+      box.innerHTML = "";
+      items.forEach((it, i) => {
+        const belowFloor = Number(it.price) > 0 && Number(it.floor) > 0 && Number(it.price) < Number(it.floor);
+        const div = document.createElement("div");
+        div.className = "item-row";
+        div.innerHTML = `
+          <div class="item-top">
+            <div>
+              <label>Servicio #${i + 1}</label>
+              <input type="text" value="${escapeHtml(it.name)}" placeholder="Nombre del servicio" oninput="updateItem(${i}, 'name', this.value)" />
+            </div>
+            <div>
+              <label>Cant.</label>
+              <input type="number" min="1" value="${it.qty}" oninput="updateItem(${i}, 'qty', this.value)" />
+            </div>
+            <div>
+              <label>Precio piso (interno)</label>
+              <input type="number" min="0" value="${it.floor}" oninput="updateItem(${i}, 'floor', this.value)" />
+              <div class="floor-hint">No sale en PDF</div>
+            </div>
+            <div>
+              <label>Valor unit. ($)</label>
+              <input type="number" min="0" value="${it.price}" oninput="updateItem(${i}, 'price', this.value)" />
+              ${belowFloor ? '<div class="floor-alert">Debajo de tu piso</div>' : ''}
+            </div>
+            <button class="btn btn-danger" onclick="removeItem(${i})" title="Eliminar">✕</button>
+          </div>
+          <div>
+            <label>Alcance / entregables</label>
+            <input type="text" value="${escapeHtml(it.desc)}" placeholder="Detalle breve de lo que incluye" oninput="updateItem(${i}, 'desc', this.value)" />
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function updateItem(idx, field, value) {
+      items[idx][field] = (field === "name" || field === "desc") ? value : Number(value || 0);
+      if (field === "price" || field === "floor") {
+        renderItemsForm();
+      }
+      renderAll();
+    }
+
+    function toggleCustomScheme() {
+      const scheme = document.getElementById("paymentScheme").value;
+      const box = document.getElementById("customSchemeBox");
+      const lbl = document.getElementById("customSchemeLabel");
+      if (scheme === "custom_pct" || scheme === "custom_val") {
+        box.classList.remove("hidden");
+        lbl.textContent = scheme === "custom_pct" ? "% Primer Abono (ej. 35)" : "Monto Primer Abono en $ COP";
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function switchDoc(doc) {
+      activeDoc = doc;
+      document.getElementById("tabQuote").classList.toggle("active", doc === "quote");
+      document.getElementById("tabPay").classList.toggle("active", doc === "pay");
+      document.getElementById("docQuote").classList.toggle("hidden", doc !== "quote");
+      document.getElementById("docPay").classList.toggle("hidden", doc !== "pay");
+    }
+
+    function exportCurrentPdf() {
+      if (activeDoc === "quote") {
+        document.getElementById("docQuote").classList.remove("hidden");
+        document.getElementById("docPay").classList.add("hidden");
+      } else {
+        document.getElementById("docPay").classList.remove("hidden");
+        document.getElementById("docQuote").classList.add("hidden");
+      }
+      window.print();
+      switchDoc(activeDoc);
+    }
+
+    function computeTotals() {
+      const subtotal = items.reduce((acc, it) => acc + (Number(it.qty || 0) * Number(it.price || 0)), 0);
+      const mode = document.getElementById("priorityMode").value;
+      let pct = Number(document.getElementById("priorityPercent").value || 0);
+      if (mode === "24h" && pct === 0) pct = 35;
+      if (mode === "48h" && pct === 0) pct = 20;
+      if (mode === "none") pct = 0;
+
+      const priorityFee = subtotal * (pct / 100);
+      const discount = Number(document.getElementById("discountAmount").value || 0);
+      const total = Math.max(0, subtotal + priorityFee - discount);
+
+      const scheme = document.getElementById("paymentScheme").value;
+      const customVal = Number(document.getElementById("customSchemeValue").value || 0);
+      let a1 = 0, a2 = 0, a1Label = "Abono 1", a2Label = "Abono 2";
+
+      if (scheme === "50_50") {
+        a1 = total * 0.5; a2 = total * 0.5;
+        a1Label = "Primer Abono (50%)"; a2Label = "Segundo Abono (50%)";
+      } else if (scheme === "60_40") {
+        a1 = total * 0.6; a2 = total * 0.4;
+        a1Label = "Primer Abono (60%)"; a2Label = "Segundo Abono (40%)";
+      } else if (scheme === "100") {
+        a1 = total; a2 = 0;
+        a1Label = "Pago Único (100%)"; a2Label = "Saldo restante";
+      } else if (scheme === "custom_pct") {
+        const p1 = Math.min(100, Math.max(0, customVal));
+        a1 = total * (p1 / 100);
+        a2 = Math.max(0, total - a1);
+        a1Label = `Primer Abono (${p1}%)`;
+        a2Label = `Segundo Abono (${100 - p1}%)`;
+      } else {
+        a1 = Math.min(total, Math.max(0, customVal));
+        a2 = Math.max(0, total - a1);
+        a1Label = "Primer Abono (Personalizado)";
+        a2Label = "Segundo Abono (Saldo)";
+      }
+
+      return { subtotal, priorityFee, discount, total, a1, a2, a1Label, a2Label };
+    }
+
+    function renderAll() {
+      const code = document.getElementById("quoteCode").value || "COT-2026-001";
+      const ver = document.getElementById("quoteVersion").value;
+      const status = document.getElementById("quoteStatus").value;
+      const days = Number(document.getElementById("validityDays").value || 7);
+      const client = document.getElementById("clientName").value || "Cliente";
+      const brand = document.getElementById("clientBrand").value;
+      const docId = document.getElementById("clientDoc").value;
+      const city = document.getElementById("projectCity").value || "Acacías, Meta";
+      const proj = document.getElementById("projectName").value || "Proyecto";
+      const rounds = document.getElementById("changeRounds").value || 0;
+      const deliv = document.getElementById("deliveryTime").value || "";
+      const ref = document.getElementById("paymentRef").value;
+      const s1 = document.getElementById("abono1Status").value;
+      const s2 = document.getElementById("abono2Status").value;
+
+      const t = computeTotals();
+
+      document.getElementById("sumSubtotal").textContent = fmtCOP(t.subtotal);
+      document.getElementById("sumPriority").textContent = fmtCOP(t.priorityFee);
+      document.getElementById("sumDiscount").textContent = fmtCOP(t.discount);
+      document.getElementById("sumTotal").textContent = fmtCOP(t.total);
+      document.getElementById("lblAbono1").textContent = t.a1Label + ":";
+      document.getElementById("lblAbono2").textContent = t.a2Label + ":";
+      document.getElementById("valAbono1").textContent = fmtCOP(t.a1);
+      document.getElementById("valAbono2").textContent = fmtCOP(t.a2);
+
+      // PDF 1
+      document.getElementById("p1Badge").textContent = `${code} · ${ver}`;
+      document.getElementById("p1Client").textContent = brand ? `${client} (${brand})` : client;
+      document.getElementById("p1Doc").textContent = docId ? `Doc/NIT: ${docId}` : "";
+      document.getElementById("p1City").textContent = `Ciudad: ${city} · Estado: ${status}`;
+      document.getElementById("p1Project").textContent = proj;
+      document.getElementById("p1Delivery").textContent = `Entrega: ${deliv} · Cambios: ${rounds} ronda(s)`;
+      document.getElementById("p1Validity").textContent = `Vigencia: ${days} días calendario`;
+
+      const tbody = document.getElementById("p1ItemsBody");
+      tbody.innerHTML = items.map(it => {
+        const lineSub = Number(it.qty || 0) * Number(it.price || 0);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(it.name || "Servicio")}</strong><div style="font-size:10.5px;color:#4b5563;">${escapeHtml(it.desc || "")}</div></td>
+            <td>${it.qty}</td>
+            <td class="text-right">${fmtCOP(it.price)}</td>
+            <td class="text-right"><strong>${fmtCOP(lineSub)}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("p1Subtotal").textContent = fmtCOP(t.subtotal);
+      document.getElementById("p1Priority").textContent = fmtCOP(t.priorityFee);
+      document.getElementById("p1Discount").textContent = fmtCOP(t.discount);
+      document.getElementById("p1Total").textContent = fmtCOP(t.total);
+
+      // PDF 2
+      document.getElementById("p2Badge").textContent = `${code} · ${ver}`;
+      document.getElementById("p2SummaryLine").textContent = `${client}${brand ? " — " + brand : ""} | ${proj}`;
+      document.getElementById("p2Total").textContent = fmtCOP(t.total);
+      document.getElementById("p2A1Name").textContent = t.a1Label;
+      document.getElementById("p2A2Name").textContent = t.a2Label;
+      document.getElementById("p2A1Val").textContent = fmtCOP(t.a1);
+      document.getElementById("p2A2Val").textContent = fmtCOP(t.a2);
+
+      const pill1 = document.getElementById("p2A1Pill");
+      pill1.textContent = s1;
+      pill1.className = "status-pill " + (s1 === "CONFIRMADO" ? "pill-ok" : "pill-pending");
+
+      const pill2 = document.getElementById("p2A2Pill");
+      pill2.textContent = s2;
+      pill2.className = "status-pill " + (s2 === "CONFIRMADO" ? "pill-ok" : "pill-pending");
+
+      document.getElementById("p2RefText").textContent = ref ? `Soporte / Referencia registrada: ${ref}` : "";
+    }
+
+    async function sendToBackend() {
+      if (!APPS_SCRIPT_URL) {
+        alert("Listo en vista previa. Cuando pegues la URL de tu Google Apps Script en APPS_SCRIPT_URL, guardará directo en BD_Rodeo_Studios y Google Drive.");
+        return;
+      }
+      const payload = {
+        action: "saveQuote",
+        pin: document.getElementById("pinInput").value,
+        code: document.getElementById("quoteCode").value,
+        version: document.getElementById("quoteVersion").value,
+        status: document.getElementById("quoteStatus").value,
+        clientName: document.getElementById("clientName").value,
+        clientBrand: document.getElementById("clientBrand").value,
+        clientDoc: document.getElementById("clientDoc").value,
+        clientPhone: document.getElementById("clientPhone").value,
+        projectCity: document.getElementById("projectCity").value,
+        projectName: document.getElementById("projectName").value,
+        items,
+        totals: computeTotals(),
+        abono1Status: document.getElementById("abono1Status").value,
+        abono2Status: document.getElementById("abono2Status").value,
+        paymentRef: document.getElementById("paymentRef").value
+      };
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      alert(data.message || "Guardado correctamente.");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
