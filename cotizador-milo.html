@@ -7,17 +7,18 @@
   <title>Cotizador Rodeo Studios — Milo</title>
   <style>
     :root {
-      --bg: #080b0a;
-      --surface: #101614;
-      --surface-2: #17201d;
-      --border: rgba(16, 185, 129, 0.18);
-      --border-subtle: rgba(255, 255, 255, 0.09);
-      --text: #f4f7f5;
-      --muted: #98a8a0;
+      --bg: #070908;
+      --surface: #0e1311;
+      --surface-2: #151c19;
+      --border: rgba(16, 185, 129, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text: #f5f7f6;
+      --muted: #9aa8a1;
       --emerald: #10b981;
-      --emerald-bright: #34d399;
-      --emerald-dark: #064e3b;
-      --emerald-dim: rgba(16, 185, 129, 0.15);
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-deep: #064e3b;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --red-border: rgba(239, 68, 68, 0.45);
       --amber: #f59e0b;
       --danger: #ef4444;
     }
@@ -26,8 +27,7 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.14), transparent 38%),
-        radial-gradient(circle at 90% 10%, rgba(5, 150, 105, 0.1), transparent 35%),
+        radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.11), transparent 36%),
         var(--bg);
       color: var(--text);
       line-height: 1.45;
@@ -35,68 +35,64 @@
       min-height: 100vh;
     }
 
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1220px; margin: 0 auto; }
     .hidden { display: none !important; }
 
-    /* Emblema Rodeo Studios */
-    .rodeo-logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-    }
-    .rodeo-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
-      display: grid;
-      place-items: center;
-      color: #041811;
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
-      flex-shrink: 0;
+    .logo-img {
+      height: 30px;
+      width: auto;
+      max-width: 150px;
+      object-fit: contain;
+      display: block;
     }
 
-    /* Bloqueo por clave */
+    /* Login */
     .lock-screen {
-      max-width: 410px;
-      margin: 75px auto;
-      background: linear-gradient(180deg, rgba(16, 22, 20, 0.98) 0%, rgba(11, 15, 14, 0.98) 100%);
+      max-width: 400px;
+      margin: 85px auto;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 30px 26px;
+      border-radius: 16px;
+      padding: 28px 24px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
     }
-    .lock-screen h1 { font-size: 1.3rem; margin-top: 14px; margin-bottom: 6px; }
+    .lock-screen h1 { font-size: 1.25rem; margin-top: 14px; margin-bottom: 6px; }
     .lock-screen p { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
 
-    /* Layout principal */
+    /* Topbar y navegación de paneles */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       padding: 14px 18px;
-      background: rgba(16, 22, 20, 0.85);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 15px;
     }
-    .brand-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.74rem;
-      color: var(--emerald-bright);
-      background: var(--emerald-dim);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 3px 10px;
-      border-radius: 999px;
+    .mode-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+      color: var(--muted);
       font-weight: 700;
-      letter-spacing: 0.04em;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      border-color: var(--emerald);
     }
 
     .grid-2 {
@@ -112,21 +108,19 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border-subtle);
-      border-radius: 15px;
+      border-radius: 14px;
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
     .card h2 {
       font-size: 0.98rem;
       margin-bottom: 12px;
-      color: var(--text);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       padding-bottom: 8px;
-      border-bottom: 1px solid rgba(16, 185, 129, 0.14);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.16);
     }
 
     .form-grid {
@@ -228,8 +222,8 @@
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #041c13;
+      background: var(--emerald);
+      color: #051c13;
     }
     .btn-secondary {
       background: var(--surface-2);
@@ -259,23 +253,44 @@
     .summary-total {
       display: flex;
       justify-content: space-between;
-      font-size: 1.08rem;
+      align-items: baseline;
+      font-size: 1.35rem;
       font-weight: 800;
-      color: var(--emerald-bright);
+      color: #6ee7b7;
       border-top: 1px solid var(--border);
-      padding-top: 8px;
-      margin-top: 6px;
+      padding-top: 10px;
+      margin-top: 8px;
     }
 
+    /* Animación de guardado en Drive */
+    @keyframes drivePop {
+      0% { transform: scale(0.96); opacity: 0; }
+      60% { transform: scale(1.015); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
     .result-box {
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid var(--emerald);
       border-radius: 12px;
-      padding: 14px;
+      padding: 14px 16px;
       margin-bottom: 16px;
       font-size: 0.85rem;
+      animation: drivePop 0.35s ease-out;
     }
-    .result-box a { color: var(--emerald-bright); font-weight: 700; }
+    .drive-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      color: #a7f3d0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      margin-bottom: 8px;
+    }
+    .result-box a { color: #6ee7b7; font-weight: 700; }
     .token-pill {
       display: flex;
       justify-content: space-between;
@@ -290,7 +305,50 @@
       flex-wrap: wrap;
     }
 
-    /* Pestañas de vista previa */
+    /* Historial / Editar Cotizaciones */
+    .history-list {
+      display: grid;
+      gap: 10px;
+    }
+    .history-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .history-item.ver-newer {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .history-item.ver-superseded {
+      border-color: var(--red-border);
+      background: var(--red-soft);
+    }
+    .ver-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-left: 6px;
+    }
+    .badge-green {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .badge-red {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    /* Pestañas PDF */
     .tabs {
       display: flex;
       gap: 8px;
@@ -307,39 +365,41 @@
       cursor: pointer;
     }
     .tab-btn.active {
-      background: var(--emerald-dim);
-      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+      color: #6ee7b7;
       border-color: var(--emerald);
     }
 
-    /* Hoja PDF con identidad Rodeo Studios */
+    /* PDFs: Fondo negro, letra blanca, acento esmeralda sobrio y TOTAL grande */
     .pdf-sheet {
-      background: #ffffff;
-      color: #0f1714;
+      background: #090b0a;
+      color: #f4f7f5;
       border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-      border: 1px solid #d1fae5;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(16, 185, 129, 0.35);
       font-size: 12.5px;
     }
     .pdf-accent-bar {
-      height: 5px;
-      background: linear-gradient(90deg, #064e3b 0%, #10b981 55%, #34d399 100%);
+      height: 4px;
+      background: linear-gradient(90deg, #064e3b 0%, #10b981 100%);
     }
     .pdf-header {
-      background: linear-gradient(135deg, #07130e 0%, #0d261d 100%);
+      background: #050706;
       color: #ffffff;
       padding: 18px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.22);
     }
-    .pdf-header h3 { font-size: 16px; letter-spacing: 0.08em; }
+    .pdf-header h3 { font-size: 15px; letter-spacing: 0.06em; color: #ffffff; }
     .pdf-header small { color: #a7f3d0; display: block; font-size: 11px; }
     .pdf-badge {
-      background: #10b981;
-      color: #041d14;
+      background: #064e3b;
+      color: #a7f3d0;
+      border: 1px solid #10b981;
       padding: 6px 11px;
       border-radius: 8px;
       font-weight: 800;
@@ -347,7 +407,7 @@
       text-align: right;
       white-space: nowrap;
     }
-    .pdf-body { padding: 18px 22px; }
+    .pdf-body { padding: 18px 22px; background: #090b0a; color: #f4f7f5; }
     .pdf-meta {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -355,18 +415,19 @@
       margin-bottom: 14px;
     }
     .pdf-box {
-      border: 1px solid #d1fae5;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-left: 3px solid #10b981;
       border-radius: 9px;
       padding: 10px 12px;
-      background: #f6fdf9;
+      background: #111513;
+      color: #f4f7f5;
     }
     .pdf-box strong {
       display: block;
       font-size: 10.5px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #065f46;
+      color: #6ee7b7;
       margin-bottom: 4px;
     }
 
@@ -378,22 +439,47 @@
     }
     table.pdf-table th {
       background: #064e3b;
-      color: #ecfdf5;
+      color: #ffffff;
       text-align: left;
       padding: 8px;
       font-size: 11px;
-      letter-spacing: 0.03em;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.35);
     }
     table.pdf-table td {
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       padding: 8px;
       vertical-align: top;
       word-wrap: break-word;
+      color: #f4f7f5;
     }
     table.pdf-table tbody tr:nth-child(even) td {
-      background: #fafffc;
+      background: #0e1210;
     }
     .text-right { text-align: right; }
+
+    .pdf-total-hero {
+      background: linear-gradient(135deg, #063829 0%, #0d1713 100%);
+      border: 1px solid #10b981;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .pdf-total-hero .label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #a7f3d0;
+    }
+    .pdf-total-hero .amount {
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
 
     .status-pill {
       display: inline-block;
@@ -402,8 +488,8 @@
       font-size: 10.5px;
       font-weight: 700;
     }
-    .pill-pending { background: #fef3c7; color: #92400e; }
-    .pill-ok { background: #d1fae5; color: #065f46; }
+    .pill-pending { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .pill-ok { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
 
     .pay-grid {
       display: grid;
@@ -415,33 +501,33 @@
       .pay-grid { grid-template-columns: 1fr; }
     }
     .pay-card {
-      border: 1px solid #a7f3d0;
+      border: 1px solid rgba(16, 185, 129, 0.3);
       border-radius: 9px;
       padding: 10px;
-      background: #f6fdf9;
+      background: #111513;
+      color: #f4f7f5;
     }
     .pay-title {
       font-weight: 800;
       font-size: 11.5px;
       margin-bottom: 4px;
-      color: #065f46;
-      letter-spacing: 0.04em;
+      color: #6ee7b7;
     }
     .pdf-footer-brand {
       margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px dashed #a7f3d0;
+      border-top: 1px dashed rgba(16, 185, 129, 0.35);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       font-size: 10.5px;
-      color: #065f46;
-      font-weight: 600;
+      color: #6ee7b7;
+      font-weight: 700;
     }
 
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: #090b0a; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .no-print { display: none !important; }
       .grid-2 { display: block; }
       .pdf-sheet { box-shadow: none; border-radius: 0; border: none; }
@@ -450,17 +536,10 @@
 </head>
 <body>
 
-  <!-- Pantalla de acceso -->
+  <!-- Login -->
   <div id="lockScreen" class="lock-screen">
-    <div class="rodeo-logo" style="justify-content: center;">
-      <span class="rodeo-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 19V5h8a4 4 0 0 1 0 8H4"/>
-          <path d="M12 13l8 6"/>
-          <circle cx="19" cy="6" r="2"/>
-        </svg>
-      </span>
-      <span>RODEO STUDIOS</span>
+    <div style="display:flex; justify-content:center;">
+      <img src="assets/logo-rodeo.svg" alt="Rodeo Studios" class="logo-img" onerror="this.outerHTML='<strong style=font-size:1.1rem;letter-spacing:.08em;color:#6ee7b7>RODEO STUDIOS</strong>'" />
     </div>
     <h1>Panel de Cotizaciones</h1>
     <p>Ingresa tu clave de acceso para gestionar cotizaciones, clientes y abonos.</p>
@@ -469,20 +548,14 @@
     <p id="pinError" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px;"></p>
   </div>
 
-  <!-- Aplicación principal -->
+  <!-- App -->
   <div id="appScreen" class="container hidden">
     <div class="topbar no-print">
-      <div class="rodeo-logo">
-        <span class="rodeo-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19V5h8a4 4 0 0 1 0 8H4"/>
-            <path d="M12 13l8 6"/>
-            <circle cx="19" cy="6" r="2"/>
-          </svg>
-        </span>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img src="assets/logo-rodeo.svg" alt="Rodeo Studios" class="logo-img" onerror="this.outerHTML='<strong style=font-size:1.05rem;letter-spacing:.08em;color:#6ee7b7>RODEO STUDIOS</strong>'" />
         <div>
-          <span class="brand-tag">RODEO STUDIOS · MILO</span>
-          <h1 style="font-size: 1.25rem; margin-top: 4px; letter-spacing: 0;">Sistema de Cotizaciones, Abonos y Documentos</h1>
+          <span style="font-size:0.72rem; color:#6ee7b7; font-weight:700; letter-spacing:.04em;">RODEO STUDIOS · MILO</span>
+          <h1 style="font-size: 1.2rem; letter-spacing: 0;">Sistema de Cotizaciones, Abonos y Documentos</h1>
         </div>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -491,11 +564,30 @@
       </div>
     </div>
 
-    <!-- Resultado del guardado -->
+    <!-- Selector de Panel: Nueva Cotización vs Editar / Historial -->
+    <div class="mode-bar no-print">
+      <button id="modeNewBtn" class="mode-btn active" onclick="switchMode('new')">Nueva Cotización</button>
+      <button id="modeEditBtn" class="mode-btn" onclick="switchMode('edit')">Editar / Historial de Cotizaciones</button>
+    </div>
+
+    <!-- Resultado / Animación de guardado en Drive -->
     <div id="saveResultBox" class="result-box hidden no-print"></div>
 
-    <div class="grid-2">
-      <!-- Columna Izquierda: Formulario -->
+    <!-- PANEL HISTORIAL / EDITAR COTIZACIONES -->
+    <div id="historyPanel" class="card hidden no-print">
+      <h2>
+        <span>Cotizaciones Guardadas (Selecciona una para crear nueva versión o editar)</span>
+        <button class="btn btn-secondary" onclick="refreshHistory()">Actualizar lista</button>
+      </h2>
+      <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;">
+        Las versiones <strong>V2+</strong> aparecen en <span style="color:#6ee7b7; font-weight:700;">verde</span> y las <strong>V1</strong> que ya tienen versión posterior en <span style="color:#fca5a5; font-weight:700;">rojo</span>. Al cargar una cotización para editar, sube automáticamente la versión y marca la anterior como <strong>No aprobada</strong>.
+      </p>
+      <div id="historyList" class="history-list"></div>
+    </div>
+
+    <!-- PANEL PRINCIPAL DE COTIZACIÓN -->
+    <div id="editorWorkspace" class="grid-2">
+      <!-- Columna Izquierda -->
       <div class="no-print">
         <div class="card">
           <h2>1. Control y Estado</h2>
@@ -510,14 +602,16 @@
                 <option value="V1">V1 (Original)</option>
                 <option value="V2">V2</option>
                 <option value="V3">V3</option>
+                <option value="V4">V4</option>
               </select>
             </div>
             <div>
               <label>Estado de la cotización</label>
               <select id="quoteStatus" onchange="renderAll()">
                 <option value="En revisión">En revisión</option>
+                <option value="En ejecución">En ejecución</option>
                 <option value="Aprobada">Aprobada</option>
-                <option value="En curso">En curso</option>
+                <option value="No aprobada">No aprobada</option>
                 <option value="Aprobada - Entregada">Aprobada - Entregada</option>
               </select>
             </div>
@@ -570,13 +664,13 @@
           </div>
         </div>
 
-        <!-- Bloque de Proyecto y Tiempos -->
+        <!-- Proyecto y Tiempos -->
         <div class="card">
           <h2>3. Proyecto y Tiempos</h2>
           <div class="form-grid">
             <div>
               <label>Nombre del proyecto</label>
-              <input type="text" id="projectName" placeholder="Ej. Producción Reels & Foto" oninput="renderAll()" />
+              <input type="text" id="projectName" placeholder="Ej. Aftermovie y Foto" oninput="renderAll()" />
             </div>
             <div>
               <label>Tiempo estimado de entrega</label>
@@ -589,6 +683,7 @@
           </div>
         </div>
 
+        <!-- Servicios / Productos con Indexador -->
         <div class="card">
           <h2>
             <span>4. Servicios / Productos</span>
@@ -596,7 +691,6 @@
           </h2>
           <div id="itemsContainer"></div>
 
-          <!-- Entrega prioritaria y abonos -->
           <div class="summary-box">
             <div class="form-grid">
               <div>
@@ -668,9 +762,6 @@
 
         <div class="card">
           <h2>5. Documentos Legales Condicionales</h2>
-          <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 10px;">
-            Marca las condiciones que aplican a este proyecto para generar automáticamente sus tokens individuales:
-          </p>
           <div class="check-list">
             <label class="check-item">
               <input type="checkbox" id="ruleDatos" checked />
@@ -729,14 +820,8 @@
         <div id="docQuote" class="pdf-sheet">
           <div class="pdf-accent-bar"></div>
           <div class="pdf-header">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span class="rodeo-mark" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 19V5h8a4 4 0 0 1 0 8H4"/>
-                  <path d="M12 13l8 6"/>
-                  <circle cx="19" cy="6" r="2"/>
-                </svg>
-              </span>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="assets/logo-rodeo.svg" alt="Rodeo Studios" class="logo-img" onerror="this.outerHTML='<strong style=font-size:1rem;letter-spacing:.08em;color:#6ee7b7>RODEO STUDIOS</strong>'" />
               <div>
                 <h3>RODEO STUDIOS</h3>
                 <small>Dirección: Milo · rodeo.lat · somosrodeostudios@gmail.com</small>
@@ -749,14 +834,14 @@
               <div class="pdf-box">
                 <strong>Cliente</strong>
                 <div id="p1Client">Cliente por definir</div>
-                <div id="p1Doc" style="color:#4b5563; font-size:11px;"></div>
-                <div id="p1City" style="color:#4b5563; font-size:11px;"></div>
+                <div id="p1Doc" style="color:#9ca3af; font-size:11px;"></div>
+                <div id="p1City" style="color:#9ca3af; font-size:11px;"></div>
               </div>
               <div class="pdf-box">
                 <strong>Proyecto y Condiciones</strong>
                 <div id="p1Project">Proyecto por definir</div>
-                <div id="p1Delivery" style="color:#4b5563; font-size:11px;"></div>
-                <div id="p1Validity" style="color:#4b5563; font-size:11px;"></div>
+                <div id="p1Delivery" style="color:#9ca3af; font-size:11px;"></div>
+                <div id="p1Validity" style="color:#9ca3af; font-size:11px;"></div>
               </div>
             </div>
 
@@ -772,17 +857,19 @@
               <tbody id="p1ItemsBody"></tbody>
             </table>
 
-            <div class="pdf-box" style="margin-bottom: 10px;">
-              <div style="display:flex; justify-content:space-between;"><span>Subtotal</span><strong id="p1Subtotal">$0</strong></div>
-              <div style="display:flex; justify-content:space-between;"><span>Entrega prioritaria</span><strong id="p1Priority">$0</strong></div>
-              <div style="display:flex; justify-content:space-between;"><span>Descuento</span><strong id="p1Discount">$0</strong></div>
-              <div style="display:flex; justify-content:space-between; font-size:14px; color:#064e3b; margin-top:6px; border-top:1px solid #a7f3d0; padding-top:6px;">
-                <span>TOTAL</span><strong id="p1Total">$0</strong>
-              </div>
+            <div class="pdf-box">
+              <div style="display:flex; justify-content:space-between; color:#d1d5db;"><span>Subtotal</span><strong id="p1Subtotal">$0</strong></div>
+              <div style="display:flex; justify-content:space-between; color:#d1d5db;"><span>Entrega prioritaria</span><strong id="p1Priority">$0</strong></div>
+              <div style="display:flex; justify-content:space-between; color:#d1d5db;"><span>Descuento</span><strong id="p1Discount">$0</strong></div>
             </div>
 
-            <p style="font-size: 10.5px; color: #4b5563;">
-              Sujeto a los <strong>Términos y Condiciones Generales de Rodeo Studios</strong> (rodeo.lat/terminos.html). La aceptación formal se realiza mediante enlace de confirmación y lectura previa de términos.
+            <div class="pdf-total-hero">
+              <span class="label">TOTAL COTIZACIÓN</span>
+              <span class="amount" id="p1Total">$0</span>
+            </div>
+
+            <p style="font-size: 10.5px; color: #9ca3af; margin-top: 10px;">
+              Sujeto a los <strong style="color:#e5e7eb;">Términos y Condiciones Generales de Rodeo Studios</strong> (rodeo.lat/terminos.html). La aceptación formal se realiza mediante enlace de confirmación y lectura previa de términos.
             </p>
             <div class="pdf-footer-brand">
               <span>RODEO STUDIOS · PRODUCCIÓN VISUAL Y CREATIVA</span>
@@ -795,14 +882,8 @@
         <div id="docPay" class="pdf-sheet hidden">
           <div class="pdf-accent-bar"></div>
           <div class="pdf-header">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span class="rodeo-mark" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 19V5h8a4 4 0 0 1 0 8H4"/>
-                  <path d="M12 13l8 6"/>
-                  <circle cx="19" cy="6" r="2"/>
-                </svg>
-              </span>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="assets/logo-rodeo.svg" alt="Rodeo Studios" class="logo-img" onerror="this.outerHTML='<strong style=font-size:1rem;letter-spacing:.08em;color:#6ee7b7>RODEO STUDIOS</strong>'" />
               <div>
                 <h3>DATOS DE PAGO Y ABONOS</h3>
                 <small>Rodeo Studios · Control de Cuotas</small>
@@ -814,7 +895,7 @@
             <div class="pdf-box" style="margin-bottom: 12px;">
               <strong>Resumen del Proyecto</strong>
               <div id="p2SummaryLine">Cliente — Proyecto</div>
-              <div style="margin-top: 6px; font-weight: 800; color:#064e3b;">Total cotizado: <span id="p2Total">$0</span></div>
+              <div style="margin-top: 8px; font-size: 16px; font-weight: 800; color:#ffffff;">Total cotizado: <span id="p2Total" style="color:#6ee7b7;">$0</span></div>
             </div>
 
             <table class="pdf-table">
@@ -839,12 +920,12 @@
               </tbody>
             </table>
 
-            <strong style="font-size: 11px; text-transform: uppercase; color: #065f46; letter-spacing: 0.04em;">Medios de Pago Oficiales</strong>
+            <strong style="font-size: 11px; text-transform: uppercase; color: #6ee7b7; letter-spacing: 0.04em;">Medios de Pago Oficiales</strong>
             <div class="pay-grid">
               <div class="pay-card">
                 <div class="pay-title">NEQUI</div>
                 <div>322 718 2944</div>
-                <div style="font-size:10.5px; color:#4b5563;">Juan Camilo Barrero Mosquera</div>
+                <div style="font-size:10.5px; color:#9ca3af;">Juan Camilo Barrero Mosquera</div>
               </div>
               <div class="pay-card">
                 <div class="pay-title">LLAVES BRE-B</div>
@@ -854,10 +935,10 @@
               <div class="pay-card">
                 <div class="pay-title">BANCOLOMBIA</div>
                 <div>912 - 766142 - 45</div>
-                <div style="font-size:10.5px; color:#4b5563;">C.C. 1122518930</div>
+                <div style="font-size:10.5px; color:#9ca3af;">C.C. 1122518930</div>
               </div>
             </div>
-            <p id="p2RefText" style="font-size: 10.5px; color: #4b5563; margin-top: 10px;"></p>
+            <p id="p2RefText" style="font-size: 10.5px; color: #9ca3af; margin-top: 10px;"></p>
             <div class="pdf-footer-brand">
               <span>RODEO STUDIOS · PRODUCCIÓN VISUAL Y CREATIVA</span>
               <span>rodeo.lat</span>
@@ -869,9 +950,8 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwgQZJ2syfWQLBK_WPGQ_c6lwrvKbQtTa6BoXmdWyZW5fYFjkAR8I2k7mnJ-shAGcpV/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmicK4yJ9Ocv5BgFqyZzV_sHH4pBYj6xlxed8XcrdIeIzPIw8T1mdDBpSnVk77Ip9t/exec";
 
-    // Catálogo completo de servicios y productos de Rodeo Studios (ajustable cuando quieras)
     const CATALOGO_RODEO = [
       { label: "Fotografía de 15 años", name: "Fotografía de 15 años", desc: "Cobertura fotográfica de celebración de 15 años y edición de selección final", floor: 250000, price: 420000 },
       { label: "Fotografía de bodas", name: "Fotografía de bodas", desc: "Cobertura de ceremonia y recepción con edición y entrega digital", floor: 450000, price: 750000 },
@@ -879,7 +959,7 @@
       { label: "Fotografía de maternidad", name: "Fotografía de maternidad", desc: "Sesión fotográfica de embarazo con dirección y retoque profesional", floor: 130000, price: 220000 },
       { label: "Fotografía de sesiones de fotos personales", name: "Sesión de fotos personal", desc: "Retrato / sesión personal con dirección de pose y ajuste de color", floor: 110000, price: 180000 },
       { label: "Fotografía fotoproducto", name: "Fotografía de producto (fotoproducto)", desc: "Tomas limpias y comerciales de producto con iluminación y edición", floor: 120000, price: 200000 },
-      { label: "Video After Effects", name: "Video / composición en After Effects", desc: "Animación, efectos visuales o composiciones producidas en After Effects", floor: 160000, price: 280000 },
+      { label: "Aftermovie", name: "Aftermovie", desc: "Edición dinámica con ritmo, narrativa y colorización para eventos", floor: 160000, price: 280000 },
       { label: "Video reel vertical", name: "Video reel vertical", desc: "Grabación y montaje vertical dinámico para Instagram / TikTok / Reels", floor: 140000, price: 240000 },
       { label: "Video comercial", name: "Video comercial", desc: "Producción audiovisual comercial para marca, producto o campaña", floor: 320000, price: 550000 },
       { label: "Experiencias", name: "Experiencias audiovisuales / activaciones", desc: "Producción y registro de experiencias de marca o dinámicas en vivo", floor: 250000, price: 420000 },
@@ -897,14 +977,16 @@
 
     let verifiedPin = "";
     let savedClients = [];
+    let savedQuotes = [];
     let selectedClientId = "";
+    let supersedingQuoteCodeVersion = "";
     let itemFilters = [""];
     let items = [
-      { name: CATALOGO_RODEO[7].name, desc: CATALOGO_RODEO[7].desc, qty: 1, floor: CATALOGO_RODEO[7].floor, price: CATALOGO_RODEO[7].price }
+      { name: CATALOGO_RODEO[6].name, desc: CATALOGO_RODEO[6].desc, qty: 1, floor: CATALOGO_RODEO[6].floor, price: CATALOGO_RODEO[6].price }
     ];
     let activeDoc = "quote";
 
-    async function callApi(payload, timeoutMs = 35000) {
+    async function callApi(payload, timeoutMs = 60000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -918,6 +1000,123 @@
       } finally {
         clearTimeout(timer);
       }
+    }
+
+    function switchMode(mode) {
+      const isEdit = mode === "edit";
+      document.getElementById("modeNewBtn").classList.toggle("active", !isEdit);
+      document.getElementById("modeEditBtn").classList.toggle("active", isEdit);
+      document.getElementById("historyPanel").classList.toggle("hidden", !isEdit);
+      document.getElementById("editorWorkspace").classList.toggle("hidden", isEdit);
+      if (isEdit) renderHistoryList();
+    }
+
+    async function refreshHistory() {
+      if (!verifiedPin) return;
+      const boot = await callApi({ action: "admin_bootstrap", pin: verifiedPin });
+      if (boot && boot.ok) {
+        savedClients = boot.clientes || [];
+        savedQuotes = boot.cotizaciones || [];
+        populateClientsDropdown();
+        renderHistoryList();
+      }
+    }
+
+    function parseVersionNum(verStr) {
+      const m = String(verStr || "V1").match(/(\d+)/);
+      return m ? Number(m[1]) : 1;
+    }
+
+    function renderHistoryList() {
+      const box = document.getElementById("historyList");
+      if (!savedQuotes.length) {
+        box.innerHTML = '<div style="color:var(--muted); font-size:0.86rem;">Aún no hay cotizaciones guardadas en la base de datos.</div>';
+        return;
+      }
+
+      // Determinar versión máxima por codigoBase
+      const maxVerByBase = {};
+      savedQuotes.forEach(q => {
+        const base = q.codigoBase || "";
+        const vNum = parseVersionNum(q.version);
+        if (!maxVerByBase[base] || vNum > maxVerByBase[base]) {
+          maxVerByBase[base] = vNum;
+        }
+      });
+
+      box.innerHTML = savedQuotes.map((q, idx) => {
+        const vNum = parseVersionNum(q.version);
+        const maxV = maxVerByBase[q.codigoBase] || vNum;
+        const hasNewerVersion = vNum < maxV;
+        const isV2Plus = vNum >= 2;
+
+        let cardClass = "history-item";
+        let badgeHtml = "";
+        if (hasNewerVersion) {
+          cardClass += " ver-superseded";
+          badgeHtml = '<span class="ver-badge badge-red">Versión anterior · No aprobada</span>';
+        } else if (isV2Plus) {
+          cardClass += " ver-newer";
+          badgeHtml = `<span class="ver-badge badge-green">${escapeHtml(q.version || "V2")}</span>`;
+        }
+
+        return `
+          <div class="${cardClass}">
+            <div>
+              <div>
+                <strong>${escapeHtml(q.codigoVersion || "")}</strong>${badgeHtml}
+                <span style="color:var(--muted); font-size:0.8rem; margin-left:8px;">Estado: <strong>${escapeHtml(q.estado || "")}</strong></span>
+              </div>
+              <div style="font-size:0.84rem; margin-top:3px;">
+                ${escapeHtml(q.cliente || "Cliente")}${q.marca ? " (" + escapeHtml(q.marca) + ")" : ""} · ${escapeHtml(q.proyecto || "Proyecto")}
+              </div>
+              <div style="font-size:0.78rem; color:var(--muted);">
+                Total: <strong style="color:#6ee7b7;">${fmtCOP(q.total)}</strong> · ${escapeHtml(q.fecha || "")}
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="loadQuoteForNewVersion(${idx})">Editar / Nueva Versión</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function loadQuoteForNewVersion(idx) {
+      const q = savedQuotes[idx];
+      if (!q) return;
+
+      const currentV = parseVersionNum(q.version);
+      const nextV = `V${currentV + 1}`;
+      supersedingQuoteCodeVersion = q.codigoVersion || "";
+
+      document.getElementById("quoteCode").value = q.codigoBase || "COT-2026-001";
+      document.getElementById("quoteVersion").value = nextV;
+      document.getElementById("quoteStatus").value = "En ejecución";
+      document.getElementById("clientName").value = q.cliente || "";
+      document.getElementById("clientBrand").value = q.marca || "";
+      document.getElementById("clientDoc").value = q.clienteDoc || "";
+      document.getElementById("clientPhone").value = q.clienteTel || "";
+      document.getElementById("clientEmail").value = q.clienteCorreo || "";
+      document.getElementById("projectCity").value = q.ciudad || "Acacías, Meta";
+      document.getElementById("projectName").value = q.proyecto || "";
+      document.getElementById("deliveryTime").value = q.entregaEstimada || "3 a 5 días hábiles";
+      document.getElementById("changeRounds").value = q.rondasCambios || 2;
+      document.getElementById("validityDays").value = q.vigenciaDias || 7;
+
+      if (Array.isArray(q.items) && q.items.length) {
+        items = q.items.map(it => ({
+          name: it.name || "",
+          desc: it.desc || "",
+          qty: Number(it.qty || 1),
+          floor: Number(it.floor || 0),
+          price: Number(it.price || 0)
+        }));
+        itemFilters = items.map(() => "");
+      }
+
+      renderItemsForm();
+      renderAll();
+      switchMode("new");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     async function unlockPanel() {
@@ -944,9 +1143,10 @@
 
         verifiedPin = val;
         savedClients = boot.clientes || [];
+        savedQuotes = boot.cotizaciones || [];
         populateClientsDropdown();
 
-        const nextNum = (boot.cotizaciones ? boot.cotizaciones.length : 0) + 1;
+        const nextNum = savedQuotes.length + 1;
         document.getElementById("quoteCode").value = `COT-2026-${String(nextNum).padStart(3, "0")}`;
 
         document.getElementById("lockScreen").classList.add("hidden");
@@ -1099,7 +1299,7 @@
           <div class="picker-grid">
             <div>
               <label>Indexador / Buscar servicio</label>
-              <input type="text" value="${escapeHtml(itemFilters[i] || "")}" placeholder="Ej. After Effects, drones, 15 años..." oninput="updateItemFilter(${i}, this.value)" />
+              <input type="text" value="${escapeHtml(itemFilters[i] || "")}" placeholder="Ej. Aftermovie, drones, 15 años..." oninput="updateItemFilter(${i}, this.value)" />
             </div>
             <div>
               <label>Resultados (${matches.length}) — elegir para cargar</label>
@@ -1260,7 +1460,7 @@
         const lineSub = Number(it.qty || 0) * Number(it.price || 0);
         return `
           <tr>
-            <td><strong>${escapeHtml(it.name || "Servicio")}</strong><div style="font-size:10.5px;color:#4b5563;">${escapeHtml(it.desc || "")}</div></td>
+            <td><strong>${escapeHtml(it.name || "Servicio")}</strong><div style="font-size:10.5px;color:#9ca3af;">${escapeHtml(it.desc || "")}</div></td>
             <td>${it.qty}</td>
             <td class="text-right">${fmtCOP(it.price)}</td>
             <td class="text-right"><strong>${fmtCOP(lineSub)}</strong></td>
@@ -1304,18 +1504,16 @@
       const btn = document.getElementById("btnSaveAll");
       const resBox = document.getElementById("saveResultBox");
       btn.disabled = true;
-      btn.textContent = "Guardando BD y PDFs en Drive...";
+      btn.textContent = "Guardando en tu Drive...";
 
       const totals = computeTotals();
-      const pdfQuoteHtml = document.getElementById("docQuote").outerHTML;
-      const pdfPayHtml = document.getElementById("docPay").outerHTML;
-
       const payload = {
         action: "save_quote_pro",
         pin: verifiedPin,
         codigoBase: document.getElementById("quoteCode").value.trim(),
         version: document.getElementById("quoteVersion").value,
         estado: document.getElementById("quoteStatus").value,
+        supersedeCodigoVersion: supersedingQuoteCodeVersion,
         idCliente: selectedClientId,
         clienteNombre: document.getElementById("clientName").value.trim(),
         clienteMarca: document.getElementById("clientBrand").value.trim(),
@@ -1343,8 +1541,8 @@
         },
         items,
         totals,
-        pdfQuoteHtml,
-        pdfPayHtml
+        pdfQuoteHtml: document.getElementById("docQuote").outerHTML,
+        pdfPayHtml: document.getElementById("docPay").outerHTML
       };
 
       try {
@@ -1353,6 +1551,9 @@
           alert((data && data.error) || "Error al guardar.");
           return;
         }
+
+        supersedingQuoteCodeVersion = "";
+        await refreshHistory();
 
         const baseOrigin = window.location.origin.startsWith("http")
           ? window.location.origin
@@ -1371,14 +1572,15 @@
 
         let pdfsHtml = (data.archivosPdf || []).map(p => `
           <div class="token-pill">
-            <span>📄 <strong>${escapeHtml(p.nombre)}</strong></span>
-            ${p.url ? `<a href="${p.url}" target="_blank">Ver PDF en Drive ↗</a>` : `<span>Guardado en carpeta</span>`}
+            <span><strong>${escapeHtml(p.nombre)}</strong></span>
+            ${p.url ? `<a href="${p.url}" target="_blank">Abrir PDF en Drive ↗</a>` : `<span>En carpeta</span>`}
           </div>
         `).join("");
 
         resBox.innerHTML = `
-          <strong>✅ ${escapeHtml(data.codigoVersion)} guardada en BD_Rodeo_Studios</strong>
-          ${data.folderUrl ? ` · <a href="${data.folderUrl}" target="_blank">Abrir carpeta del proyecto en Drive ↗</a>` : ""}
+          <div class="drive-banner">Guardado en tu Drive</div>
+          <div><strong>${escapeHtml(data.codigoVersion)}</strong> registrada en BD_Rodeo_Studios
+          ${data.folderUrl ? ` · <a href="${data.folderUrl}" target="_blank">Abrir carpeta en Drive ↗</a>` : ""}</div>
           ${pdfsHtml}
           <div class="token-pill">
             <span><strong>Enlace de aprobación de cotización:</strong> ${approveLink}</span>
@@ -1390,7 +1592,7 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (e) {
         alert(e.name === "AbortError"
-          ? "La generación de PDFs en Drive tardó demasiado. Revisa tu carpeta o intenta de nuevo."
+          ? "La conexión tardó más de lo esperado. Revisa tu carpeta de Drive o inténtalo de nuevo."
           : "Error de conexión: " + e.message);
       } finally {
         btn.disabled = false;
