@@ -16,7 +16,6 @@
       --emerald: #10b981;
       --emerald-dim: rgba(16, 185, 129, 0.14);
       --amber: #f59e0b;
-      --amber-dim: rgba(245, 158, 11, 0.14);
       --danger: #ef4444;
     }
 
@@ -154,6 +153,9 @@
       padding: 12px;
       margin-bottom: 10px;
     }
+    .item-preset {
+      margin-bottom: 10px;
+    }
     .item-top {
       display: grid;
       grid-template-columns: 2fr 0.8fr 1fr 1fr auto;
@@ -165,11 +167,6 @@
       .item-top { grid-template-columns: 1fr 1fr; }
     }
 
-    .floor-hint {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
     .floor-alert {
       font-size: 0.74rem;
       color: var(--amber);
@@ -373,8 +370,8 @@
   <div id="lockScreen" class="lock-screen">
     <div class="brand-tag" style="margin: 0 auto 12px;">RODEO STUDIOS · ACCESO PRIVADO</div>
     <h1>Panel de Cotizaciones</h1>
-    <p>Ingresa tu clave de administrador validada contra Google Apps Script.</p>
-    <input type="password" id="pinInput" placeholder="Clave ADMIN_PIN" style="margin-bottom: 12px;" onkeydown="if(event.key==='Enter') unlockPanel()" />
+    <p>Ingresa tu clave de acceso para gestionar cotizaciones, clientes y abonos.</p>
+    <input type="password" id="pinInput" placeholder="Clave de acceso" style="margin-bottom: 12px;" onkeydown="if(event.key==='Enter') unlockPanel()" />
     <button id="btnUnlock" class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="unlockPanel()">Entrar</button>
     <p id="pinError" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px;"></p>
   </div>
@@ -392,7 +389,7 @@
       </div>
     </div>
 
-    <!-- Resultado del guardado (carpeta Drive + tokens generados) -->
+    <!-- Resultado del guardado -->
     <div id="saveResultBox" class="result-box hidden no-print"></div>
 
     <div class="grid-2">
@@ -429,31 +426,32 @@
           </div>
         </div>
 
+        <!-- Bloque único exclusivo de Cliente -->
         <div class="card">
           <h2>
-            <span>2. Cliente y Proyecto</span>
+            <span>2. Cliente</span>
             <button id="btnSaveClient" class="btn btn-secondary" onclick="saveCurrentClient()">+ Guardar cliente</button>
           </h2>
 
           <div style="margin-bottom: 12px;">
-            <label>Cargar cliente guardado (opcional)</label>
+            <label>Cliente guardado</label>
             <select id="savedClientsSelect" onchange="applySelectedClient()">
-              <option value="">— Seleccionar cliente existente o escribir nuevo —</option>
+              <option value="">— Seleccionar cliente o diligenciar nuevo —</option>
             </select>
           </div>
 
           <div class="form-grid">
             <div>
               <label>Nombre del cliente</label>
-              <input type="text" id="clientName" placeholder="Ej. Andrea / PAP" oninput="renderAll()" />
+              <input type="text" id="clientName" placeholder="Nombre o NN" oninput="renderAll()" />
             </div>
             <div>
               <label>Marca o empresa</label>
-              <input type="text" id="clientBrand" placeholder="Ej. PAP Acacías" oninput="renderAll()" />
+              <input type="text" id="clientBrand" placeholder="Marca / negocio" oninput="renderAll()" />
             </div>
             <div>
               <label>Documento / NIT</label>
-              <input type="text" id="clientDoc" placeholder="CC o NIT" oninput="renderAll()" />
+              <input type="text" id="clientDoc" placeholder="CC, NIT o NN" oninput="renderAll()" />
             </div>
             <div>
               <label>WhatsApp / Teléfono</label>
@@ -461,31 +459,38 @@
             </div>
             <div>
               <label>Correo electrónico</label>
-              <input type="email" id="clientEmail" placeholder="cliente@correo.com" oninput="renderAll()" />
+              <input type="email" id="clientEmail" placeholder="correo@ejemplo.com" oninput="renderAll()" />
             </div>
             <div>
               <label>Ciudad</label>
               <input type="text" id="projectCity" value="Acacías, Meta" oninput="renderAll()" />
             </div>
+          </div>
+        </div>
+
+        <!-- Bloque de Proyecto y Tiempos -->
+        <div class="card">
+          <h2>3. Proyecto y Tiempos</h2>
+          <div class="form-grid">
             <div>
               <label>Nombre del proyecto</label>
               <input type="text" id="projectName" placeholder="Ej. Producción Reels & Foto" oninput="renderAll()" />
             </div>
             <div>
-              <label>Rondas de cambios incluidas</label>
-              <input type="number" id="changeRounds" value="2" min="0" oninput="renderAll()" />
-            </div>
-            <div style="grid-column: span 2;">
               <label>Tiempo estimado de entrega</label>
               <input type="text" id="deliveryTime" value="3 a 5 días hábiles" oninput="renderAll()" />
+            </div>
+            <div style="grid-column: span 2;">
+              <label>Rondas de cambios incluidas</label>
+              <input type="number" id="changeRounds" value="2" min="0" oninput="renderAll()" />
             </div>
           </div>
         </div>
 
         <div class="card">
           <h2>
-            <span>3. Servicios / Ítems</span>
-            <button class="btn btn-secondary" onclick="addItem()">+ Agregar servicio</button>
+            <span>4. Servicios / Productos</span>
+            <button class="btn btn-secondary" onclick="addItem()">+ Agregar ítem</button>
           </h2>
           <div id="itemsContainer"></div>
 
@@ -560,7 +565,7 @@
         </div>
 
         <div class="card">
-          <h2>4. Documentos Legales Condicionales</h2>
+          <h2>5. Documentos Legales Condicionales</h2>
           <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 10px;">
             Marca las condiciones que aplican a este proyecto para generar automáticamente sus tokens individuales:
           </p>
@@ -736,21 +741,67 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynleRv1CXxiwHJDUXz29hmFqjY_RFmlxp3Bd22Y90zHMyiN0bIzI2edQGn9Uo2_5hx/exec";
 
+    // Lista base de productos y servicios de Rodeo Studios (puedes ajustar precios o sumar más)
+    const CATALOGO_RODEO = [
+      {
+        label: "Flyer / Pieza gráfica express",
+        name: "Diseño de flyer / pieza promocional",
+        desc: "Diseño gráfico listo para redes sociales o impresión en formato estándar",
+        floor: 40000,
+        price: 70000
+      },
+      {
+        label: "Producción audiovisual / Reel",
+        name: "Producción audiovisual / Reel",
+        desc: "Grabación, edición dinámica, color y entrega final",
+        floor: 150000,
+        price: 250000
+      },
+      {
+        label: "Fotografía comercial / Producto",
+        name: "Sesión fotográfica comercial",
+        desc: "Captura y edición de color para marca, producto o negocio",
+        floor: 120000,
+        price: 200000
+      },
+      {
+        label: "Identidad visual / Logo + Manual",
+        name: "Identidad visual y logotipo",
+        desc: "Construcción de marca, variantes de logo, paleta y lineamientos base",
+        floor: 220000,
+        price: 380000
+      },
+      {
+        label: "Edición de video y colorización",
+        name: "Edición de video y color grading",
+        desc: "Montaje, ritmo, subtítulos/dinámica y ajuste de color sobre material entregado",
+        floor: 80000,
+        price: 140000
+      }
+    ];
+
     let verifiedPin = "";
     let savedClients = [];
     let selectedClientId = "";
     let items = [
-      { name: "Producción audiovisual / Reel", desc: "Grabación, edición dinámica, color y entrega final", qty: 1, floor: 150000, price: 250000 }
+      { ...CATALOGO_RODEO[1], qty: 1 }
     ];
     let activeDoc = "quote";
 
-    async function callApi(payload) {
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
+    async function callApi(payload, timeoutMs = 25000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function unlockPanel() {
@@ -779,7 +830,6 @@
         savedClients = boot.clientes || [];
         populateClientsDropdown();
 
-        // Sugerir siguiente código automáticamente
         const nextNum = (boot.cotizaciones ? boot.cotizaciones.length : 0) + 1;
         document.getElementById("quoteCode").value = `COT-2026-${String(nextNum).padStart(3, "0")}`;
 
@@ -788,7 +838,9 @@
         renderItemsForm();
         renderAll();
       } catch (e) {
-        errEl.textContent = "Error conectando con Apps Script: " + e.message;
+        errEl.textContent = e.name === "AbortError"
+          ? "La conexión tardó demasiado. Intenta de nuevo."
+          : "Error conectando con el servidor: " + e.message;
         btn.disabled = false;
         btn.textContent = "Entrar";
       }
@@ -796,7 +848,7 @@
 
     function populateClientsDropdown() {
       const sel = document.getElementById("savedClientsSelect");
-      sel.innerHTML = '<option value="">— Seleccionar cliente existente o escribir nuevo —</option>';
+      sel.innerHTML = '<option value="">— Seleccionar cliente o diligenciar nuevo —</option>';
       savedClients.forEach(c => {
         const opt = document.createElement("option");
         opt.value = c.id;
@@ -839,7 +891,7 @@
           correo: document.getElementById("clientEmail").value.trim(),
           ciudad: document.getElementById("projectCity").value.trim()
         });
-        if (res.ok) {
+        if (res && res.ok) {
           selectedClientId = res.idCliente;
           savedClients.push({
             id: res.idCliente,
@@ -854,8 +906,12 @@
           document.getElementById("savedClientsSelect").value = res.idCliente;
           alert(`Cliente guardado (${res.idCliente}).`);
         } else {
-          alert(res.error || "No se pudo guardar el cliente.");
+          alert((res && res.error) || "No se pudo completar el guardado del cliente.");
         }
+      } catch (e) {
+        alert(e.name === "AbortError"
+          ? "El guardado tardó demasiado. Revisa en la hoja si quedó creado o vuelve a intentar."
+          : "Error al guardar el cliente: " + e.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "+ Guardar cliente";
@@ -883,27 +939,53 @@
       renderAll();
     }
 
+    function applyCatalogPreset(idx, presetIndexStr) {
+      const pIdx = Number(presetIndexStr);
+      if (isNaN(pIdx) || !CATALOGO_RODEO[pIdx]) return;
+      const preset = CATALOGO_RODEO[pIdx];
+      const currentQty = items[idx].qty || 1;
+      items[idx] = {
+        name: preset.name,
+        desc: preset.desc,
+        qty: currentQty,
+        floor: preset.floor,
+        price: preset.price
+      };
+      renderItemsForm();
+      renderAll();
+    }
+
     function renderItemsForm() {
       const box = document.getElementById("itemsContainer");
       box.innerHTML = "";
+      const catalogOptions = CATALOGO_RODEO.map((p, idx) =>
+        `<option value="${idx}">${escapeHtml(p.label)} (${fmtCOP(p.price)})</option>`
+      ).join("");
+
       items.forEach((it, i) => {
         const belowFloor = Number(it.price) > 0 && Number(it.floor) > 0 && Number(it.price) < Number(it.floor);
         const div = document.createElement("div");
         div.className = "item-row";
         div.innerHTML = `
+          <div class="item-preset">
+            <label>Seleccionar de la lista de productos y servicios</label>
+            <select onchange="applyCatalogPreset(${i}, this.value)">
+              <option value="">— Elegir producto o servicio predefinido —</option>
+              ${catalogOptions}
+            </select>
+          </div>
           <div class="item-top">
             <div>
-              <label>Servicio #${i + 1}</label>
-              <input type="text" value="${escapeHtml(it.name)}" placeholder="Nombre del servicio" oninput="updateItem(${i}, 'name', this.value)" />
+              <label>Servicio / Producto #${i + 1}</label>
+              <input type="text" value="${escapeHtml(it.name)}" placeholder="Nombre del servicio o producto" oninput="updateItem(${i}, 'name', this.value)" />
             </div>
             <div>
               <label>Cant.</label>
               <input type="number" min="1" value="${it.qty}" oninput="updateItem(${i}, 'qty', this.value)" />
             </div>
             <div>
-              <label>Precio piso (interno)</label>
+              <label>Precio piso</label>
               <input type="number" min="0" value="${it.floor}" oninput="updateItem(${i}, 'floor', this.value)" />
-              <div class="floor-hint">No sale en PDF</div>
             </div>
             <div>
               <label>Valor unit. ($)</label>
@@ -1127,8 +1209,8 @@
 
       try {
         const data = await callApi(payload);
-        if (!data.ok) {
-          alert(data.error || "Error al guardar.");
+        if (!data || !data.ok) {
+          alert((data && data.error) || "Error al guardar.");
           return;
         }
 
@@ -1159,7 +1241,9 @@
         resBox.classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (e) {
-        alert("Error de conexión: " + e.message);
+        alert(e.name === "AbortError"
+          ? "La operación tardó demasiado. Verifica en la hoja o vuelve a intentar."
+          : "Error de conexión: " + e.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "Guardar en BD y Drive";
