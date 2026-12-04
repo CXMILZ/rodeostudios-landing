@@ -15,21 +15,31 @@
       --muted: #9aa8a1;
       --emerald: #10b981;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.12), transparent 40%), var(--bg);
       color: var(--text);
-      padding: 20px;
+      padding: 16px;
       line-height: 1.5;
     }
-    .wrap { max-width: 780px; margin: 0 auto; }
+    .wrap {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
     .card {
+      width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
+      padding: 18px;
       margin-bottom: 16px;
+      overflow: hidden;
     }
     .header {
       display: flex;
@@ -41,15 +51,27 @@
       padding-bottom: 14px;
       margin-bottom: 16px;
     }
-    .logo-img { height: 28px; width: auto; }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+    .header-brand > div {
+      min-width: 0;
+    }
+    .logo-img { height: 28px; width: auto; flex-shrink: 0; }
     .badge {
       background: rgba(16, 185, 129, 0.18);
       color: #6ee7b7;
       border: 1px solid var(--emerald);
       padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .meta-grid {
       display: grid;
@@ -57,19 +79,62 @@
       gap: 12px;
       margin-bottom: 16px;
     }
-    @media (max-width: 600px) { .meta-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .meta-grid { grid-template-columns: 1fr; }
+      body { padding: 12px; }
+      .card { padding: 14px; border-radius: 14px; }
+    }
     .box {
       background: var(--surface-2);
       border-left: 3px solid var(--emerald);
       padding: 11px 13px;
       border-radius: 9px;
       font-size: 0.88rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
-    .box small { display: block; color: #6ee7b7; font-weight: 700; text-transform: uppercase; font-size: 0.72rem; margin-bottom: 3px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 0.88rem; }
-    th { background: #064e3b; color: #fff; text-align: left; padding: 9px; font-size: 0.8rem; }
-    td { border-bottom: 1px solid rgba(255,255,255,0.08); padding: 9px; }
-    .right { text-align: right; }
+    .box small {
+      display: block;
+      color: #6ee7b7;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      margin-bottom: 3px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 16px;
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th {
+      background: #064e3b;
+      color: #fff;
+      text-align: left;
+      padding: 9px 8px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    td {
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 9px 8px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    .num, .right {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .center {
+      text-align: center;
+      white-space: nowrap;
+    }
     .total-hero {
       background: linear-gradient(135deg, #063829 0%, #0d1713 100%);
       border: 1px solid var(--emerald);
@@ -78,18 +143,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
       margin-bottom: 16px;
     }
-    .total-hero strong { font-size: 1.5rem; color: #fff; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .total-hero strong {
+      font-size: clamp(1.15rem, 4.5vw, 1.5rem);
+      color: #fff;
+      white-space: nowrap;
+    }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+    }
     input[type="text"] {
       width: 100%;
+      max-width: 100%;
       background: var(--surface-2);
       border: 1px solid rgba(255,255,255,0.12);
       color: var(--text);
       padding: 10px 12px;
       border-radius: 9px;
       margin-bottom: 12px;
+      font-size: 0.92rem;
     }
     .check-row {
       display: flex;
@@ -101,7 +180,15 @@
       margin-bottom: 14px;
       font-size: 0.84rem;
     }
-    .check-row input { margin-top: 4px; accent-color: var(--emerald); }
+    .check-row input {
+      margin-top: 3px;
+      flex-shrink: 0;
+      accent-color: var(--emerald);
+    }
+    .check-row span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
     .check-row a { color: #6ee7b7; }
     .btn {
       width: 100%;
@@ -121,8 +208,15 @@
       border-radius: 12px;
       padding: 16px;
       color: #a7f3d0;
+      overflow-wrap: anywhere;
     }
     .hidden { display: none; }
+
+    /* Ajuste compacto en celulares muy angostos */
+    @media (max-width: 480px) {
+      th, td { padding: 8px 6px; font-size: 0.8rem; }
+      th { font-size: 0.72rem; }
+    }
   </style>
 </head>
 <body>
@@ -131,7 +225,7 @@
 
     <div id="quoteCard" class="card hidden">
       <div class="header">
-        <div style="display:flex; align-items:center; gap:10px;">
+        <div class="header-brand">
           <img src="assets/logo-rodeo.svg" alt="Rodeo Studios" class="logo-img" onerror="this.style.display='none'" />
           <div>
             <strong>RODEO STUDIOS</strong>
@@ -154,17 +248,19 @@
         </div>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Servicio / Alcance</th>
-            <th>Cant.</th>
-            <th class="right">Unitario</th>
-            <th class="right">Subtotal</th>
-          </tr>
-        </thead>
-        <tbody id="qItems"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Servicio / Alcance</th>
+              <th class="center">Cant.</th>
+              <th class="right">Unitario</th>
+              <th class="right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="qItems"></tbody>
+        </table>
+      </div>
 
       <div class="total-hero">
         <span style="color:#a7f3d0; font-weight:700;">TOTAL APROBACIÓN</span>
@@ -174,10 +270,10 @@
       <div id="alreadyApprovedBox" class="ok-banner hidden"></div>
 
       <div id="approveFormBox">
-        <label>Nombre completo de quien aprueba</label>
+        <label for="signerName">Nombre completo de quien aprueba</label>
         <input type="text" id="signerName" placeholder="Nombre y apellidos" />
 
-        <label>Cédula de Ciudadanía o NIT</label>
+        <label for="signerDoc">Cédula de Ciudadanía o NIT</label>
         <input type="text" id="signerDoc" placeholder="Número de documento" />
 
         <label class="check-row">
@@ -230,7 +326,7 @@
         document.getElementById("qItems").innerHTML = (q.items || []).map(it => `
           <tr>
             <td><strong>${it.name || ""}</strong><div style="font-size:0.78rem; color:#9aa8a1;">${it.desc || ""}</div></td>
-            <td>${it.qty || 1}</td>
+            <td class="center">${it.qty || 1}</td>
             <td class="right">${fmtCOP(it.price)}</td>
             <td class="right"><strong>${fmtCOP((it.qty || 1) * (it.price || 0))}</strong></td>
           </tr>

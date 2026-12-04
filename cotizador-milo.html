@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Cotizador Rodeo Studios — Milo</title>
+  <title>Cotizador y Proyectos Rodeo Studios — Milo</title>
   <style>
     :root {
       --bg: #070908;
@@ -20,6 +20,7 @@
       --red-soft: rgba(239, 68, 68, 0.15);
       --red-border: rgba(239, 68, 68, 0.45);
       --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
       --danger: #ef4444;
     }
 
@@ -31,11 +32,11 @@
         var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 20px;
+      padding: 18px;
       min-height: 100vh;
     }
 
-    .container { max-width: 1220px; margin: 0 auto; }
+    .container { max-width: 1240px; margin: 0 auto; }
     .hidden { display: none !important; }
 
     .logo-img {
@@ -88,11 +89,21 @@
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
     .mode-btn.active {
       background: var(--emerald-soft);
       color: #6ee7b7;
       border-color: var(--emerald);
+    }
+    .count-pill {
+      background: rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
     }
 
     .grid-2 {
@@ -119,6 +130,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
       padding-bottom: 8px;
       border-bottom: 1px solid rgba(16, 185, 129, 0.16);
     }
@@ -146,6 +158,7 @@
       border-radius: 9px;
       padding: 9px 11px;
       font-size: 0.88rem;
+      font-family: inherit;
     }
     input:focus, select:focus, textarea:focus {
       outline: 1px solid var(--emerald);
@@ -213,7 +226,7 @@
       border: none;
       border-radius: 9px;
       padding: 9px 14px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -230,10 +243,20 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
       padding: 8px 10px;
+    }
+    .btn-xs {
+      padding: 5px 10px;
+      font-size: 0.76rem;
     }
 
     .summary-box {
@@ -262,21 +285,38 @@
       margin-top: 8px;
     }
 
-    /* Animación de guardado en Drive */
+    /* Aviso de guardado con X de cierre y mensaje listo para copiar */
     @keyframes drivePop {
-      0% { transform: scale(0.96); opacity: 0; }
-      60% { transform: scale(1.015); opacity: 1; }
+      0% { transform: scale(0.97); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .result-box {
+      position: relative;
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid var(--emerald);
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 16px;
       margin-bottom: 16px;
       font-size: 0.85rem;
-      animation: drivePop 0.35s ease-out;
+      animation: drivePop 0.25s ease-out;
     }
+    .close-banner-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f5f7f6;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .close-banner-btn:hover { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
     .drive-banner {
       display: inline-flex;
       align-items: center;
@@ -291,6 +331,20 @@
       margin-bottom: 8px;
     }
     .result-box a { color: #6ee7b7; font-weight: 700; }
+    .msg-template-box {
+      background: #0a0f0d;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .msg-template-box textarea {
+      background: #111714;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin-top: 6px;
+      margin-bottom: 8px;
+    }
     .token-pill {
       display: flex;
       justify-content: space-between;
@@ -306,10 +360,7 @@
     }
 
     /* Historial / Editar Cotizaciones */
-    .history-list {
-      display: grid;
-      gap: 10px;
-    }
+    .history-list { display: grid; gap: 10px; }
     .history-item {
       background: var(--surface-2);
       border: 1px solid var(--border-subtle);
@@ -347,6 +398,77 @@
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.45);
     }
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    /* PANEL DE ADMINISTRACIÓN DE PROYECTOS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+    }
+    .kpi-card small { color: var(--muted); font-size: 0.73rem; display: block; }
+    .kpi-card strong { font-size: 1.25rem; color: #6ee7b7; }
+
+    .proj-layout {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .proj-layout { grid-template-columns: 1fr; }
+    }
+    .proj-card-mini {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 9px;
+      cursor: pointer;
+    }
+    .proj-card-mini.selected {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .semaphore-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .semaphore-grid { grid-template-columns: 1fr; }
+    }
+    .sem-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+    }
+    .round-log-item {
+      background: var(--surface-2);
+      border-left: 3px solid var(--emerald);
+      padding: 9px 11px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+    .round-log-item.extra { border-left-color: var(--amber); }
 
     /* Pestañas PDF */
     .tabs {
@@ -541,8 +663,8 @@
     <div style="display:flex; justify-content:center;">
       <img src="assets/logo-rodeo.svg" alt="Rodeo Studios" class="logo-img" onerror="this.outerHTML='<strong style=font-size:1.1rem;letter-spacing:.08em;color:#6ee7b7>RODEO STUDIOS</strong>'" />
     </div>
-    <h1>Panel de Cotizaciones</h1>
-    <p>Ingresa tu clave de acceso para gestionar cotizaciones, clientes y abonos.</p>
+    <h1>Panel de Cotizaciones y Proyectos</h1>
+    <p>Ingresa tu clave de acceso para gestionar cotizaciones, clientes y producción.</p>
     <input type="password" id="pinInput" placeholder="Clave de acceso" style="margin-bottom: 12px;" onkeydown="if(event.key==='Enter') unlockPanel()" />
     <button id="btnUnlock" class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="unlockPanel()">Entrar</button>
     <p id="pinError" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px;"></p>
@@ -555,37 +677,69 @@
         <img src="assets/logo-rodeo.svg" alt="Rodeo Studios" class="logo-img" onerror="this.outerHTML='<strong style=font-size:1.05rem;letter-spacing:.08em;color:#6ee7b7>RODEO STUDIOS</strong>'" />
         <div>
           <span style="font-size:0.72rem; color:#6ee7b7; font-weight:700; letter-spacing:.04em;">RODEO STUDIOS · MILO</span>
-          <h1 style="font-size: 1.2rem; letter-spacing: 0;">Sistema de Cotizaciones, Abonos y Documentos</h1>
+          <h1 style="font-size: 1.15rem;">Sistema de Cotizaciones, Contratos y Ejecución de Proyectos</h1>
         </div>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn btn-secondary" onclick="exportCurrentPdf()">Descargar / Imprimir PDF Actual</button>
-        <button id="btnSaveAll" class="btn btn-primary" onclick="sendToBackend()">Guardar en BD y Drive</button>
+        <button class="btn btn-secondary" onclick="exportCurrentPdf()">Imprimir / PDF Actual</button>
+        <button id="btnSaveAll" class="btn btn-primary" onclick="sendToBackend()">Guardar Cotización en BD y Drive</button>
       </div>
     </div>
 
-    <!-- Selector de Panel: Nueva Cotización vs Editar / Historial -->
+    <!-- Selector de 3 Paneles -->
     <div class="mode-bar no-print">
-      <button id="modeNewBtn" class="mode-btn active" onclick="switchMode('new')">Nueva Cotización</button>
-      <button id="modeEditBtn" class="mode-btn" onclick="switchMode('edit')">Editar / Historial de Cotizaciones</button>
+      <button id="modeNewBtn" class="mode-btn active" onclick="switchMode('new')">1. Nueva Cotización</button>
+      <button id="modeEditBtn" class="mode-btn" onclick="switchMode('edit')">2. Historial / Versiones <span id="quotesCountPill" class="count-pill">0</span></button>
+      <button id="modeProjBtn" class="mode-btn" onclick="switchMode('projects')">3. Administrar Proyectos <span id="projectsCountPill" class="count-pill">0</span></button>
     </div>
 
-    <!-- Resultado / Animación de guardado en Drive -->
+    <!-- Aviso de Guardado con X para cerrar y Mensaje WhatsApp listo -->
     <div id="saveResultBox" class="result-box hidden no-print"></div>
 
-    <!-- PANEL HISTORIAL / EDITAR COTIZACIONES -->
+    <!-- PANEL 2: HISTORIAL / EDITAR COTIZACIONES -->
     <div id="historyPanel" class="card hidden no-print">
       <h2>
-        <span>Cotizaciones Guardadas (Selecciona una para crear nueva versión o editar)</span>
-        <button class="btn btn-secondary" onclick="refreshHistory()">Actualizar lista</button>
+        <span>Cotizaciones Guardadas (Versiones y Estados)</span>
+        <button class="btn btn-secondary" onclick="refreshAllData()">Actualizar datos</button>
       </h2>
       <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;">
-        Las versiones <strong>V2+</strong> aparecen en <span style="color:#6ee7b7; font-weight:700;">verde</span> y las <strong>V1</strong> que ya tienen versión posterior en <span style="color:#fca5a5; font-weight:700;">rojo</span>. Al cargar una cotización para editar, sube automáticamente la versión y marca la anterior como <strong>No aprobada</strong>.
+        Las versiones <strong>V2+</strong> aparecen en <span style="color:#6ee7b7; font-weight:700;">verde</span> y las <strong>V1</strong> superadas en <span style="color:#fca5a5; font-weight:700;">rojo</span>. Cuando una cotización pasa a <strong>Aprobada</strong>, aparece automáticamente en <strong>3. Administrar Proyectos</strong>.
       </p>
       <div id="historyList" class="history-list"></div>
     </div>
 
-    <!-- PANEL PRINCIPAL DE COTIZACIÓN -->
+    <!-- PANEL 3: ADMINISTRAR PROYECTOS -->
+    <div id="projectsPanel" class="hidden no-print">
+      <div class="kpi-grid" id="projectKpis"></div>
+
+      <div class="proj-layout">
+        <!-- Columna izquierda: Lista de proyectos aprobados -->
+        <div class="card">
+          <h2>
+            <span>Proyectos Aprobados</span>
+            <button class="btn btn-secondary btn-xs" onclick="refreshAllData()">Sincronizar</button>
+          </h2>
+          <div style="margin-bottom: 10px;">
+            <select id="projStatusFilter" onchange="renderProjectsPanel()">
+              <option value="ALL">Todos los proyectos</option>
+              <option value="Listo para iniciar">Listo para iniciar</option>
+              <option value="En ejecución">En ejecución</option>
+              <option value="Pausado / Esperando cliente">Pausado / Esperando cliente</option>
+              <option value="En revisión / Cambios">En revisión / Cambios</option>
+              <option value="Terminado / Entregado">Terminado / Entregado</option>
+            </select>
+          </div>
+          <div id="projectsListContainer"></div>
+        </div>
+
+        <!-- Columna derecha: Detalle operativo del proyecto seleccionado -->
+        <div id="projectDetailContainer" class="card">
+          <div style="color:var(--muted); font-size:0.88rem;">Selecciona un proyecto de la lista para gestionar su inicio, rondas de cambio, abonos y cierre.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 1: NUEVA COTIZACIÓN -->
     <div id="editorWorkspace" class="grid-2">
       <!-- Columna Izquierda -->
       <div class="no-print">
@@ -609,8 +763,8 @@
               <label>Estado de la cotización</label>
               <select id="quoteStatus" onchange="renderAll()">
                 <option value="En revisión">En revisión</option>
-                <option value="En ejecución">En ejecución</option>
                 <option value="Aprobada">Aprobada</option>
+                <option value="En ejecución">En ejecución</option>
                 <option value="No aprobada">No aprobada</option>
                 <option value="Aprobada - Entregada">Aprobada - Entregada</option>
               </select>
@@ -622,7 +776,6 @@
           </div>
         </div>
 
-        <!-- Bloque único exclusivo de Cliente -->
         <div class="card">
           <h2>
             <span>2. Cliente</span>
@@ -664,7 +817,6 @@
           </div>
         </div>
 
-        <!-- Proyecto y Tiempos -->
         <div class="card">
           <h2>3. Proyecto y Tiempos</h2>
           <div class="form-grid">
@@ -683,7 +835,6 @@
           </div>
         </div>
 
-        <!-- Servicios / Productos con Indexador -->
         <div class="card">
           <h2>
             <span>4. Servicios / Productos</span>
@@ -950,7 +1101,7 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz87cqukfrRkkMTfa58Z0VlY552RZvH1ZmJ3TxbMrZTEP73OVyYJXaKmHL1AJFNnnM9/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4unfrbzKTomG1N3eQ8QkwmDQ4TCPyO5eRPC2IgxAEM96aEqP94kB1bv_aAPq5QWLY/exec";
 
     const CATALOGO_RODEO = [
       { label: "Fotografía de 15 años", name: "Fotografía de 15 años", desc: "Cobertura fotográfica de celebración de 15 años y edición de selección final", floor: 250000, price: 420000 },
@@ -978,6 +1129,9 @@
     let verifiedPin = "";
     let savedClients = [];
     let savedQuotes = [];
+    let savedDocs = [];
+    let savedProjects = [];
+    let selectedProjectId = "";
     let selectedClientId = "";
     let supersedingQuoteCodeVersion = "";
     let itemFilters = [""];
@@ -985,6 +1139,16 @@
       { name: CATALOGO_RODEO[6].name, desc: CATALOGO_RODEO[6].desc, qty: 1, floor: CATALOGO_RODEO[6].floor, price: CATALOGO_RODEO[6].price }
     ];
     let activeDoc = "quote";
+
+    function getBaseOrigin() {
+      return window.location.origin.startsWith("http")
+        ? window.location.origin
+        : "https://rodeo.lat";
+    }
+
+    function closeSaveBanner() {
+      document.getElementById("saveResultBox").classList.add("hidden");
+    }
 
     async function callApi(payload, timeoutMs = 60000) {
       const controller = new AbortController();
@@ -1003,22 +1167,33 @@
     }
 
     function switchMode(mode) {
-      const isEdit = mode === "edit";
-      document.getElementById("modeNewBtn").classList.toggle("active", !isEdit);
-      document.getElementById("modeEditBtn").classList.toggle("active", isEdit);
-      document.getElementById("historyPanel").classList.toggle("hidden", !isEdit);
-      document.getElementById("editorWorkspace").classList.toggle("hidden", isEdit);
-      if (isEdit) renderHistoryList();
+      document.getElementById("modeNewBtn").classList.toggle("active", mode === "new");
+      document.getElementById("modeEditBtn").classList.toggle("active", mode === "edit");
+      document.getElementById("modeProjBtn").classList.toggle("active", mode === "projects");
+
+      document.getElementById("editorWorkspace").classList.toggle("hidden", mode !== "new");
+      document.getElementById("historyPanel").classList.toggle("hidden", mode !== "edit");
+      document.getElementById("projectsPanel").classList.toggle("hidden", mode !== "projects");
+
+      if (mode === "edit") renderHistoryList();
+      if (mode === "projects") renderProjectsPanel();
     }
 
-    async function refreshHistory() {
+    async function refreshAllData() {
       if (!verifiedPin) return;
       const boot = await callApi({ action: "admin_bootstrap", pin: verifiedPin });
       if (boot && boot.ok) {
         savedClients = boot.clientes || [];
         savedQuotes = boot.cotizaciones || [];
+        savedDocs = boot.documentosLegales || [];
+        savedProjects = boot.proyectos || [];
+
+        document.getElementById("quotesCountPill").textContent = savedQuotes.length;
+        document.getElementById("projectsCountPill").textContent = savedProjects.length;
+
         populateClientsDropdown();
         renderHistoryList();
+        renderProjectsPanel();
       }
     }
 
@@ -1034,7 +1209,6 @@
         return;
       }
 
-      // Determinar versión máxima por codigoBase
       const maxVerByBase = {};
       savedQuotes.forEach(q => {
         const base = q.codigoBase || "";
@@ -1049,12 +1223,16 @@
         const maxV = maxVerByBase[q.codigoBase] || vNum;
         const hasNewerVersion = vNum < maxV;
         const isV2Plus = vNum >= 2;
+        const isApproved = String(q.estado || "").includes("Aprobada");
 
         let cardClass = "history-item";
         let badgeHtml = "";
         if (hasNewerVersion) {
           cardClass += " ver-superseded";
           badgeHtml = '<span class="ver-badge badge-red">Versión anterior · No aprobada</span>';
+        } else if (isApproved) {
+          cardClass += " ver-newer";
+          badgeHtml = `<span class="ver-badge badge-green">${escapeHtml(q.estado)}</span>`;
         } else if (isV2Plus) {
           cardClass += " ver-newer";
           badgeHtml = `<span class="ver-badge badge-green">${escapeHtml(q.version || "V2")}</span>`;
@@ -1074,10 +1252,19 @@
                 Total: <strong style="color:#6ee7b7;">${fmtCOP(q.total)}</strong> · ${escapeHtml(q.fecha || "")}
               </div>
             </div>
-            <button class="btn btn-primary" onclick="loadQuoteForNewVersion(${idx})">Editar / Nueva Versión</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${isApproved ? `<button class="btn btn-secondary" onclick="openProjectByQuote('${escapeHtml(q.codigoVersion)}')">Ver en Proyectos →</button>` : ""}
+              <button class="btn btn-primary" onclick="loadQuoteForNewVersion(${idx})">Editar / Nueva Versión</button>
+            </div>
           </div>
         `;
       }).join("");
+    }
+
+    function openProjectByQuote(codigoVersion) {
+      const found = savedProjects.find(p => p.codigoVersion === codigoVersion);
+      if (found) selectedProjectId = found.idProyecto;
+      switchMode("projects");
     }
 
     function loadQuoteForNewVersion(idx) {
@@ -1090,7 +1277,7 @@
 
       document.getElementById("quoteCode").value = q.codigoBase || "COT-2026-001";
       document.getElementById("quoteVersion").value = nextV;
-      document.getElementById("quoteStatus").value = "En ejecución";
+      document.getElementById("quoteStatus").value = "En revisión";
       document.getElementById("clientName").value = q.cliente || "";
       document.getElementById("clientBrand").value = q.marca || "";
       document.getElementById("clientDoc").value = q.clienteDoc || "";
@@ -1119,6 +1306,393 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    /* =========================================================
+       PANEL 3: ADMINISTRAR PROYECTOS
+       ========================================================= */
+    function renderProjectsPanel() {
+      const kpiBox = document.getElementById("projectKpis");
+      const listBox = document.getElementById("projectsListContainer");
+      const detailBox = document.getElementById("projectDetailContainer");
+
+      const activos = savedProjects.filter(p => ["Listo para iniciar", "En ejecución", "En revisión / Cambios"].includes(p.estado)).length;
+      const pausados = savedProjects.filter(p => p.estado === "Pausado / Esperando cliente").length;
+      const terminados = savedProjects.filter(p => p.estado === "Terminado / Entregado").length;
+      const saldoPorCobrar = savedProjects.reduce((acc, p) => {
+        const s1 = p.abono1Estado !== "CONFIRMADO" ? Number(p.abono1Monto || 0) : 0;
+        const s2 = p.abono2Estado !== "CONFIRMADO" ? Number(p.abono2Monto || 0) : 0;
+        return acc + s1 + s2;
+      }, 0);
+
+      kpiBox.innerHTML = `
+        <div class="kpi-card"><small>Proyectos activos</small><strong>${activos}</strong></div>
+        <div class="kpi-card"><small>Pausados (cliente)</small><strong style="color:#fcd34d;">${pausados}</strong></div>
+        <div class="kpi-card"><small>Terminados</small><strong>${terminados}</strong></div>
+        <div class="kpi-card"><small>Saldo total por cobrar</small><strong style="color:#6ee7b7;">${fmtCOP(saldoPorCobrar)}</strong></div>
+      `;
+
+      const filter = document.getElementById("projStatusFilter").value;
+      const filtered = filter === "ALL"
+        ? savedProjects
+        : savedProjects.filter(p => p.estado === filter);
+
+      if (!filtered.length) {
+        listBox.innerHTML = '<div style="color:var(--muted); font-size:0.84rem;">No hay proyectos en esta vista. Cuando un cliente apruebe una cotización (o la marques como Aprobada), aparecerá aquí automáticamente.</div>';
+        detailBox.innerHTML = '<div style="color:var(--muted); font-size:0.86rem;">Sin proyecto seleccionado.</div>';
+        return;
+      }
+
+      if (!selectedProjectId || !filtered.some(p => p.idProyecto === selectedProjectId)) {
+        selectedProjectId = filtered[0].idProyecto;
+      }
+
+      listBox.innerHTML = filtered.map(p => {
+        const isSel = p.idProyecto === selectedProjectId;
+        const rondasDisp = Math.max(0, p.rondasIncluidas - p.rondasUsadas);
+        let badgeCls = "badge-green";
+        if (p.estado === "Pausado / Esperando cliente") badgeCls = "badge-amber";
+        if (p.estado === "Terminado / Entregado") badgeCls = "badge-green";
+
+        return `
+          <div class="proj-card-mini ${isSel ? "selected" : ""}" onclick="selectProject('${escapeHtml(p.idProyecto)}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong>${escapeHtml(p.codigoVersion)}</strong>
+              <span class="ver-badge ${badgeCls}">${escapeHtml(p.estado)}</span>
+            </div>
+            <div style="font-size:0.84rem; margin-top:4px; font-weight:600;">
+              ${escapeHtml(p.clienteNombre)}${p.clienteMarca ? " (" + escapeHtml(p.clienteMarca) + ")" : ""}
+            </div>
+            <div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(p.proyecto)}</div>
+            <div style="font-size:0.74rem; color:#6ee7b7; margin-top:5px;">
+              Rondas: ${rondasDisp}/${p.rondasIncluidas} disp. · Total: ${fmtCOP(p.valorTotalActual)}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const proj = filtered.find(p => p.idProyecto === selectedProjectId) || filtered[0];
+      renderProjectDetail(proj);
+    }
+
+    function selectProject(idProyecto) {
+      selectedProjectId = idProyecto;
+      renderProjectsPanel();
+    }
+
+    function renderProjectDetail(p) {
+      const box = document.getElementById("projectDetailContainer");
+      const baseOrigin = getBaseOrigin();
+      const quoteMeta = savedQuotes.find(q => q.codigoVersion === p.codigoVersion) || {};
+      const relatedDocs = savedDocs.filter(d => d.codigoVersion === p.codigoVersion);
+
+      const rondasDisp = Math.max(0, p.rondasIncluidas - p.rondasUsadas);
+      const suggestedExtraCost = Math.round((p.valorInicial || 0) * 0.15);
+
+      const saldoPendiente =
+        (p.abono1Estado !== "CONFIRMADO" ? Number(p.abono1Monto || 0) : 0) +
+        (p.abono2Estado !== "CONFIRMADO" ? Number(p.abono2Monto || 0) : 0);
+
+      const docsStatusHtml = relatedDocs.length
+        ? relatedDocs.map(d => {
+            const signUrl = `${baseOrigin}/firmar.html?docToken=${d.token}`;
+            const isSigned = d.estado === "Firmado";
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:5px; font-size:0.77rem;">
+                <span>${isSigned ? "✅" : "⏳"} ${escapeHtml(d.titulo)}</span>
+                ${isSigned
+                  ? (d.pdfUrl ? `<a href="${d.pdfUrl}" target="_blank" style="color:#6ee7b7;">Ver PDF ↗</a>` : `<span style="color:#6ee7b7;">Firmado</span>`)
+                  : `<button class="btn btn-secondary btn-xs" onclick="copyText('${signUrl}', this)">Copiar link</button>`
+                }
+              </div>
+            `;
+          }).join("")
+        : '<div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Sin documentos legales adicionales asociados.</div>';
+
+      const cambiosHtml = (p.historialCambios || []).length
+        ? p.historialCambios.map(c => `
+          <div class="round-log-item ${c.costo > 0 ? "extra" : ""}">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <strong>Ronda #${c.numero} · ${escapeHtml(c.tipoLabel || "")}</strong>
+              <span style="color:var(--muted); font-size:0.74rem;">${escapeHtml(c.fecha || "")} ${c.costo > 0 ? "· +" + fmtCOP(c.costo) : ""}</span>
+            </div>
+            <div style="margin-top:4px; color:#e2e8f0;">${escapeHtml(c.detalle || "")}</div>
+          </div>
+        `).join("")
+        : '<div style="font-size:0.8rem; color:var(--muted);">Aún no se han registrado rondas de cambio en este proyecto.</div>';
+
+      const waClosureMsg =
+        `Hola ${p.clienteNombre || ""}, te comparto el cierre formal de tu proyecto *${p.proyecto}* (${p.codigoVersion}) con Rodeo Studios.\n\n` +
+        `• *Inicio:* ${p.fechaInicioReal || "Confirmado"}\n` +
+        `• *Finalización:* ${p.fechaFinReal || "Completado"}\n` +
+        `• *Rondas de cambios ejecutadas:* ${p.historialCambios.length}\n` +
+        (p.enlaceEntregables ? `• *Enlace de entrega final:* ${p.enlaceEntregables}\n` : "") +
+        (saldoPendiente > 0
+          ? `• *Saldo final pendiente:* ${fmtCOP(saldoPendiente)} (puedes consultar los medios de pago en el PDF actualizado de tu carpeta).\n\n`
+          : `• *Estado de cuenta:* Paz y salvo ($0).\n\n`) +
+        `¡Muchas gracias por confiar en Rodeo Studios!`;
+
+      const waExtraRoundMsg =
+        `Hola ${p.clienteNombre || ""}, te confirmo que ya se agotaron las ${p.rondasIncluidas} ronda(s) de cambios incluidas en tu cotización ${p.codigoVersion}. ` +
+        `Para ejecutar esta ronda adicional de ajustes (valor: ${fmtCOP(suggestedExtraCost)}), el excedente se sumará al saldo final del proyecto (nuevo total: ${fmtCOP(p.valorTotalActual + suggestedExtraCost)}). ` +
+        `Confírmame por este medio para proceder de una vez.`;
+
+      box.innerHTML = `
+        <h2>
+          <span>${escapeHtml(p.codigoVersion)} — ${escapeHtml(p.proyecto)}</span>
+          <span class="ver-badge badge-green">${escapeHtml(p.estado)}</span>
+        </h2>
+
+        <div style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+          Cliente: <strong style="color:var(--text);">${escapeHtml(p.clienteNombre)}${p.clienteMarca ? " (" + escapeHtml(p.clienteMarca) + ")" : ""}</strong> ·
+          Entrega estimada: <strong style="color:var(--text);">${escapeHtml(p.entregaEstimada)}</strong>
+          ${p.folderUrl ? ` · <a href="${p.folderUrl}" target="_blank" style="color:#6ee7b7; font-weight:700;">Abrir carpeta Drive ↗</a>` : ""}
+        </div>
+
+        <!-- 1. SEMÁFORO PRE-INICIO Y DOCUMENTOS -->
+        <div class="semaphore-grid">
+          <div class="sem-item">
+            <strong style="color:#6ee7b7;">✅ Aprobación de Cotización</strong>
+            <div style="margin-top:3px; color:var(--muted);">
+              ${quoteMeta.aprobadaPor
+                ? `Aprobada por ${escapeHtml(quoteMeta.aprobadaPor)} (${escapeHtml(quoteMeta.aprobadaDoc || "")}) el ${escapeHtml(quoteMeta.aprobadaFecha || "")}`
+                : "Cotización habilitada para ejecución"}
+            </div>
+          </div>
+
+          <div class="sem-item">
+            <strong style="color:#6ee7b7;">Checklist Operativo</strong>
+            <label style="display:flex; align-items:center; gap:7px; margin-top:6px; cursor:pointer; color:var(--text);">
+              <input type="checkbox" style="width:auto;" ${p.checkInsumos ? "checked" : ""} onchange="runProjectAction('${p.idProyecto}', 'update_meta', { checkInsumos: this.checked })" />
+              Insumos / brief del cliente recibidos
+            </label>
+            <label style="display:flex; align-items:center; gap:7px; margin-top:4px; cursor:pointer; color:var(--text);">
+              <input type="checkbox" style="width:auto;" ${p.checkPermisos ? "checked" : ""} onchange="runProjectAction('${p.idProyecto}', 'update_meta', { checkPermisos: this.checked })" />
+              Permisos / autorizaciones verificados
+            </label>
+          </div>
+        </div>
+
+        <div class="sem-item" style="margin-bottom:14px;">
+          <strong style="color:#6ee7b7;">Documentos Legales Vinculados</strong>
+          ${docsStatusHtml}
+        </div>
+
+        <!-- 2. CRONÓMETRO / CONTROL DE TIEMPOS REALES -->
+        <div class="summary-box" style="margin-bottom:14px;">
+          <strong style="font-size:0.84rem; color:#6ee7b7; display:block; margin-bottom:8px;">Control de Ejecución y Tiempos Reales</strong>
+          <div class="form-grid" style="font-size:0.8rem; margin-bottom:10px;">
+            <div>Inicio real: <strong>${escapeHtml(p.fechaInicioReal || "Sin iniciar")}</strong></div>
+            <div>Finalización: <strong>${escapeHtml(p.fechaFinReal || "En curso")}</strong></div>
+            <div>Tiempo pausado (cliente): <strong>${Number(p.horasPausadas || 0).toFixed(1)} h</strong></div>
+            <div>Duración neta: <strong style="color:#6ee7b7;">${escapeHtml(p.tiempoEjecucionTexto || "Pendiente de cierre")}</strong></div>
+          </div>
+
+          ${p.estado === "Pausado / Esperando cliente" && p.motivoPausa
+            ? `<div style="font-size:0.78rem; color:#fcd34d; margin-bottom:10px;">⏸ Pausado desde ${escapeHtml(p.fechaPausaInicio)}: ${escapeHtml(p.motivoPausa)}</div>`
+            : ""}
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${p.estado === "Listo para iniciar"
+              ? `<button class="btn btn-primary" onclick="handleStartProject('${p.idProyecto}')">▶ Iniciar Proyecto Ahora</button>`
+              : ""}
+            ${["En ejecución", "En revisión / Cambios"].includes(p.estado)
+              ? `<button class="btn btn-amber" onclick="handlePauseProject('${p.idProyecto}')">⏸ Pausar (Esperando cliente)</button>`
+              : ""}
+            ${p.estado === "Pausado / Esperando cliente"
+              ? `<button class="btn btn-primary" onclick="runProjectAction('${p.idProyecto}', 'resume', {})">▶ Reanudar Proyecto</button>`
+              : ""}
+            ${p.estado !== "Terminado / Entregado"
+              ? `<button class="btn btn-secondary" onclick="handleFinishProject('${p.idProyecto}')">🏁 Finalizar Proyecto y Generar Acta</button>`
+              : ""}
+            ${p.pdfActaCierreUrl
+              ? `<a href="${p.pdfActaCierreUrl}" target="_blank" class="btn btn-primary">📄 Abrir Acta de Cierre PDF ↗</a>`
+              : ""}
+          </div>
+        </div>
+
+        <!-- 3. RONDAS DE CAMBIOS (2 -> 1 -> 0 + 3ra RONDA) -->
+        <div class="summary-box" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <strong style="font-size:0.84rem; color:#6ee7b7;">Control de Rondas de Cambios</strong>
+            <span class="ver-badge ${rondasDisp > 0 ? "badge-green" : "badge-amber"}">
+              Incluidas: ${p.rondasIncluidas} · Usadas: ${p.rondasUsadas} · Disponibles: ${rondasDisp} ${p.rondasExtra > 0 ? "· Extra: " + p.rondasExtra : ""}
+            </span>
+          </div>
+
+          ${cambiosHtml}
+
+          <div style="margin-top:10px; border-top:1px solid var(--border-subtle); padding-top:10px;">
+            <label>Registrar solicitud de cambios del cliente</label>
+            <textarea id="roundDetailInput" rows="2" placeholder="Ej. Ajustar color en escena 2, recortar 4 segundos al inicio y cambiar texto final..."></textarea>
+
+            ${rondasDisp > 0 ? `
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                <button class="btn btn-primary" onclick="submitRound('${p.idProyecto}', 'included', 0)">
+                  + Registrar Ronda Incluida (Quedarán ${rondasDisp - 1})
+                </button>
+                <button class="btn btn-secondary" onclick="submitRound('${p.idProyecto}', 'warranty', 0)">
+                  Corrección Técnica / Garantía ($0)
+                </button>
+              </div>
+            ` : `
+              <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:9px; padding:10px; margin-top:8px;">
+                <strong style="font-size:0.8rem; color:#fcd34d; display:block; margin-bottom:6px;">
+                  ⚠ Rondas incluidas agotadas (${p.rondasIncluidas}/${p.rondasIncluidas}). Elige cómo gestionar esta ronda adicional:
+                </strong>
+                <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:end; margin-bottom:8px;">
+                  <div>
+                    <label>Valor ronda adicional ($ COP — sugerido 15%)</label>
+                    <input type="number" id="extraRoundCostInput" value="${suggestedExtraCost}" min="0" />
+                  </div>
+                  <button class="btn btn-amber" onclick="submitRound('${p.idProyecto}', 'extra_paid', Number(document.getElementById('extraRoundCostInput').value || 0))">
+                    + Cobrar Ronda Extra y Actualizar PDF Pagos
+                  </button>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-secondary btn-xs" onclick="submitRound('${p.idProyecto}', 'extra_courtesy', 0)">+ Ronda de Cortesía ($0)</button>
+                  <button class="btn btn-secondary btn-xs" onclick="submitRound('${p.idProyecto}', 'warranty', 0)">+ Garantía Técnica ($0)</button>
+                  <button class="btn btn-secondary btn-xs" onclick="copyText(\`${waExtraRoundMsg.replace(/`/g, "'")}\`, this)">Copiar aviso de cobro extra para WhatsApp</button>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- 4. LIQUIDACIÓN FINANCIERA, ABONOS Y ENTREGA -->
+        <div class="summary-box">
+          <strong style="font-size:0.84rem; color:#6ee7b7; display:block; margin-bottom:8px;">Liquidación Financiera y Entregables</strong>
+          <div class="summary-line"><span>Valor inicial cotizado:</span><span>${fmtCOP(p.valorInicial)}</span></div>
+          <div class="summary-line"><span>Excedentes por rondas extra:</span><span style="color:#fcd34d;">+${fmtCOP(p.valorExtras)}</span></div>
+          <div class="summary-line"><span>Total consolidado:</span><strong style="color:#fff;">${fmtCOP(p.valorTotalActual)}</strong></div>
+
+          <div class="form-grid" style="margin-top:10px; margin-bottom:10px;">
+            <div class="sem-item">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Primer Abono: ${fmtCOP(p.abono1Monto)}</strong>
+                <span class="status-pill ${p.abono1Estado === "CONFIRMADO" ? "pill-ok" : "pill-pending"}">${p.abono1Estado}</span>
+              </div>
+              <button class="btn btn-secondary btn-xs" style="margin-top:6px;" onclick="toggleProjectAbono('${p.idProyecto}', 1, '${p.abono1Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}')">
+                Marcar como ${p.abono1Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}
+              </button>
+            </div>
+
+            <div class="sem-item">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Segundo Abono: ${fmtCOP(p.abono2Monto)}</strong>
+                <span class="status-pill ${p.abono2Estado === "CONFIRMADO" ? "pill-ok" : "pill-pending"}">${p.abono2Estado}</span>
+              </div>
+              <button class="btn btn-secondary btn-xs" style="margin-top:6px;" onclick="toggleProjectAbono('${p.idProyecto}', 2, '${p.abono2Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}')">
+                Marcar como ${p.abono2Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label>Enlace final de entregables en Drive (para el cliente)</label>
+            <input type="text" id="projDeliverableLink" value="${escapeHtml(p.enlaceEntregables || "")}" placeholder="https://drive.google.com/..." />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Notas internas de producción</label>
+            <textarea id="projInternalNotes" rows="2" placeholder="Observaciones técnicas, equipo usado, acuerdos...">${escapeHtml(p.notasInternas || "")}</textarea>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="saveProjectNotes('${p.idProyecto}')">Guardar enlace y notas</button>
+            <button class="btn btn-primary" onclick="copyText(\`${waClosureMsg.replace(/`/g, "'")}\`, this)">Copiar resumen de entrega para WhatsApp</button>
+            ${p.pdfPayUrl ? `<a href="${p.pdfPayUrl}" target="_blank" class="btn btn-secondary">Ver PDF Pagos Actualizado ↗</a>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    async function runProjectAction(idProyecto, subaction, extraPayload) {
+      try {
+        const res = await callApi({
+          action: "project_action",
+          pin: verifiedPin,
+          idProyecto,
+          subaction,
+          ...extraPayload
+        });
+        if (!res || !res.ok) {
+          alert((res && res.error) || "No se pudo actualizar el proyecto.");
+          return null;
+        }
+        await refreshAllData();
+        return res;
+      } catch (e) {
+        alert("Error de conexión: " + e.message);
+        return null;
+      }
+    }
+
+    async function handleStartProject(idProyecto) {
+      const p = savedProjects.find(x => x.idProyecto === idProyecto);
+      if (p && p.abono1Estado !== "CONFIRMADO") {
+        const ok = confirm("El Primer Abono aún figura como PENDIENTE. ¿Deseas iniciar el proyecto de todas formas bajo excepción?");
+        if (!ok) return;
+      }
+      await runProjectAction(idProyecto, "start", {});
+    }
+
+    async function handlePauseProject(idProyecto) {
+      const motivo = prompt("Motivo de la pausa (ej. Esperando logos o aprobación del primer corte):", "Esperando material o aprobación del cliente");
+      if (motivo === null) return;
+      await runProjectAction(idProyecto, "pause", { motivoPausa: motivo });
+    }
+
+    async function submitRound(idProyecto, roundType, extraCost) {
+      const detail = (document.getElementById("roundDetailInput")?.value || "").trim();
+      if (!detail) {
+        alert("Describe brevemente qué pidió el cliente en esta ronda de cambios.");
+        return;
+      }
+      const res = await runProjectAction(idProyecto, "add_round", {
+        roundType,
+        detail,
+        extraCost
+      });
+      if (res && res.ok && extraCost > 0) {
+        alert(`Ronda adicional registrada (+${fmtCOP(extraCost)}). El PDF de Pagos y Abonos en Drive se actualizó automáticamente.`);
+      }
+    }
+
+    async function toggleProjectAbono(idProyecto, which, newStatus) {
+      const ref = newStatus === "CONFIRMADO"
+        ? (prompt("Referencia / comprobante de pago (opcional):", "") || "")
+        : "";
+      await runProjectAction(idProyecto, "toggle_abono", {
+        which,
+        newStatus,
+        referenciaPago: ref
+      });
+    }
+
+    async function saveProjectNotes(idProyecto) {
+      const enlaceEntregables = document.getElementById("projDeliverableLink")?.value.trim() || "";
+      const notasInternas = document.getElementById("projInternalNotes")?.value.trim() || "";
+      const res = await runProjectAction(idProyecto, "update_meta", {
+        enlaceEntregables,
+        notasInternas
+      });
+      if (res && res.ok) alert("Enlace y notas guardados.");
+    }
+
+    async function handleFinishProject(idProyecto) {
+      const ok = confirm("¿Confirmas que el proyecto está terminado? Se registrará la fecha/hora de cierre y se generará el PDF Acta de Resumen en Drive.");
+      if (!ok) return;
+      const enlaceEntregables = document.getElementById("projDeliverableLink")?.value.trim() || "";
+      const notasInternas = document.getElementById("projInternalNotes")?.value.trim() || "";
+      const res = await runProjectAction(idProyecto, "finish", {
+        enlaceEntregables,
+        notasInternas
+      });
+      if (res && res.ok) {
+        alert(`Proyecto finalizado (${res.tiempoEjecucionTexto}). Se generó el Acta de Resumen de Cierre en Drive.`);
+      }
+    }
+
+    /* =========================================================
+       LOGIN, CLIENTES Y COTIZADOR
+       ========================================================= */
     async function unlockPanel() {
       const val = document.getElementById("pinInput").value.trim();
       const errEl = document.getElementById("pinError");
@@ -1144,6 +1718,11 @@
         verifiedPin = val;
         savedClients = boot.clientes || [];
         savedQuotes = boot.cotizaciones || [];
+        savedDocs = boot.documentosLegales || [];
+        savedProjects = boot.proyectos || [];
+
+        document.getElementById("quotesCountPill").textContent = savedQuotes.length;
+        document.getElementById("projectsCountPill").textContent = savedProjects.length;
         populateClientsDropdown();
 
         const nextNum = savedQuotes.length + 1;
@@ -1225,9 +1804,7 @@
           alert((res && res.error) || "No se pudo completar el guardado del cliente.");
         }
       } catch (e) {
-        alert(e.name === "AbortError"
-          ? "El guardado tardó demasiado. Revisa en la hoja si quedó creado o vuelve a intentar."
-          : "Error al guardar el cliente: " + e.message);
+        alert("Error al guardar el cliente: " + e.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "+ Guardar cliente";
@@ -1497,14 +2074,23 @@
       navigator.clipboard.writeText(txt);
       const prev = btnEl.textContent;
       btnEl.textContent = "¡Copiado!";
-      setTimeout(() => { btnEl.textContent = prev; }, 1500);
+      setTimeout(() => { btnEl.textContent = prev; }, 1600);
+    }
+
+    function copyPredefinedMessage(btnEl) {
+      const ta = document.getElementById("whatsappFullMsg");
+      if (!ta) return;
+      copyText(ta.value, btnEl);
     }
 
     async function sendToBackend() {
       const btn = document.getElementById("btnSaveAll");
       const resBox = document.getElementById("saveResultBox");
       btn.disabled = true;
-      btn.textContent = "Guardando en tu Drive...";
+      btn.textContent = "Guardando en BD y Drive...";
+
+      const clientName = document.getElementById("clientName").value.trim();
+      const projectName = document.getElementById("projectName").value.trim();
 
       const totals = computeTotals();
       const payload = {
@@ -1515,13 +2101,13 @@
         estado: document.getElementById("quoteStatus").value,
         supersedeCodigoVersion: supersedingQuoteCodeVersion,
         idCliente: selectedClientId,
-        clienteNombre: document.getElementById("clientName").value.trim(),
+        clienteNombre: clientName,
         clienteMarca: document.getElementById("clientBrand").value.trim(),
         clienteDoc: document.getElementById("clientDoc").value.trim(),
         clienteTel: document.getElementById("clientPhone").value.trim(),
         clienteCorreo: document.getElementById("clientEmail").value.trim(),
         ciudad: document.getElementById("projectCity").value.trim(),
-        proyecto: document.getElementById("projectName").value.trim(),
+        proyecto: projectName,
         entregaEstimada: document.getElementById("deliveryTime").value.trim(),
         rondasCambios: Number(document.getElementById("changeRounds").value || 2),
         vigenciaDias: Number(document.getElementById("validityDays").value || 7),
@@ -1540,9 +2126,7 @@
           colaborador: document.getElementById("ruleColaborador").checked
         },
         items,
-        totals,
-        pdfQuoteHtml: document.getElementById("docQuote").outerHTML,
-        pdfPayHtml: document.getElementById("docPay").outerHTML
+        totals
       };
 
       try {
@@ -1553,22 +2137,34 @@
         }
 
         supersedingQuoteCodeVersion = "";
-        await refreshHistory();
+        await refreshAllData();
 
-        const baseOrigin = window.location.origin.startsWith("http")
-          ? window.location.origin
-          : "https://rodeo.lat";
+        const baseOrigin = getBaseOrigin();
         const approveLink = `${baseOrigin}/aprobar.html?quoteToken=${data.tokenAprobacion}`;
 
-        let docsHtml = (data.documentos || []).map(d => {
-          const docLink = `${baseOrigin}/firmar.html?docToken=${d.token}`;
-          return `
-            <div class="token-pill">
-              <span><strong>${escapeHtml(d.titulo)}</strong></span>
-              <button class="btn btn-secondary" onclick="copyText('${docLink}', this)">Copiar enlace</button>
-            </div>
-          `;
-        }).join("");
+        const docsListWithLinks = (data.documentos || []).map(d => ({
+          titulo: d.titulo,
+          link: `${baseOrigin}/firmar.html?docToken=${d.token}`
+        }));
+
+        const docsBullets = docsListWithLinks.length
+          ? docsListWithLinks.map((d, i) => `${i + 1}. *${d.titulo}:*\n${d.link}`).join("\n\n")
+          : "";
+
+        const fullWhatsappMsg =
+          `Hola ${clientName || ""}, te comparto la propuesta formal *${data.codigoVersion}*${projectName ? " para *" + projectName + "*" : ""} de Rodeo Studios.\n\n` +
+          `1️⃣ *Aprobación formal de cotización:*\n${approveLink}\n\n` +
+          (docsBullets
+            ? `2️⃣ *Documentos legales de inicio:* A continuación será necesario que revises, firmes y diligencies los siguientes documentos para dar por iniciado el proyecto bajo el consentimiento y trazabilidad correspondientes:\n\n${docsBullets}\n\n`
+            : "") +
+          `Quedo atento a tu confirmación para dar inicio.`;
+
+        let docsHtml = docsListWithLinks.map(d => `
+          <div class="token-pill">
+            <span><strong>${escapeHtml(d.titulo)}</strong></span>
+            <button class="btn btn-secondary btn-xs" onclick="copyText('${d.link}', this)">Copiar enlace</button>
+          </div>
+        `).join("");
 
         let pdfsHtml = (data.archivosPdf || []).map(p => `
           <div class="token-pill">
@@ -1578,13 +2174,23 @@
         `).join("");
 
         resBox.innerHTML = `
-          <div class="drive-banner">Guardado en tu Drive</div>
-          <div><strong>${escapeHtml(data.codigoVersion)}</strong> registrada en BD_Rodeo_Studios
+          <button class="close-banner-btn" onclick="closeSaveBanner()" title="Cerrar aviso">✕</button>
+          <div class="drive-banner">Guardado en BD y Google Drive</div>
+          <div><strong>${escapeHtml(data.codigoVersion)}</strong> registrada correctamente
           ${data.folderUrl ? ` · <a href="${data.folderUrl}" target="_blank">Abrir carpeta en Drive ↗</a>` : ""}</div>
+
+          <div class="msg-template-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="color:#6ee7b7; font-size:0.82rem;">Mensaje completo listo para enviar al cliente (WhatsApp / Correo)</strong>
+              <button class="btn btn-primary btn-xs" onclick="copyPredefinedMessage(this)">Copiar mensaje completo</button>
+            </div>
+            <textarea id="whatsappFullMsg" rows="7">${escapeHtml(fullWhatsappMsg)}</textarea>
+          </div>
+
           ${pdfsHtml}
           <div class="token-pill">
-            <span><strong>Enlace de aprobación de cotización:</strong> ${approveLink}</span>
-            <button class="btn btn-primary" onclick="copyText('${approveLink}', this)">Copiar</button>
+            <span><strong>Enlace de aprobación:</strong> ${approveLink}</span>
+            <button class="btn btn-secondary btn-xs" onclick="copyText('${approveLink}', this)">Copiar</button>
           </div>
           ${docsHtml}
         `;
@@ -1596,7 +2202,7 @@
           : "Error de conexión: " + e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Guardar en BD y Drive";
+        btn.textContent = "Guardar Cotización en BD y Drive";
       }
     }
 
