@@ -534,8 +534,8 @@ body.is-home .site-header:not(.scrolled) .desktop-nav a {
     transparent 210deg,
     transparent 360deg
   );
-  -webkit-mask-image: url("assets/logo-rodeo.svg");
-  mask-image: url("assets/logo-rodeo.svg");
+  -webkit-mask-image: url("assets/logo-rodeo.png");
+  mask-image: url("assets/logo-rodeo.png");
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
