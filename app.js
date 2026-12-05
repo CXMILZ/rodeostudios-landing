@@ -303,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .trim()
         .toLowerCase()
         .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '');
+        .replace(/[\u0300-\u036f]/g, '');
 
       const entry = SERVICE_MEDIA_MAP.find((item) =>
         item.match.some((keyword) => normalizedTitle.includes(keyword))
@@ -408,6 +408,24 @@ document.addEventListener('DOMContentLoaded', () => {
     let searchTerm = '';
     const selectedServices = new Set();
 
+    const updateQuoteTray = () => {
+      if (!quoteTray || !quoteTrayCount || !quoteTrayList || !quoteTraySend) return;
+      const list = Array.from(selectedServices);
+
+      if (list.length === 0) {
+        quoteTray.classList.remove('visible');
+        quoteTraySend.setAttribute('href', '#');
+        return;
+      }
+
+      quoteTray.classList.add('visible');
+      quoteTrayCount.textContent = `${list.length} ${list.length === 1 ? 'servicio seleccionado' : 'servicios seleccionados'}`;
+      quoteTrayList.textContent = list.join(' • ');
+
+      const text = `Hola Rodeo Studios, quiero cotizar los siguientes servicios:\n${list.map((s) => `- ${s}`).join('\n')}`;
+      quoteTraySend.setAttribute('href', `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`);
+    };
+
     serviceNodes.forEach((node) => {
       const titleEl = node.querySelector('h3');
       const quoteLink = node.querySelector('a.btn-ghost');
@@ -442,32 +460,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    const updateQuoteTray = () => {
-      if (!quoteTray || !quoteTrayCount || !quoteTrayList || !quoteTraySend) return;
-      const list = Array.from(selectedServices);
-
-      if (list.length === 0) {
-        quoteTray.classList.remove('visible');
-        quoteTraySend.setAttribute('href', '#');
-        return;
-      }
-
-      quoteTray.classList.add('visible');
-      quoteTrayCount.textContent = `${list.length} ${list.length === 1 ? 'servicio seleccionado' : 'servicios seleccionados'}`;
-      quoteTrayList.textContent = list.join(' • ');
-
-      const text = `Hola Rodeo Studios, quiero cotizar los siguientes servicios:
-${list.map((s) => `- ${s}`).join('
-')}`;
-      quoteTraySend.setAttribute('href', `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`);
-    };
-
     const applyTiendaFilters = () => {
       const normalizedQuery = searchTerm
         .trim()
         .toLowerCase()
         .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '');
+        .replace(/[\u0300-\u036f]/g, '');
 
       let visibleCount = 0;
 
@@ -477,7 +475,7 @@ ${list.map((s) => `- ${s}`).join('
         const normalizedText = rawText
           .toLowerCase()
           .normalize('NFD')
-          .replace(/[̀-ͯ]/g, '');
+          .replace(/[\u0300-\u036f]/g, '');
 
         const matchesCategory = activeCategory === 'all' || itemCat === activeCategory;
         const matchesSearch = !normalizedQuery || normalizedText.includes(normalizedQuery);
@@ -624,7 +622,7 @@ ${list.map((s) => `- ${s}`).join('
         `Fecha/Hora: ${encodeURIComponent(evidence.timestampLocal)} | ` +
         `Version: ${encodeURIComponent(evidence.policyVersion)}`;
 
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
     });
   }
 
@@ -688,7 +686,7 @@ ${list.map((s) => `- ${s}`).join('
         `Fecha/Hora: ${encodeURIComponent(evidence.timestampLocal)} | ` +
         `Version: ${encodeURIComponent(evidence.policyVersion)}`;
 
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
     });
   }
 
@@ -722,6 +720,7 @@ ${list.map((s) => `- ${s}`).join('
       const btn = document.createElement('a');
       btn.href = actionCta.url;
       btn.target = actionCta.external ? '_blank' : '_self';
+      if (actionCta.external) btn.rel = 'noopener noreferrer';
       btn.textContent = actionCta.label;
       btn.style.cssText =
         'display:inline-block;margin-top:10px;padding:8px 14px;border-radius:999px;' +
@@ -779,9 +778,9 @@ ${list.map((s) => `- ${s}`).join('
   };
 
   const getRodeoSmartAdvice = (query) => {
-    const q = query.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const q = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|quiubo|parce)/.test(q) && q.length < 28) {
+    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|quiubo|parce)\b/.test(q) && q.length < 28) {
       return {
         reply: '¡Qué más! Bienvenido a Rodeo Studios. Cuéntame qué proyecto tienes en mente o de qué trata tu marca y te armo la ruta audiovisual o digital ideal.'
       };
