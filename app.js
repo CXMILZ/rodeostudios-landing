@@ -271,93 +271,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* 5C. UNA SOLA FOTO POR ÍTEM EN TARJETAS DE TIENDA */
   const SERVICE_MEDIA_MAP = [
-    // FOTOGRAFÍA
-    {
-      match: ['15 anos', 'quince'],
-      image: 'assets/quinceanos1.jpg'
-    },
-    {
-      match: ['boda', 'matrimonio'],
-      image: 'assets/boda1.jpg'
-    },
-    {
-      match: ['evento', 'eventos'],
-      image: 'assets/eventos1.jpg'
-    },
-    {
-      match: ['maternidad'],
-      image: 'assets/maternidad1.jpg'
-    },
-    {
-      match: ['sesiones de fotos', 'sesion de fotos', 'retrato', 'book'],
-      image: 'assets/retrato1.jpg'
-    },
-    {
-      match: ['fotoproducto', 'producto'],
-      image: 'assets/producto1.jpg'
-    },
-
-    // VIDEO
-    {
-      match: ['aftermovie'],
-      image: 'assets/aftermovie1.jpg'
-    },
-    {
-      match: ['reel vertical', 'reel'],
-      image: 'assets/reel1.jpg'
-    },
-    {
-      match: ['comercial'],
-      image: 'assets/comercial1.jpg'
-    },
-    {
-      match: ['experiencias', 'experiencia'],
-      image: 'assets/experiencia1.jpg'
-    },
-    {
-      match: ['motion graphics', 'motion'],
-      image: 'assets/motion1.jpg'
-    },
-    {
-      match: ['podcast'],
-      image: 'assets/podcast1.jpg'
-    },
-
-    // DISEÑO
-    {
-      match: ['manuales de identidad', 'manual de identidad', 'identidad de marca'],
-      image: 'assets/manual1.jpg'
-    },
-    {
-      match: ['flyers animados', 'flyer animado'],
-      image: 'assets/flyeranimado1.jpg'
-    },
-    {
-      match: ['flyers', 'flyer'],
-      image: 'assets/flyer1.jpg'
-    },
-    {
-      match: ['logos', 'logo'],
-      image: 'assets/logo1.jpg'
-    },
-    {
-      match: ['piezas graficas', 'diseno otros', 'a medida'],
-      image: 'assets/piezas1.jpg'
-    },
-
-    // OTROS SERVICIOS
-    {
-      match: ['streaming'],
-      image: 'assets/streaming1.jpg'
-    },
-    {
-      match: ['e-commerce', 'ecommerce'],
-      image: 'assets/ecommerce1.jpg'
-    },
-    {
-      match: ['drones', 'drone', 'dron'],
-      image: 'assets/dron1.jpg'
-    }
+    { match: ['15 anos', 'quince'], image: 'assets/quinceanos1.jpg' },
+    { match: ['boda', 'matrimonio'], image: 'assets/boda1.jpg' },
+    { match: ['evento', 'eventos'], image: 'assets/eventos1.jpg' },
+    { match: ['maternidad'], image: 'assets/maternidad1.jpg' },
+    { match: ['sesiones de fotos', 'sesion de fotos', 'retrato', 'book'], image: 'assets/retrato1.jpg' },
+    { match: ['fotoproducto', 'producto'], image: 'assets/producto1.jpg' },
+    { match: ['aftermovie'], image: 'assets/aftermovie1.jpg' },
+    { match: ['reel vertical', 'reel'], image: 'assets/reel1.jpg' },
+    { match: ['comercial'], image: 'assets/comercial1.jpg' },
+    { match: ['experiencias', 'experiencia'], image: 'assets/experiencia1.jpg' },
+    { match: ['motion graphics', 'motion'], image: 'assets/motion1.jpg' },
+    { match: ['podcast'], image: 'assets/podcast1.jpg' },
+    { match: ['manuales de identidad', 'manual de identidad', 'identidad de marca'], image: 'assets/manual1.jpg' },
+    { match: ['flyers animados', 'flyer animado'], image: 'assets/flyeranimado1.jpg' },
+    { match: ['flyers', 'flyer'], image: 'assets/flyer1.jpg' },
+    { match: ['logos', 'logo'], image: 'assets/logo1.jpg' },
+    { match: ['piezas graficas', 'diseno otros', 'a medida'], image: 'assets/piezas1.jpg' },
+    { match: ['streaming'], image: 'assets/streaming1.jpg' },
+    { match: ['e-commerce', 'ecommerce'], image: 'assets/ecommerce1.jpg' },
+    { match: ['drones', 'drone', 'dron'], image: 'assets/dron1.jpg' }
   ];
 
   const allServiceCards = document.querySelectorAll('.service-node');
@@ -370,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .trim()
         .toLowerCase()
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
+        .replace(/[̀-ͯ]/g, '');
 
       const entry = SERVICE_MEDIA_MAP.find((item) =>
         item.match.some((keyword) => normalizedTitle.includes(keyword))
@@ -396,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 5D. SLIDER INFINITO DE MARCAS Y CLIENTES (INDEX + NOSOTROS) */
+  /* 5D. SLIDER INFINITO DE MARCAS Y CLIENTES */
   const BRANDS_PORTFOLIO = [
     { name: 'Awoo', logo: 'assets/logo-awoo.png', work: 'Aftermovie, Foto de eventos' },
     { name: 'Boulevard', logo: 'assets/logo-boulevard.png', work: 'Fotografía de productos' },
@@ -470,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const quoteTrayClear = document.getElementById('quoteTrayClear');
   const quoteTraySend = document.getElementById('quoteTraySend');
 
-  if (serviceNodes.length > 0 && servicesFlow) {
+  if (serviceNodes.length > 0 && servicesFlow && filterPills.length > 0) {
     let activeCategory = 'all';
     let searchTerm = '';
     const selectedServices = new Set();
@@ -523,7 +456,9 @@ document.addEventListener('DOMContentLoaded', () => {
       quoteTrayCount.textContent = `${list.length} ${list.length === 1 ? 'servicio seleccionado' : 'servicios seleccionados'}`;
       quoteTrayList.textContent = list.join(' • ');
 
-      const text = `Hola Rodeo Studios, quiero cotizar los siguientes servicios:\n${list.map((s) => `- ${s}`).join('\n')}`;
+      const text = `Hola Rodeo Studios, quiero cotizar los siguientes servicios:
+${list.map((s) => `- ${s}`).join('
+')}`;
       quoteTraySend.setAttribute('href', `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`);
     };
 
@@ -532,7 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .trim()
         .toLowerCase()
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
+        .replace(/[̀-ͯ]/g, '');
 
       let visibleCount = 0;
 
@@ -542,7 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const normalizedText = rawText
           .toLowerCase()
           .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '');
+          .replace(/[̀-ͯ]/g, '');
 
         const matchesCategory = activeCategory === 'all' || itemCat === activeCategory;
         const matchesSearch = !normalizedQuery || normalizedText.includes(normalizedQuery);
@@ -639,7 +574,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const servicio = document.getElementById('servicioSelect').value;
       const fecha = document.getElementById('clienteFecha').value.trim() || 'Por definir';
       const drive = document.getElementById('clienteDrive').value.trim() || 'Sin enlace adjunto';
-      const detalles = document.getElementById('clienteDetalles').value.trim() || 'Sin detalles adicionales';
+      const objetivoEl = document.getElementById('clienteObjetivo');
+      const objetivoVal = objetivoEl && objetivoEl.value ? `[Objetivo: ${objetivoEl.value}] ` : '';
+      const rawDetalles = document.getElementById('clienteDetalles').value.trim() || 'Sin detalles adicionales';
+      const detalles = `${objetivoVal}${rawDetalles}`;
 
       const evidence = await buildConsentEvidence({
         formId: 'quoteForm',
@@ -841,9 +779,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const getRodeoSmartAdvice = (query) => {
-    const q = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const q = query.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|quiubo|parce)\b/.test(q) && q.length < 28) {
+    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|quiubo|parce)/.test(q) && q.length < 28) {
       return {
         reply: '¡Qué más! Bienvenido a Rodeo Studios. Cuéntame qué proyecto tienes en mente o de qué trata tu marca y te armo la ruta audiovisual o digital ideal.'
       };
@@ -1026,6 +964,19 @@ document.addEventListener('DOMContentLoaded', () => {
       handleUserQuestion(chip.textContent);
     });
   });
+
+  /* 11. ACORDEÓN DE PREGUNTAS FRECUENTES (PÁGINAS SEO) */
+  const faqQuestions = document.querySelectorAll('.faq-question');
+  if (faqQuestions.length > 0) {
+    faqQuestions.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        if (!item) return;
+        const isOpen = item.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(isOpen));
+      });
+    });
+  }
 
   void LEGAL_WHATSAPP_NUMBER;
 });

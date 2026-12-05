@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Propiedad Intelectual, Licencias y Uso de Imagen | Rodeo Studios</title>
+  <title>Propiedad Intelectual y Uso de Imagen | Rodeo Studios</title>
   <meta name="description" content="Política de Propiedad Intelectual, Derechos de Autor, Licencias Comerciales y Uso de Imagen de Rodeo Studios conforme a la Ley 23 de 1982 en Colombia." />
   <meta name="keywords" content="propiedad intelectual Rodeo Studios, derechos de autor audiovisual Colombia, Ley 23 de 1982, licencia uso comercial fotografía y video, uso de imagen" />
   <meta name="author" content="Rodeo Studios — Juan Camilo Barrero Mosquera" />
@@ -14,6 +14,8 @@
   <meta name="geo.placename" content="Acacías, Meta, Colombia" />
   <meta name="geo.position" content="3.9869;-73.7579" />
   <meta name="ICBM" content="3.9869, -73.7579" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <link rel="canonical" href="https://rodeo.lat/propiedad-intelectual.html" />
 
   <!-- Open Graph / WhatsApp / Facebook -->
@@ -44,7 +46,10 @@
         "url": "https://rodeo.lat/propiedad-intelectual.html",
         "name": "Propiedad Intelectual, Licencias y Uso de Imagen | Rodeo Studios",
         "description": "Política de Derechos de Autor, Licencias de Uso Comercial, Archivos Fuente y Autorización de Uso de Imagen de Rodeo Studios bajo la Ley 23 de 1982.",
-        "inLanguage": "es-CO"
+        "dateModified": "2026-11-30",
+        "inLanguage": "es-CO",
+        "isPartOf": { "@id": "https://rodeo.lat/#website" },
+        "publisher": { "@id": "https://rodeo.lat/#organization" }
       },
       {
         "@type": "BreadcrumbList",
@@ -305,6 +310,40 @@
         padding: 12px 14px 12px 32px;
       }
     }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .ambient-canvas,
+      .top-banner-strip,
+      .site-header,
+      .mobile-blur-menu,
+      .ai-launcher,
+      .ai-panel,
+      .legal-footer-nav {
+        display: none !important;
+      }
+      .legal-header-panel,
+      .legal-card-section,
+      .legal-card-section ul li,
+      .legal-kv-item {
+        background: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+      }
+      .legal-card-section h2,
+      .legal-kv-val,
+      .section-heading {
+        color: #000000 !important;
+      }
+      .legal-card-section p,
+      .legal-card-section ul li,
+      .legal-callout {
+        color: #1f2937 !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -338,7 +377,7 @@
         <a href="cotizar.html">Cotizar</a>
       </nav>
 
-      <button id="hamburgerBtn" class="hamburger-btn" aria-label="Abrir menú">
+      <button id="hamburgerBtn" class="hamburger-btn" aria-label="Abrir menú" aria-expanded="false">
         <span></span>
         <span></span>
       </button>
@@ -473,6 +512,7 @@
       <nav class="footer-col" aria-label="Explorar y control">
         <span class="footer-col-heading">Explorar y control</span>
         <a href="tienda.html">Tienda de Servicios</a>
+        <a href="productos.html">Productos NFC</a>
         <a href="portafolio.html">Portafolio</a>
         <a href="cotizar.html">Cotizar Proyecto</a>
         <a href="cotizar.html#talento">Talento Creativo</a>
@@ -482,6 +522,6 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

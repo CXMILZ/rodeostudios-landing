@@ -14,6 +14,8 @@
   <meta name="geo.placename" content="Acacías, Meta, Colombia" />
   <meta name="geo.position" content="3.9869;-73.7579" />
   <meta name="ICBM" content="3.9869, -73.7579" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <link rel="canonical" href="https://rodeo.lat/pqr.html" />
 
   <!-- Open Graph / WhatsApp / Facebook -->
@@ -39,12 +41,15 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebPage",
+        "@type": "ContactPage",
         "@id": "https://rodeo.lat/pqr.html#webpage",
         "url": "https://rodeo.lat/pqr.html",
         "name": "PQR, Garantías, Retracto y Seguimiento de Radicados | Rodeo Studios",
         "description": "Sistema oficial de radicación y consulta de Peticiones, Quejas, Reclamos, Garantías, Derecho de Retracto y Habeas Data de Rodeo Studios en Colombia.",
-        "inLanguage": "es-CO"
+        "dateModified": "2026-11-30",
+        "inLanguage": "es-CO",
+        "isPartOf": { "@id": "https://rodeo.lat/#website" },
+        "publisher": { "@id": "https://rodeo.lat/#organization" }
       },
       {
         "@type": "BreadcrumbList",
@@ -305,6 +310,40 @@
         padding: 12px 14px 12px 32px;
       }
     }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .ambient-canvas,
+      .top-banner-strip,
+      .site-header,
+      .mobile-blur-menu,
+      .ai-launcher,
+      .ai-panel,
+      .legal-footer-nav {
+        display: none !important;
+      }
+      .legal-header-panel,
+      .legal-card-section,
+      .legal-card-section ul li,
+      .legal-kv-item {
+        background: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+      }
+      .legal-card-section h2,
+      .legal-kv-val,
+      .section-heading {
+        color: #000000 !important;
+      }
+      .legal-card-section p,
+      .legal-card-section ul li,
+      .legal-callout {
+        color: #1f2937 !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -338,7 +377,7 @@
         <a href="cotizar.html">Cotizar</a>
       </nav>
 
-      <button id="hamburgerBtn" class="hamburger-btn" aria-label="Abrir menú">
+      <button id="hamburgerBtn" class="hamburger-btn" aria-label="Abrir menú" aria-expanded="false">
         <span></span>
         <span></span>
       </button>
@@ -397,6 +436,11 @@
           </p>
 
           <form id="pqrForm" class="clean-form">
+            <div style="position:absolute;left:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">
+              <label for="pqrWebsite">No completar este campo</label>
+              <input id="pqrWebsite" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
             <div class="field-group">
               <label for="pqrTipo">Tipo de solicitud *</label>
               <select id="pqrTipo" required>
@@ -411,37 +455,37 @@
 
             <div class="field-group">
               <label for="pqrNombre">Nombre completo del titular o solicitante *</label>
-              <input id="pqrNombre" type="text" required placeholder="Ej. Laura Gómez" />
+              <input id="pqrNombre" type="text" required maxlength="120" placeholder="Ej. Laura Gómez" />
             </div>
 
             <div class="field-group">
               <label for="pqrDocumento">Tipo y número de documento *</label>
-              <input id="pqrDocumento" type="text" required placeholder="Ej. C.C. 1.000.000.000" />
+              <input id="pqrDocumento" type="text" required maxlength="40" placeholder="Ej. C.C. 1.000.000.000" />
             </div>
 
             <div class="field-group">
               <label for="pqrCorreo">Correo electrónico para notificación *</label>
-              <input id="pqrCorreo" type="email" required placeholder="tucorreo@ejemplo.com" />
+              <input id="pqrCorreo" type="email" required maxlength="140" placeholder="tucorreo@ejemplo.com" />
             </div>
 
             <div class="field-group">
               <label for="pqrTelefono">Teléfono / WhatsApp de contacto *</label>
-              <input id="pqrTelefono" type="tel" required placeholder="Ej. 300 000 0000" />
+              <input id="pqrTelefono" type="tel" required maxlength="30" placeholder="Ej. 300 000 0000" />
             </div>
 
             <div class="field-group">
               <label for="pqrDireccion">Dirección y ciudad de notificación (Art. 15, Ley 1581) *</label>
-              <input id="pqrDireccion" type="text" required placeholder="Ej. Calle 14 # 10-20, Acacías, Meta" />
+              <input id="pqrDireccion" type="text" required maxlength="180" placeholder="Ej. Calle 14 # 10-20, Acacías, Meta" />
             </div>
 
             <div class="field-group">
               <label for="pqrSoportes">Enlace a documentos o soportes (opcional — Google Drive / comprobante)</label>
-              <input id="pqrSoportes" type="url" placeholder="https://drive.google.com/..." />
+              <input id="pqrSoportes" type="url" maxlength="500" placeholder="https://drive.google.com/..." />
             </div>
 
             <div class="field-group">
               <label for="pqrDetalle">Descripción de los hechos y solicitud concreta *</label>
-              <textarea id="pqrDetalle" rows="4" required placeholder="Indica el servicio o producto, fecha aproximada, hechos y la solución que solicitas..."></textarea>
+              <textarea id="pqrDetalle" rows="4" required maxlength="3000" placeholder="Indica el servicio o producto, fecha aproximada, hechos y la solución que solicitas..."></textarea>
             </div>
 
             <div class="consent-box">
@@ -456,7 +500,7 @@
             <div id="pqrFeedback" class="form-error-msg" role="alert"></div>
 
             <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-              <button type="submit" class="btn-primary">Radicar PQR y abrir WhatsApp Legal</button>
+              <button id="pqrSubmitBtn" type="submit" class="btn-primary">Radicar PQR y abrir WhatsApp Legal</button>
             </div>
           </form>
         </section>
@@ -471,12 +515,12 @@
           <form id="pqrLookupForm" class="clean-form">
             <div class="field-group">
               <label for="pqrRadicadoInput">Número de radicado *</label>
-              <input id="pqrRadicadoInput" type="text" required placeholder="Ej. PQR-2026-XXXXXX" />
+              <input id="pqrRadicadoInput" type="text" required maxlength="30" placeholder="Ej. PQR-2026-XXXXXX" />
             </div>
 
             <div class="field-group">
               <label for="pqrVerifInput">Últimos 4 dígitos del documento o correo (opcional para ver datos completos)</label>
-              <input id="pqrVerifInput" type="text" placeholder="Ej. 8930 o correo@ejemplo.com" />
+              <input id="pqrVerifInput" type="text" maxlength="140" placeholder="Ej. 8930 o correo@ejemplo.com" />
             </div>
 
             <div>
@@ -500,21 +544,41 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const PQR_STORAGE_KEY = 'rodeo_pqr_records_v1';
+      const PQR_COOLDOWN_KEY = 'rodeo_pqr_last_submit_v1';
       const PQR_API_URL = 'https://script.google.com/macros/s/AKfycbxrASHVGKbBCxid_OtdODZaKhoQb1WDTS28rdbKApz8dX6s5d7BL5_2Jn0XK09bwLqJ/exec';
       const LEGAL_WA = '573227182944';
       const pqrForm = document.getElementById('pqrForm');
+      const pqrSubmitBtn = document.getElementById('pqrSubmitBtn');
       const pqrFeedback = document.getElementById('pqrFeedback');
       const lookupForm = document.getElementById('pqrLookupForm');
       const lookupResult = document.getElementById('pqrLookupResult');
 
+      const escapeHtml = (value) => String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      const isValidHttpUrl = (rawUrl) => {
+        if (!rawUrl) return true;
+        try {
+          const parsed = new URL(rawUrl);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (_) {
+          return false;
+        }
+      };
+
+      // Festivos oficiales de Colombia (Ley 51 de 1983)
       const COLOMBIA_HOLIDAYS = new Set([
         '2026-01-01', '2026-01-12', '2026-03-23', '2026-04-02', '2026-04-03',
         '2026-05-01', '2026-05-18', '2026-06-08', '2026-06-15', '2026-06-29',
-        '2026-07-13', '2026-07-20', '2026-08-07', '2026-08-17', '2026-10-12',
+        '2026-07-20', '2026-08-07', '2026-08-17', '2026-10-12',
         '2026-11-02', '2026-11-16', '2026-12-08', '2026-12-25',
         '2027-01-01', '2027-01-11', '2027-03-22', '2027-03-25', '2027-03-26',
         '2027-05-01', '2027-05-10', '2027-05-31', '2027-06-07', '2027-07-05',
-        '2027-07-12', '2027-07-20', '2027-08-07', '2027-08-16', '2027-10-18',
+        '2027-07-20', '2027-08-07', '2027-08-16', '2027-10-18',
         '2027-11-01', '2027-11-15', '2027-12-08', '2027-12-25'
       ]);
 
@@ -591,29 +655,38 @@
         } catch (_) {}
       };
 
+      const showFormError = (msg) => {
+        pqrFeedback.style.background = 'rgba(239, 68, 68, 0.14)';
+        pqrFeedback.style.color = '#fca5a5';
+        pqrFeedback.style.borderColor = 'rgba(239, 68, 68, 0.35)';
+        pqrFeedback.textContent = msg;
+        pqrFeedback.classList.add('visible');
+      };
+
       const renderRecordCard = (found, isVerified) => {
         const resumenHtml = found.respuestaResumen
-          ? `<br /><strong>Respuesta / Nota:</strong> ${found.respuestaResumen}`
+          ? `<br /><strong>Respuesta / Nota:</strong> ${escapeHtml(found.respuestaResumen)}`
           : '';
         const prorrogaHtml = found.prorrogaSubsanacion
-          ? `<br /><strong>Subsanación / Prórroga:</strong> ${found.prorrogaSubsanacion}`
+          ? `<br /><strong>Subsanación / Prórroga:</strong> ${escapeHtml(found.prorrogaSubsanacion)}`
           : '';
         const leyendaHtml = found.leyendaSic
-          ? `<br /><strong>Leyenda legal:</strong> ${found.leyendaSic}`
+          ? `<br /><strong>Leyenda legal:</strong> ${escapeHtml(found.leyendaSic)}`
           : '';
         const avisoPrivacidad = isVerified
           ? ''
           : `<div style="margin-top:8px;font-size:0.8rem;opacity:0.85;">Datos personales protegidos por privacidad. Ingresa los últimos 4 dígitos del documento o tu correo para verlos completos.</div>`;
+        const titularTexto = isVerified ? found.nombre : maskValue(found.nombre, 2, 1);
 
         lookupResult.innerHTML =
           `<div style="padding:16px;border-radius:16px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);color:#d1fae5;">` +
-          `<strong>Radicado:</strong> ${found.radicado}<br />` +
-          `<strong>Estado actual:</strong> ${found.estado}` +
+          `<strong>Radicado:</strong> ${escapeHtml(found.radicado)}<br />` +
+          `<strong>Estado actual:</strong> ${escapeHtml(found.estado)}` +
           leyendaHtml + `<br />` +
-          `<strong>Tipo:</strong> ${found.tipo}<br />` +
-          `<strong>Solicitante:</strong> ${isVerified ? found.nombre : maskValue(found.nombre, 2, 1)}<br />` +
-          `<strong>Fecha de radicación:</strong> ${found.fechaRadicacion}<br />` +
-          `<strong>Plazo máximo legal:</strong> ${found.plazoHabiles} días hábiles colombianos (${found.fechaLimiteEstimada})` +
+          `<strong>Tipo:</strong> ${escapeHtml(found.tipo)}<br />` +
+          `<strong>Solicitante:</strong> ${escapeHtml(titularTexto)}<br />` +
+          `<strong>Fecha de radicación:</strong> ${escapeHtml(found.fechaRadicacion)}<br />` +
+          `<strong>Plazo máximo legal:</strong> ${escapeHtml(found.plazoHabiles)} días hábiles colombianos (${escapeHtml(found.fechaLimiteEstimada)})` +
           resumenHtml +
           prorrogaHtml +
           avisoPrivacidad +
@@ -623,15 +696,25 @@
       if (pqrForm) {
         pqrForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const check = document.getElementById('pqrDatosObligatorio');
-          if (!check || !check.checked) {
-            pqrFeedback.style.background = 'rgba(239, 68, 68, 0.14)';
-            pqrFeedback.style.color = '#fca5a5';
-            pqrFeedback.style.borderColor = 'rgba(239, 68, 68, 0.35)';
-            pqrFeedback.textContent = 'Debes marcar la autorización obligatoria de tratamiento de datos personales para radicar la solicitud.';
-            pqrFeedback.classList.add('visible');
+
+          const honeypot = document.getElementById('pqrWebsite');
+          if (honeypot && honeypot.value.trim() !== '') {
             return;
           }
+
+          const check = document.getElementById('pqrDatosObligatorio');
+          if (!check || !check.checked) {
+            showFormError('Debes marcar la autorización obligatoria de tratamiento de datos personales para radicar la solicitud.');
+            return;
+          }
+
+          try {
+            const lastSubmit = Number(localStorage.getItem(PQR_COOLDOWN_KEY) || 0);
+            if (Date.now() - lastSubmit < 30000) {
+              showFormError('Por seguridad, espera 30 segundos antes de radicar otra solicitud.');
+              return;
+            }
+          } catch (_) {}
 
           const tipo = document.getElementById('pqrTipo').value;
           const nombre = document.getElementById('pqrNombre').value.trim();
@@ -642,82 +725,118 @@
           const soportes = document.getElementById('pqrSoportes').value.trim();
           const detalle = document.getElementById('pqrDetalle').value.trim();
 
-          const now = new Date();
-          const businessDays = tipo.includes('Consulta Habeas Data') ? 10 : 15;
-          const dueDate = addBusinessDaysColombia(now, businessDays);
-          const fechaLimiteFmt = formatFechaEs(dueDate);
-          const leyendaSic = getSicLegend(tipo);
-          const estadoInicial = tipo.includes('Habeas Data') ? 'Reclamo en trámite' : 'Radicado — En trámite';
-          const radicado = `PQR-${now.getFullYear()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-          const ip = await fetchClientIp();
-          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-          const localeTimezone = `${navigator.language || 'es-CO'} | ${tz} | ${window.screen.width}x${window.screen.height}`;
-
-          const record = {
-            action: 'pqr',
-            radicado,
-            tipo,
-            nombre,
-            documento,
-            correo,
-            telefono,
-            direccion,
-            soportes,
-            detalle,
-            estado: estadoInicial,
-            leyendaSic,
-            respuestaResumen: '',
-            prorrogaSubsanacion: '',
-            fechaRadicacion: now.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'medium' }),
-            fechaLimiteEstimada: fechaLimiteFmt,
-            plazoHabiles: businessDays,
-            requiredDataConsent: true,
-            policyVersion: 'v2026.11.30',
-            ip,
-            pageUrl: window.location.href,
-            localeTimezone,
-            userAgent: navigator.userAgent || '',
-            timestampIso: now.toISOString()
-          };
-
-          saveRecord(record);
-
-          if (PQR_API_URL) {
-            try {
-              await fetch(PQR_API_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(record)
-              });
-            } catch (_) {}
+          if (!isValidHttpUrl(soportes)) {
+            showFormError('El enlace de soportes debe comenzar por https:// o http://.');
+            return;
           }
 
-          pqrFeedback.style.background = 'rgba(16, 185, 129, 0.14)';
-          pqrFeedback.style.color = '#a7f3d0';
-          pqrFeedback.style.borderColor = 'rgba(16, 185, 129, 0.38)';
-          pqrFeedback.innerHTML =
-            `<strong>¡Solicitud radicada en el sistema! Código: ${radicado}</strong><br />` +
-            `Estado: ${record.estado} • <em>${leyendaSic}</em><br />` +
-            `Plazo máximo legal: ${businessDays} días hábiles colombianos (límite: <strong>${fechaLimiteFmt}</strong>).<br />` +
-            `Tu radicación ya quedó guardada aunque no envíes el mensaje de WhatsApp. También puedes escribir a <code>somosrodeostudios@gmail.com</code>.`;
-          pqrFeedback.classList.add('visible');
+          if (pqrSubmitBtn) {
+            pqrSubmitBtn.disabled = true;
+            pqrSubmitBtn.textContent = 'Radicando solicitud...';
+          }
 
-          const waText =
-            `Hola Rodeo Studios (Atención Legal / PQR), registro la siguiente solicitud:%0A%0A` +
-            `*Radicado:* ${encodeURIComponent(radicado)}%0A` +
-            `*Tipo:* ${encodeURIComponent(tipo)}%0A` +
-            `*Titular:* ${encodeURIComponent(nombre)} (${encodeURIComponent(documento)})%0A` +
-            `*Correo:* ${encodeURIComponent(correo)}%0A` +
-            `*Telefono:* ${encodeURIComponent(telefono)}%0A` +
-            `*Direccion:* ${encodeURIComponent(direccion)}%0A` +
-            (soportes ? `*Soportes:* ${encodeURIComponent(soportes)}%0A` : '') +
-            `*Fecha/Hora:* ${encodeURIComponent(record.fechaRadicacion)}%0A` +
-            `*IP:* ${encodeURIComponent(ip)}%0A` +
-            `*Plazo legal:* ${businessDays} dias habiles (limite: ${encodeURIComponent(fechaLimiteFmt)})%0A` +
-            `*Detalle:* ${encodeURIComponent(detalle)}`;
+          try {
+            const now = new Date();
+            const businessDays = tipo.includes('Consulta Habeas Data') ? 10 : 15;
+            const dueDate = addBusinessDaysColombia(now, businessDays);
+            const fechaLimiteFmt = formatFechaEs(dueDate);
+            const leyendaSic = getSicLegend(tipo);
+            const estadoInicial = tipo.includes('Habeas Data') ? 'Reclamo en trámite' : 'Radicado — En trámite';
+            const randomPart = (window.crypto && window.crypto.getRandomValues)
+              ? Array.from(window.crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, '0')).join('').toUpperCase().slice(0, 6)
+              : Math.random().toString(36).substring(2, 8).toUpperCase();
+            const radicado = `PQR-${now.getFullYear()}-${randomPart}`;
+            const ip = await fetchClientIp();
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+            const localeTimezone = `${navigator.language || 'es-CO'} | ${tz} | ${window.screen.width}x${window.screen.height}`;
 
-          window.open(`https://wa.me/${LEGAL_WA}?text=${waText}`, '_blank');
+            const record = {
+              action: 'pqr',
+              radicado,
+              tipo,
+              nombre,
+              documento,
+              correo,
+              telefono,
+              direccion,
+              soportes,
+              detalle,
+              estado: estadoInicial,
+              leyendaSic,
+              respuestaResumen: '',
+              prorrogaSubsanacion: '',
+              fechaRadicacion: now.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'medium' }),
+              fechaLimiteEstimada: fechaLimiteFmt,
+              plazoHabiles: businessDays,
+              requiredDataConsent: true,
+              policyVersion: 'v2026.11.30',
+              ip,
+              pageUrl: window.location.href,
+              localeTimezone,
+              userAgent: navigator.userAgent || '',
+              timestampIso: now.toISOString()
+            };
+
+            saveRecord(record);
+            try {
+              localStorage.setItem(PQR_COOLDOWN_KEY, String(Date.now()));
+            } catch (_) {}
+
+            let syncedRemote = false;
+            if (PQR_API_URL) {
+              try {
+                await fetch(PQR_API_URL, {
+                  method: 'POST',
+                  mode: 'no-cors',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify(record)
+                });
+                syncedRemote = true;
+              } catch (_) {
+                syncedRemote = false;
+              }
+            }
+
+            if (syncedRemote) {
+              pqrFeedback.style.background = 'rgba(16, 185, 129, 0.14)';
+              pqrFeedback.style.color = '#a7f3d0';
+              pqrFeedback.style.borderColor = 'rgba(16, 185, 129, 0.38)';
+              pqrFeedback.innerHTML =
+                `<strong>¡Solicitud radicada en el sistema! Código: ${escapeHtml(radicado)}</strong><br />` +
+                `Estado: ${escapeHtml(record.estado)} • <em>${escapeHtml(leyendaSic)}</em><br />` +
+                `Plazo máximo legal: ${businessDays} días hábiles colombianos (límite: <strong>${escapeHtml(fechaLimiteFmt)}</strong>).<br />` +
+                `Tu radicación ya quedó registrada. También puedes remitir soporte a <code>somosrodeostudios@gmail.com</code>.`;
+            } else {
+              pqrFeedback.style.background = 'rgba(245, 158, 11, 0.14)';
+              pqrFeedback.style.color = '#fde68a';
+              pqrFeedback.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+              pqrFeedback.innerHTML =
+                `<strong>Radicado generado localmente: ${escapeHtml(radicado)}</strong><br />` +
+                `No se pudo confirmar conexión con el servidor en la nube. Envía el mensaje en WhatsApp Legal (<code>322 718 2944</code>) o escribe a <code>somosrodeostudios@gmail.com</code> con este código para asegurar recepción inmediata.`;
+            }
+            pqrFeedback.classList.add('visible');
+
+            const waText =
+              `Hola Rodeo Studios (Atención Legal / PQR), registro la siguiente solicitud:%0A%0A` +
+              `*Radicado:* ${encodeURIComponent(radicado)}%0A` +
+              `*Tipo:* ${encodeURIComponent(tipo)}%0A` +
+              `*Titular:* ${encodeURIComponent(nombre)} (${encodeURIComponent(documento)})%0A` +
+              `*Correo:* ${encodeURIComponent(correo)}%0A` +
+              `*Telefono:* ${encodeURIComponent(telefono)}%0A` +
+              `*Direccion:* ${encodeURIComponent(direccion)}%0A` +
+              (soportes ? `*Soportes:* ${encodeURIComponent(soportes)}%0A` : '') +
+              `*Fecha/Hora:* ${encodeURIComponent(record.fechaRadicacion)}%0A` +
+              `*IP:* ${encodeURIComponent(ip)}%0A` +
+              `*Plazo legal:* ${businessDays} dias habiles (limite: ${encodeURIComponent(fechaLimiteFmt)})%0A` +
+              `*Detalle:* ${encodeURIComponent(detalle)}`;
+
+            window.open(`https://wa.me/${LEGAL_WA}?text=${waText}`, '_blank', 'noopener,noreferrer');
+          } finally {
+            if (pqrSubmitBtn) {
+              pqrSubmitBtn.disabled = false;
+              pqrSubmitBtn.textContent = 'Radicar PQR y abrir WhatsApp Legal';
+            }
+          }
         });
       }
 
@@ -726,7 +845,8 @@
           e.preventDefault();
           const code = document.getElementById('pqrRadicadoInput').value.trim().toUpperCase();
           const verif = document.getElementById('pqrVerifInput').value.trim().toLowerCase();
-          lookupResult.innerHTML = `<div style="color:var(--text-secondary);">Consultando estado del radicado <strong>${code}</strong>...</div>`;
+          const safeCode = escapeHtml(code);
+          lookupResult.innerHTML = `<div style="color:var(--text-secondary);">Consultando estado del radicado <strong>${safeCode}</strong>...</div>`;
 
           if (PQR_API_URL) {
             try {
@@ -743,7 +863,7 @@
           const found = loadRecords().find(r => r.radicado === code);
           if (!found) {
             lookupResult.innerHTML =
-              `<div class="form-error-msg visible">No se encontró el radicado <strong>${code}</strong>. Verifica el código o contáctanos a <code>somosrodeostudios@gmail.com</code> o WhatsApp <code>322 718 2944</code>.</div>`;
+              `<div class="form-error-msg visible">No se encontró el radicado <strong>${safeCode}</strong>. Verifica el código o contáctanos a <code>somosrodeostudios@gmail.com</code> o WhatsApp <code>322 718 2944</code>.</div>`;
             return;
           }
 
@@ -815,6 +935,7 @@
       <nav class="footer-col" aria-label="Explorar y control">
         <span class="footer-col-heading">Explorar y control</span>
         <a href="tienda.html">Tienda de Servicios</a>
+        <a href="productos.html">Productos NFC</a>
         <a href="portafolio.html">Portafolio</a>
         <a href="cotizar.html">Cotizar Proyecto</a>
         <a href="cotizar.html#talento">Talento Creativo</a>
@@ -824,6 +945,6 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

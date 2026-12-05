@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /cotizador-milo.html
+Disallow: /aprobar.html
+Disallow: /firmar.html
 
 Sitemap: https://rodeo.lat/sitemap.xml
