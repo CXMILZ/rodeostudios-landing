@@ -391,8 +391,437 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* 5E. PORTAFOLIO CURADO (6 SHORTS + 20 FOTOS EN ORDEN EXACTO + LIGHTBOX) */
+  const portfolioGrid = document.getElementById('portfolioGrid');
+  if (portfolioGrid) {
+    const PORTFOLIO_ITEMS = [
+      // 6 VIDEOS (SHORTS YOUTUBE)
+      {
+        type: 'video',
+        categories: ['video', 'eventos'],
+        videoId: 't3x9dENgbqg',
+        client: 'Boiler',
+        title: 'Aftermovie Boiler',
+        desc: 'Aftermovie oficial con ritmo nocturno, iluminación de club y montaje dinámico producido por Rodeo Studios.',
+        serviceParam: 'Aftermovie'
+      },
+      {
+        type: 'video',
+        categories: ['video', 'eventos'],
+        videoId: '2ykmKJYAQY8',
+        client: 'Evento Social',
+        title: 'Pool Party Aftermovie',
+        desc: 'Cobertura audiovisual de Pool Party con tomas dinámicas, color cinematográfico y diseño sonoro.',
+        serviceParam: 'Aftermovie'
+      },
+      {
+        type: 'video',
+        categories: ['video'],
+        videoId: '1hmSt3ti0y8',
+        client: 'Verdecielo',
+        title: 'Proyecto Inmobiliario Verdecielo',
+        desc: 'Pieza audiovisual comercial para el sector inmobiliario enfocada en locación, entorno y proyección de marca.',
+        serviceParam: 'Video Comercial'
+      },
+      {
+        type: 'video',
+        categories: ['video'],
+        videoId: '20TmHIega9Y',
+        client: 'Mirador Llanero',
+        title: 'Proyecto Inmobiliario Mirador Llanero',
+        desc: 'Video comercial vertical para bienes raíces diseñado para pauta digital y presentación de proyecto.',
+        serviceParam: 'Video Comercial'
+      },
+      {
+        type: 'video',
+        categories: ['video', 'eventos'],
+        videoId: 'L5iIEoKiY7k',
+        client: 'Awoo Acacías',
+        title: 'Inauguración Awoo Acacías',
+        desc: 'Aftermovie de inauguración nocturna en Acacías, Meta, capturando ambiente, luces y energía del público.',
+        serviceParam: 'Aftermovie'
+      },
+      {
+        type: 'video',
+        categories: ['video', 'producto'],
+        videoId: 'B3Hq0tZIhQ4',
+        client: 'La Molienda Acacías',
+        title: '5.º Aniversario La Molienda Acacías',
+        desc: 'Reel comercial y cobertura de aniversario para marca gastronómica local en Acacías.',
+        serviceParam: 'Reel Vertical'
+      },
+
+      // 20 FOTOS EN ORDEN EXACTO (1–6 PAP, 7–10 AWOO Y BOILER JUNTAS, 11–20 RESTO)
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/pap1.jpg',
+        client: 'PAP Boutique',
+        title: 'Colección PAP — Toma 01',
+        desc: 'Fotografía comercial de moda e identidad visual desarrollada para PAP en Acacías.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/pap2.jpg',
+        client: 'PAP Boutique',
+        title: 'Colección PAP — Toma 02',
+        desc: 'Dirección de pose, iluminación editorial y color limpio para catálogo de boutique.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/pap3.jpg',
+        client: 'PAP Boutique',
+        title: 'Colección PAP — Toma 03',
+        desc: 'Producción fotográfica para lanzamiento de prendas y comunicación en redes sociales.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/pap4.jpg',
+        client: 'PAP Boutique',
+        title: 'Colección PAP — Toma 04',
+        desc: 'Retrato comercial de marca con estética editorial para boutique local.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/pap5.jpg',
+        client: 'PAP Boutique',
+        title: 'Colección PAP — Toma 05',
+        desc: 'Fotografía de lookbook optimizada para catálogos digitales e Instagram.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/pap6.jpg',
+        client: 'PAP Boutique',
+        title: 'Colección PAP — Toma 06',
+        desc: 'Cierre de serie editorial para PAP con acabado cromático profesional.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['eventos'],
+        src: 'assets/portafolio/awoo1.jpg',
+        client: 'Awoo Acacías',
+        title: 'Noche en Awoo — Fotografía 01',
+        desc: 'Fotografía documental de vida nocturna y eventos en Awoo Acacías.',
+        serviceParam: 'Eventos'
+      },
+      {
+        type: 'photo',
+        categories: ['eventos'],
+        src: 'assets/portafolio/awoo2.jpg',
+        client: 'Awoo Acacías',
+        title: 'Noche en Awoo — Fotografía 02',
+        desc: 'Captura de luces, cabina y ambiente en vivo para Awoo.',
+        serviceParam: 'Eventos'
+      },
+      {
+        type: 'photo',
+        categories: ['eventos'],
+        src: 'assets/portafolio/boiler1.jpg',
+        client: 'Boiler',
+        title: 'Sesión Boiler — Fotografía 01',
+        desc: 'Cobertura fotográfica de evento musical y escena electrónica en Boiler.',
+        serviceParam: 'Eventos'
+      },
+      {
+        type: 'photo',
+        categories: ['eventos'],
+        src: 'assets/portafolio/boiler2.jpg',
+        client: 'Boiler',
+        title: 'Sesión Boiler — Fotografía 02',
+        desc: 'Fotografía de atmósfera, iluminación escénica y público en Boiler.',
+        serviceParam: 'Eventos'
+      },
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/modelo1.jpg',
+        client: 'Retrato Editorial',
+        title: 'Sesión Retrato — Toma 01',
+        desc: 'Sesión fotográfica individual con dirección de arte e iluminación natural/estudio.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/modelo2.jpg',
+        client: 'Retrato Editorial',
+        title: 'Sesión Retrato — Toma 02',
+        desc: 'Book personal y retrato editorial producido en exteriores en el Meta.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/modelo3.jpg',
+        client: 'Retrato Editorial',
+        title: 'Sesión Retrato — Toma 03',
+        desc: 'Composición de retrato con profundidad de campo y gradación de color Rodeo.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/modelo4.jpg',
+        client: 'Retrato Editorial',
+        title: 'Sesión Retrato — Toma 04',
+        desc: 'Fotografía editorial enfocada en expresión, estilo y marca personal.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['moda'],
+        src: 'assets/portafolio/modelo5.jpg',
+        client: 'Retrato Editorial',
+        title: 'Sesión Retrato — Toma 05',
+        desc: 'Serie de retrato profesional lista para portafolio y redes.',
+        serviceParam: 'Sesiones de Fotos'
+      },
+      {
+        type: 'photo',
+        categories: ['eventos'],
+        src: 'assets/portafolio/divershow1.jpg',
+        client: 'DiverShow',
+        title: 'Cobertura DiverShow',
+        desc: 'Fotografía de entretenimiento, experiencias y eventos en vivo para DiverShow.',
+        serviceParam: 'Eventos'
+      },
+      {
+        type: 'photo',
+        categories: ['eventos'],
+        src: 'assets/portafolio/puebla1.jpg',
+        client: 'Puebla',
+        title: 'Evento Puebla',
+        desc: 'Registro fotográfico de evento y experiencia de marca para Puebla.',
+        serviceParam: 'Eventos'
+      },
+      {
+        type: 'photo',
+        categories: ['producto'],
+        src: 'assets/portafolio/streamy1.jpg',
+        client: 'StreamyFood',
+        title: 'Fotoproducto StreamyFood — 01',
+        desc: 'Fotografía gastronómica de estudio producida para campaña Burger Máster 2026.',
+        serviceParam: 'Fotoproducto'
+      },
+      {
+        type: 'photo',
+        categories: ['producto'],
+        src: 'assets/portafolio/streamy2.jpg',
+        client: 'StreamyFood',
+        title: 'Fotoproducto StreamyFood — 02',
+        desc: 'Iluminación de producto enfocada en texturas y antojo visual para menú y pauta.',
+        serviceParam: 'Fotoproducto'
+      },
+      {
+        type: 'photo',
+        categories: ['producto'],
+        src: 'assets/portafolio/streamy3.jpg',
+        client: 'StreamyFood',
+        title: 'Fotoproducto StreamyFood — 03',
+        desc: 'Serie gastronómica comercial de alto impacto para StreamyFood.',
+        serviceParam: 'Fotoproducto'
+      }
+    ];
+
+    const portfolioPills = document.querySelectorAll('.portfolio-pill');
+    const portfolioCount = document.getElementById('portfolioCount');
+    const lightbox = document.getElementById('portfolioLightbox');
+    const lightboxBadge = document.getElementById('lightboxBadge');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxStage = document.getElementById('lightboxStage');
+    const lightboxDesc = document.getElementById('lightboxDesc');
+    const lightboxQuoteLink = document.getElementById('lightboxQuoteLink');
+    const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+    const lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
+    const lightboxNextBtn = document.getElementById('lightboxNextBtn');
+
+    let currentFilter = 'all';
+    let filteredIndices = PORTFOLIO_ITEMS.map((_, idx) => idx);
+    let activeFilteredPos = 0;
+
+    const getCategoryLabel = (item) => {
+      if (item.type === 'video') return 'Video • Short';
+      if (item.categories.includes('eventos')) return 'Foto • Evento';
+      if (item.categories.includes('moda')) return 'Foto • Editorial';
+      if (item.categories.includes('producto')) return 'Foto • Producto';
+      return 'Fotografía';
+    };
+
+    const renderPortfolio = () => {
+      portfolioGrid.innerHTML = '';
+      filteredIndices = [];
+
+      PORTFOLIO_ITEMS.forEach((item, index) => {
+        const matches = currentFilter === 'all' || item.categories.includes(currentFilter);
+        if (!matches) return;
+
+        const filteredPos = filteredIndices.length;
+        filteredIndices.push(index);
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'portfolio-card';
+        card.setAttribute('aria-label', `${item.title} — ${item.client}`);
+
+        const img = document.createElement('img');
+        img.className = 'portfolio-card-media';
+        img.src = item.type === 'video'
+          ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`
+          : item.src;
+        img.alt = `${item.title} (${item.client}) — Rodeo Studios`;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        card.appendChild(img);
+
+        const top = document.createElement('div');
+        top.className = 'portfolio-card-top';
+
+        const badge = document.createElement('span');
+        badge.className = `portfolio-badge${item.type === 'video' ? ' is-video' : ''}`;
+        badge.textContent = getCategoryLabel(item);
+        top.appendChild(badge);
+        card.appendChild(top);
+
+        if (item.type === 'video') {
+          const playPill = document.createElement('span');
+          playPill.className = 'portfolio-play-pill';
+          playPill.setAttribute('aria-hidden', 'true');
+          playPill.textContent = '▶';
+          card.appendChild(playPill);
+        }
+
+        const info = document.createElement('div');
+        info.className = 'portfolio-card-info';
+
+        const client = document.createElement('span');
+        client.className = 'portfolio-card-client';
+        client.textContent = item.client;
+
+        const title = document.createElement('h3');
+        title.className = 'portfolio-card-title';
+        title.textContent = item.title;
+
+        info.appendChild(client);
+        info.appendChild(title);
+        card.appendChild(info);
+
+        card.addEventListener('click', () => openLightbox(filteredPos));
+        portfolioGrid.appendChild(card);
+      });
+
+      if (portfolioCount) {
+        const total = filteredIndices.length;
+        portfolioCount.textContent = `${total} ${total === 1 ? 'pieza' : 'piezas'}`;
+      }
+    };
+
+    const renderLightboxItem = () => {
+      if (!lightbox || !lightboxStage || filteredIndices.length === 0) return;
+      const item = PORTFOLIO_ITEMS[filteredIndices[activeFilteredPos]];
+      if (!item) return;
+
+      if (lightboxBadge) {
+        lightboxBadge.textContent = `${item.client} • ${getCategoryLabel(item)}`;
+      }
+      if (lightboxTitle) {
+        lightboxTitle.textContent = item.title;
+      }
+      if (lightboxDesc) {
+        lightboxDesc.textContent = item.desc;
+      }
+      if (lightboxQuoteLink) {
+        lightboxQuoteLink.href = `cotizar.html?servicio=${encodeURIComponent(item.serviceParam)}`;
+      }
+
+      lightboxStage.innerHTML = '';
+
+      if (item.type === 'video') {
+        const iframe = document.createElement('iframe');
+        iframe.className = 'portfolio-video-frame';
+        iframe.src = `https://www.youtube-nocookie.com/embed/${item.videoId}?autoplay=1&rel=0&playsinline=1`;
+        iframe.title = item.title;
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        lightboxStage.appendChild(iframe);
+      } else {
+        const fullImg = document.createElement('img');
+        fullImg.src = item.src;
+        fullImg.alt = `${item.title} — ${item.client}`;
+        lightboxStage.appendChild(fullImg);
+      }
+    };
+
+    const openLightbox = (filteredPos) => {
+      if (!lightbox) return;
+      activeFilteredPos = filteredPos;
+      renderLightboxItem();
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeLightbox = () => {
+      if (!lightbox) return;
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      if (lightboxStage) lightboxStage.innerHTML = '';
+      document.body.style.overflow = '';
+    };
+
+    const stepLightbox = (delta) => {
+      if (filteredIndices.length === 0) return;
+      activeFilteredPos = (activeFilteredPos + delta + filteredIndices.length) % filteredIndices.length;
+      renderLightboxItem();
+    };
+
+    portfolioPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        portfolioPills.forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentFilter = pill.getAttribute('data-portfolio-filter') || 'all';
+        renderPortfolio();
+      });
+    });
+
+    if (lightboxCloseBtn) {
+      lightboxCloseBtn.addEventListener('click', closeLightbox);
+    }
+
+    document.querySelectorAll('[data-lightbox-close]').forEach((el) => {
+      el.addEventListener('click', closeLightbox);
+    });
+
+    if (lightboxPrevBtn) {
+      lightboxPrevBtn.addEventListener('click', () => stepLightbox(-1));
+    }
+
+    if (lightboxNextBtn) {
+      lightboxNextBtn.addEventListener('click', () => stepLightbox(1));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox || !lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+
+    renderPortfolio();
+  }
+
   /* 6. FILTROS, BUSCADOR Y SELECCIÓN MÚLTIPLE EN TIENDA */
-  const filterPills = document.querySelectorAll('.filter-pill');
+  const filterPills = document.querySelectorAll('.filter-pill:not(.portfolio-pill)');
   const serviceNodes = document.querySelectorAll('.service-node');
   const searchInput = document.getElementById('tiendaSearchInput');
   const resultCount = document.getElementById('tiendaResultCount');

@@ -110,20 +110,35 @@
   </div>
 
   <main>
-    <section class="section-wrap" style="padding-top: 84px; padding-bottom: 36px;">
+    <section class="section-wrap" style="padding-top: 84px; padding-bottom: 24px;">
       <span class="section-eyebrow">Archivo de producción</span>
       <h1 class="section-heading" style="font-size: clamp(2.1rem, 4.5vw, 3.4rem); margin-bottom: 16px;">
         Portafolio de producción audiovisual, fotografía y diseño
       </h1>
-      <p class="section-lead" style="margin-bottom: 32px;">
-        Muestras reales de cobertura de eventos, piezas comerciales, fotografía de marca, motion graphics y diseño estratégico producidos en Acacías, Villavicencio y Colombia. Para conservar la máxima resolución 4K sin comprimir ni ralentizar tu navegación, alojamos nuestro archivo maestro en Google Drive.
+      <p class="section-lead" style="margin-bottom: 28px;">
+        Muestras reales de cobertura de eventos, aftermovies, piezas comerciales, fotografía de marca y sesiones editoriales producidas en Acacías, Villavicencio y el Meta. Toca cualquier pieza para verla en pantalla completa o reproducir el reel.
       </p>
 
-      <div class="specialty-atmosphere reveal">
+      <!-- FILTROS DE PORTAFOLIO -->
+      <div class="filter-bar portfolio-filter-bar" role="tablist" aria-label="Filtrar portafolio por categoría">
+        <button type="button" class="filter-pill portfolio-pill active" data-portfolio-filter="all">Todo (26)</button>
+        <button type="button" class="filter-pill portfolio-pill" data-portfolio-filter="video">Video &amp; Reels (6)</button>
+        <button type="button" class="filter-pill portfolio-pill" data-portfolio-filter="eventos">Aftermovies &amp; Eventos</button>
+        <button type="button" class="filter-pill portfolio-pill" data-portfolio-filter="moda">Moda &amp; Retratos</button>
+        <button type="button" class="filter-pill portfolio-pill" data-portfolio-filter="producto">Gastronomía &amp; Producto</button>
+        <span id="portfolioCount" class="tienda-result-count">26 piezas</span>
+      </div>
+
+      <!-- GRILLA VISUAL DE 6 VIDEOS + 20 FOTOS -->
+      <div id="portfolioGrid" class="portfolio-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="section-wrap reveal" style="padding-top: 28px; padding-bottom: 24px;">
+      <div class="specialty-atmosphere">
         <span class="section-eyebrow">Archivo maestro en alta resolución</span>
         <h2 class="section-heading">Explora todo el catálogo visual</h2>
         <p class="section-lead" style="margin-bottom: 28px;">
-          Accede directamente a las carpetas organizadas con videos en 4K, galerías fotográficas entregadas a clientes y piezas gráficas desarrolladas por nuestro equipo.
+          Para conservar la máxima resolución 4K sin comprimir ni ralentizar tu navegación, alojamos nuestro archivo maestro extendido en Google Drive con carpetas organizadas por proyecto.
         </p>
         <div class="hero-actions" style="justify-content: flex-start;">
           <!-- REEMPLAZA EL HREF CON TU ENLACE DE GOOGLE DRIVE -->
@@ -220,6 +235,33 @@
       </div>
     </section>
   </main>
+
+  <!-- VISOR MODAL / LIGHTBOX DEL PORTAFOLIO -->
+  <div id="portfolioLightbox" class="portfolio-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lightboxTitle">
+    <div class="portfolio-lightbox-backdrop" data-lightbox-close></div>
+    <div class="portfolio-lightbox-dialog">
+      <div class="portfolio-lightbox-top">
+        <div>
+          <span id="lightboxBadge" class="portfolio-lightbox-badge">Producción</span>
+          <h2 id="lightboxTitle" class="portfolio-lightbox-title">Título</h2>
+        </div>
+        <button id="lightboxCloseBtn" type="button" class="portfolio-lightbox-close" aria-label="Cerrar vista ampliada">×</button>
+      </div>
+
+      <div id="lightboxStage" class="portfolio-lightbox-stage"></div>
+
+      <div class="portfolio-lightbox-footer">
+        <p id="lightboxDesc" class="portfolio-lightbox-desc"></p>
+        <div class="portfolio-lightbox-actions">
+          <div class="portfolio-lightbox-nav">
+            <button id="lightboxPrevBtn" type="button" class="btn-ghost" aria-label="Anterior">← Anterior</button>
+            <button id="lightboxNextBtn" type="button" class="btn-ghost" aria-label="Siguiente">Siguiente →</button>
+          </div>
+          <a id="lightboxQuoteLink" href="cotizar.html" class="btn-primary">Cotizar algo similar</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <button id="aiLauncher" class="ai-launcher" aria-label="Abrir Asistente Rodeo">
     <span class="ai-status-dot"></span>
