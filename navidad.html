@@ -95,6 +95,21 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
+    .xmas-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .xmas-actions .btn-primary,
+    .xmas-actions .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-sizing: border-box;
+    }
     .xmas-alert {
       margin-top: 16px;
       padding: 15px 18px;
@@ -130,6 +145,16 @@
       }
       .xmas-card {
         padding: 22px 16px;
+      }
+      .xmas-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .xmas-actions .btn-primary,
+      .xmas-actions .btn-ghost {
+        width: 100%;
+        margin: 0;
       }
     }
   </style>
@@ -233,9 +258,9 @@
 
           <div class="xmas-consent-box">
             <label for="xmasConsentImagen">
-              <input id="xmasConsentImagen" type="checkbox" />
+              <input id="xmasConsentImagen" type="checkbox" required />
               <span>
-                <strong>Autorización de uso de imagen (opcional — Ley 23 de 1982 y Ley 1581 de 2012):</strong> Autorizo de forma libre y revocable el uso promocional de las fotografías o videos resultantes en el portafolio y redes oficiales de Rodeo Studios (<code>rodeo.lat</code>), conforme a <a href="propiedad-intelectual.html" target="_blank" rel="noopener noreferrer">Propiedad Intelectual y Uso de Imagen</a>.
+                <strong>Autorización obligatoria de uso de imagen (Ley 23 de 1982 y Ley 1581 de 2012):</strong> Autorizo el uso promocional de las fotografías o videos resultantes en el portafolio y redes oficiales de Rodeo Studios (<code>rodeo.lat</code>), conforme a <a href="propiedad-intelectual.html" target="_blank" rel="noopener noreferrer">Propiedad Intelectual y Uso de Imagen</a>. *
               </span>
             </label>
           </div>
@@ -244,7 +269,7 @@
 
         <div id="xmasAlert" class="xmas-alert" role="alert"></div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px;">
+        <div class="xmas-actions">
           <button id="xmasSubmitBtn" type="submit" class="btn-primary">Confirmar participación y abrir WhatsApp</button>
           <a id="xmasDirectWa" href="https://wa.me/573011466458?text=Hola%20Rodeo%20Studios%2C%20quiero%20informaci%C3%B3n%20sobre%20la%20din%C3%A1mica%20de%20Navidad." target="_blank" rel="noopener noreferrer" class="btn-ghost">WhatsApp 301 146 6458</a>
         </div>
@@ -325,19 +350,18 @@
         } catch (_) {}
       };
 
-      // Anti-basura: detecta cadenas aleatorias sin vocales, repeticiones absurdas o palabras cortas sin sentido
       const looksLikeGibberish = (text) => {
         const clean = String(text || '').trim();
         if (!clean) return true;
-        if (/(.)\1{4,}/i.test(clean)) return true; // ej. "aaaaa"
-        if (/([a-z]{2,})\1{2,}/i.test(clean)) return true; // ej. "asdadasdasd"
+        if (/(.)\1{4,}/i.test(clean)) return true;
+        if (/([a-z]{2,})\1{2,}/i.test(clean)) return true;
         const tokens = clean.toLowerCase().split(/\s+/).filter(Boolean);
         for (const tok of tokens) {
           const letters = tok.replace(/[^a-záéíóúñ]/gi, '');
-          if (letters.length >= 6 && !/[aeiouáéíóú]/i.test(letters)) return true; // ej. "nkasnd"
+          if (letters.length >= 6 && !/[aeiouáéíóú]/i.test(letters)) return true;
           if (letters.length >= 7) {
             const vowels = (letters.match(/[aeiouáéíóú]/gi) || []).length;
-            if (vowels / letters.length < 0.2) return true; // baja proporción vocálica típica de teclado aleatorio
+            if (vowels / letters.length < 0.2) return true;
           }
         }
         return false;
@@ -373,7 +397,6 @@
 
         const tipoDoc = document.getElementById('xmasTipoDoc').value;
         const numDoc = document.getElementById('xmasDocumento').value.trim();
-        // Estricto: solo dígitos, sin puntos, comas ni espacios
         if (!/^\d{5,15}$/.test(numDoc) || /^(\d)\1{4,}$/.test(numDoc)) {
           setFieldError('xmasDocumento', 'errDocumento', 'Digita solo el número de documento (' + tipoDoc + '), entre 5 y 15 dígitos, sin puntos ni espacios.');
           valid = false;
@@ -408,12 +431,13 @@
 
         const datosOk = document.getElementById('xmasConsentDatos').checked;
         const termsOk = document.getElementById('xmasConsentTerminos').checked;
-        if (!datosOk || !termsOk) {
-          document.getElementById('errConsents').textContent = 'Debes aceptar la autorización de tratamiento de datos personales y los términos y condiciones.';
+        const imgOk = document.getElementById('xmasConsentImagen').checked;
+        if (!datosOk || !termsOk || !imgOk) {
+          document.getElementById('errConsents').textContent = 'Debes aceptar las tres autorizaciones obligatorias (tratamiento de datos, términos y condiciones, y uso de imagen).';
           valid = false;
         }
 
-        return valid ? { nombre, tipoDoc, numDoc, telDigits, correo, fecha, propuesta, datosOk, termsOk, imgOk: document.getElementById('xmasConsentImagen').checked } : null;
+        return valid ? { nombre, tipoDoc, numDoc, telDigits, correo, fecha, propuesta, datosOk, termsOk, imgOk } : null;
       };
 
       const getIp = async () => {
