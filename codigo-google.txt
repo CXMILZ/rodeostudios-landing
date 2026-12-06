@@ -1,0 +1,1828 @@
+const ADMIN_EMAIL = 'somosrodeostudios@gmail.com';
+
+const COLOMBIA_HOLIDAYS = new Set([
+  // Festivos oficiales Colombia 2026
+  '2026-01-01', '2026-01-12', '2026-03-23', '2026-04-02', '2026-04-03',
+  '2026-05-01', '2026-05-18', '2026-06-08', '2026-06-15', '2026-06-29',
+  '2026-07-13', '2026-07-20', '2026-08-07', '2026-08-17', '2026-10-12',
+  '2026-11-02', '2026-11-16', '2026-12-08', '2026-12-25',
+  // Festivos oficiales Colombia 2027
+  '2027-01-01', '2027-01-11', '2027-03-22', '2027-03-25', '2027-03-26',
+  '2027-05-01', '2027-05-10', '2027-05-31', '2027-06-07', '2027-07-05',
+  '2027-07-12', '2027-07-20', '2027-08-07', '2027-08-16', '2027-10-18',
+  '2027-11-01', '2027-11-15', '2027-12-08', '2027-12-25'
+]);
+
+function formatYmdBogota_(dateObj) {
+  return Utilities.formatDate(dateObj, 'America/Bogota', 'yyyy-MM-dd');
+}
+
+function addBusinessDaysColombia_(startDate, days) {
+  const d = new Date(startDate.getTime());
+  let added = 0;
+  while (added < Number(days || 15)) {
+    d.setDate(d.getDate() + 1);
+    const dayOfWeek = d.getDay();
+    const ymd = formatYmdBogota_(d);
+    if (dayOfWeek !== 0 && dayOfWeek !== 6 && !COLOMBIA_HOLIDAYS.has(ymd)) {
+      added++;
+    }
+  }
+  return d;
+}
+
+function formatFechaEs_(dateObj) {
+  const meses = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+  ];
+  const tz = 'America/Bogota';
+  const day = Number(Utilities.formatDate(dateObj, tz, 'd'));
+  const monthIdx = Number(Utilities.formatDate(dateObj, tz, 'M')) - 1;
+  const year = Utilities.formatDate(dateObj, tz, 'yyyy');
+  return `${day} de ${meses[monthIdx]} de ${year}`;
+}
+
+function nowBogotaStr_() {
+  return Utilities.formatDate(new Date(), 'America/Bogota', 'dd/MM/yyyy hh:mm a');
+}
+
+function buildSicLegend_(tipo) {
+  const t = String(tipo || '').toLowerCase();
+  if (t.includes('habeas data') || t.includes('reclamo')) {
+    return 'Reclamo en trámite — Ley 1581 de 2012 (Art. 15)';
+  }
+  return 'Trámite ordinario de atención al consumidor';
+}
+
+function maskText_(val, keepStart, keepEnd) {
+  const s = String(val || '').trim();
+  if (!s) return 'No registrado';
+  if (s.length <= keepStart + keepEnd) return '***';
+  return `${s.slice(0, keepStart)}***${s.slice(-keepEnd)}`;
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function isAdminAuthorized_(pin) {
+  const expected = PropertiesService.getScriptProperties().getProperty('ADMIN_PIN');
+  return Boolean(expected && String(pin || '').trim() === String(expected).trim());
+}
+
+function generateToken_(prefix) {
+  const raw = Utilities.getUuid().replace(/-/g, '').slice(0, 14);
+  return `${prefix}_${raw}`;
+}
+
+const SHEETS_CONFIG = {
+  pqr: {
+    name: 'PQR',
+    headers: [
+      'radicado', 'fecha_radicacion', 'fecha_limite', 'plazo_habiles', 'tipo',
+      'nombre', 'documento', 'correo', 'telefono', 'detalle', 'estado',
+      'respuesta_resumen', 'autorizo_datos', 'version_politica', 'ip_origen',
+      'url_origen', 'idioma_zona_pantalla', 'user_agent', 'timestamp_iso',
+      'direccion_notificacion', 'enlace_soportes', 'leyenda_sic', 'prorroga_subsanacion'
+    ]
+  },
+  cotizacion: {
+    name: 'COTIZACIONES',
+    headers: [
+      'id_evidencia', 'fecha_hora', 'nombre', 'marca_empresa', 'contacto',
+      'servicio', 'ciudad_fecha', 'enlace_drive', 'detalles', 'autorizo_datos',
+      'autorizo_marketing', 'version_politica', 'estado_comercial', 'ip_origen',
+      'url_origen', 'idioma_zona_pantalla', 'user_agent', 'timestamp_iso'
+    ]
+  },
+  talento: {
+    name: 'TALENTO',
+    headers: [
+      'id_evidencia', 'fecha_hora', 'nombre', 'especialidad', 'ciudad',
+      'portafolio', 'autorizo_datos', 'autorizo_marketing', 'version_politica',
+      'estado_revision', 'ip_origen', 'url_origen', 'idioma_zona_pantalla',
+      'user_agent', 'timestamp_iso'
+    ]
+  },
+  clientes: {
+    name: 'CLIENTES',
+    headers: [
+      'id_cliente', 'fecha_registro', 'nombre', 'marca_empresa', 'documento_nit',
+      'telefono', 'correo', 'ciudad', 'notas'
+    ]
+  },
+  cotizaciones_pro: {
+    name: 'COTIZACIONES_PRO',
+    headers: [
+      'codigo_version', 'codigo_base', 'version', 'fecha_creacion', 'estado',
+      'id_cliente', 'cliente_nombre', 'cliente_marca', 'cliente_doc', 'cliente_tel',
+      'cliente_correo', 'ciudad', 'proyecto', 'entrega_estimada', 'rondas_cambios',
+      'vigencia_dias', 'prioridad_modo', 'prioridad_pct', 'subtotal', 'recargo_prioridad',
+      'descuento', 'total', 'esquema_pago', 'abono1_monto', 'abono1_estado',
+      'abono2_monto', 'abono2_estado', 'referencia_pago', 'token_aprobacion',
+      'aprobada_por', 'aprobada_doc', 'aprobada_fecha', 'aprobada_ip',
+      'reglas_docs_json', 'items_json', 'carpeta_drive_url', 'pdf_cotizacion_url', 'pdf_pagos_url'
+    ]
+  },
+  documentos_legales: {
+    name: 'DOCUMENTOS_LEGALES',
+    headers: [
+      'token_doc', 'codigo_version', 'tipo_documento', 'titulo_documento',
+      'estado', 'fecha_creacion', 'fecha_firma', 'firmante_nombre', 'firmante_doc',
+      'datos_formulario_json', 'ip_origen', 'user_agent', 'pdf_drive_url'
+    ]
+  },
+  proyectos: {
+    name: 'PROYECTOS',
+    headers: [
+      'id_proyecto', 'codigo_version', 'codigo_base', 'fecha_creacion', 'estado_proyecto',
+      'cliente_nombre', 'cliente_marca', 'cliente_doc', 'cliente_tel', 'cliente_correo',
+      'ciudad', 'proyecto', 'entrega_estimada', 'rondas_incluidas', 'rondas_usadas',
+      'rondas_extra', 'historial_cambios_json', 'fecha_inicio_real', 'inicio_iso',
+      'fecha_pausa_inicio', 'pausa_iso', 'horas_pausadas', 'motivo_pausa',
+      'fecha_fin_real', 'fin_iso', 'tiempo_ejecucion_texto', 'valor_inicial',
+      'valor_extras', 'valor_total_actual', 'esquema_pago', 'abono1_monto',
+      'abono1_estado', 'abono2_monto', 'abono2_estado', 'referencia_pago',
+      'check_insumos', 'check_permisos', 'enlace_entregables', 'notas_internas',
+      'carpeta_drive_url', 'pdf_cotizacion_url', 'pdf_pagos_url', 'pdf_acta_cierre_url',
+      'items_json'
+    ]
+  }
+};
+
+function getOrCreateSheet(typeKey) {
+  const cfg = SHEETS_CONFIG[typeKey] || SHEETS_CONFIG.pqr;
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(cfg.name);
+  if (!sheet) {
+    sheet = ss.insertSheet(cfg.name);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(cfg.headers);
+  } else if (sheet.getLastColumn() < cfg.headers.length) {
+    const extraHeaders = cfg.headers.slice(sheet.getLastColumn());
+    sheet.getRange(1, sheet.getLastColumn() + 1, 1, extraHeaders.length).setValues([extraHeaders]);
+  }
+  return sheet;
+}
+
+function getOrCreateProjectFolder_(folderName) {
+  const rootId = PropertiesService.getScriptProperties().getProperty('DRIVE_FOLDER_ID');
+  if (!rootId) return null;
+  const root = DriveApp.getFolderById(rootId);
+  const existing = root.getFoldersByName(folderName);
+  if (existing.hasNext()) return existing.next();
+  return root.createFolder(folderName);
+}
+
+function upsertFileInFolder_(folder, fileName, blob) {
+  if (!folder) return null;
+  const existing = folder.getFilesByName(fileName);
+  while (existing.hasNext()) {
+    try {
+      existing.next().setTrashed(true);
+    } catch (e) {}
+  }
+  blob.setName(fileName);
+  return folder.createFile(blob);
+}
+
+function fmtCopGs_(n) {
+  const num = Math.round(Number(n || 0));
+  return '$' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function escGs_(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getRodeoCactusSvg_(widthPx, heightPx) {
+  const w = widthPx || 135;
+  const h = heightPx || 116;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 928.75 798.48" width="${w}" height="${h}" style="display:block; margin:0 auto;">
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" d="M887.18,152.24a142.29,142.29,0,0,1,48-1.37h0c8.26,1.07,14.84,2.54,19,3.48,1,.21,2.93.63,5.26,1.3A76.48,76.48,0,0,1,974.24,162c50.16,28.84,74.82,130.6,74.82,130.6,14.16,58.42,13.33,107.34,12.59,151.84-.42,24.87-2.07,50.34-3.77,76.47-1.34,20.7-3.15,44.63-7.76,93.3-4.31,45.5-7.73,81.59-12.71,123.88-5.78,49.15-14.67,115.21-28.59,194.82H929.41a864.16,864.16,0,0,1-84.7-155.65c-48-114.94-58.1-209.64-60.18-231.17-3.14-32.52-6.71-73.3-7.59-90.12-3.26-62.52,2.12-109.88,6.35-141.41,6.43-47.81,12.57-79.7,30.71-108.49a127.39,127.39,0,0,1,27.65-31.39C847.5,170,863.5,157,887.18,152.24Z" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" d="M1051.18,654.29c67.24,14.22,110.93,22.17,192.06-22.28,74.06-54.28,135.52-151.95,133.65-275.3-.49-32-5.08-82.66-40.86-104-5.06-3-21.79-12.34-42.38-9.37-23.48,3.39-38.11,20.69-46.59,30.71-9.38,11.08-13.91,21.27-22.59,41.19-7.51,17.23-12.59,32-21.22,60-5.34,17.29-12.16,40.08-19.72,67.2-3.75,12.92-9.51,31.54-17.65,53.65-10.66,29-16.19,43.74-26.12,59.29-10.17,15.94-24,37-50.46,49.91a103.86,103.86,0,0,1-32.48,9.58l-5.64,39.51" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" d="M809.79,682.43c-2.4,5.77-9.43,8.09-13.79,9.28-38.64,10.49-82.34,3.74-82.34,3.74-56.7-8.76-83.28-26.34-91-31.77-2.43-1.7-4.39-3.16-5.68-4.15-1.44-1.12-3.72-2.92-6.47-5.18C536.2,593.34,481.56,491.6,487,387.69c1.32-25.44,4.1-82.07,40.86-104,4.94-3,21.66-12.26,42.38-9.37,23.36,3.26,37.88,20,46.16,29.54,10.16,11.71,15.22,23.59,24.92,46.86,2.33,5.57,8.43,20.5,19.32,55.45,9.37,30.06,10.11,34.09,19.72,67.21,3.74,12.91,9.5,31.53,17.65,53.65,10.65,28.94,16.19,43.73,26.11,59.29,8.06,12.62,22.76,34.53,50.46,49.9a126.61,126.61,0,0,0,27.64,11.28c1.25,3.85,2.93,9.21,4.77,15.66C810.73,676.37,811,679.48,809.79,682.43Z" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M910.35,265.88c12.93,51.68,25.64,112,30.71,180,6.75,90.69,2.88,188.47-1.3,234.83" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M987.65,299.76c8.72,30.54,17.47,71.3,24.88,125.65,9.08,66.62.65,136-6.88,193.06-4.77,36.11-11.73,84.83-25.41,141.88" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M863.76,254.24a630.26,630.26,0,0,0-22.23,124.23c-7.35,96.33,9.41,172.69,19.41,216.71,4.78,21,10.6,41,22.24,80.82,21,72,40.24,130,53.64,169.06" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="10" stroke-linecap="round" d="M1156.71,587.06c25.42-27.21,67.92-71.23,95.31-128.77,13.42-28.18,25.29-60.94,27.86-68.35,8.66-24.94,13.77-40.41,18-57.53" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="10" stroke-linecap="round" d="M1202.59,608.94a413.64,413.64,0,0,0,104.47-124.23" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M565.53,361.18c1.8,6.7,4.57,16.77,8.12,28.94,14.13,48.44,27.41,93.92,44.47,127.41,12.68,24.89,38.15,64.16,91.76,102" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M568.35,485.41a194.37,194.37,0,0,0,107.3,158.83" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M916,186.82l6.45,9.63" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M982.31,235.36l-6,12.2" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M816.53,266.18c3.12,8.23,2.18,5.76,5.29,14" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1031.59,332.59l-6.57,9.84" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M895.94,388.39l-4.21,11.07" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1033.18,440.41l-12.89,9.18" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M928.12,515.53l9.41,6.94" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M820.47,580.71c2.59-7.77,2.59-7.53,5.18-15.3" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M978.29,642.38c-2.47,8.12-2.73,9.27-5.2,17.38" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M882.52,787.7l9.39,9.09" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1141.41,622.53q.21,5.94.41,11.88" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1245.65,373.09l4.8,11.33" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1200.65,362.24l-9.36-6.18" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1299.82,286.35l9.16-8.76" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1382.41,322.88l3.71-3" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1316.59,425.76l17.33-13.29" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1338.65,547.71l-7.94.88" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1127.71,547.06l3.11,4.35" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M1196.24,487.76l-8.24,7.3" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M818.6,178.33l6.45,9.63" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M630,294.68l-6.45,9.63" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M538.24,322.34l-2.17,11.38" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M623.69,401.94l-2.76,11.26" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M555.31,441.66l6.45,9.63" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M472.37,414.91l10,5.83" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M507.65,516.58l-6.44,9.63" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M592.84,646.16c-1.12,8.91-.32,2.57-1.45,11.49" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M700.15,493.82l-6.45,9.63" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M664.9,564l-6.45,9.63" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M765.57,406.73l10.39,6" transform="translate(-464.87 -141.96)"/>
+    <path fill="none" stroke="#ffffff" stroke-miterlimit="10" stroke-width="15" stroke-linecap="round" d="M989.51,155.66l-6.44,9.63" transform="translate(-464.87 -141.96)"/>
+  </svg>`;
+}
+
+function buildDarkQuotePdfHtml_(data, codigoVersion) {
+  const t = data.totals || {};
+  const items = Array.isArray(data.items) ? data.items : [];
+  const fechaEmision = formatFechaEs_(new Date());
+  const clientLabel = data.clienteMarca
+    ? `${escGs_(data.clienteNombre || 'Cliente')} (${escGs_(data.clienteMarca)})`
+    : escGs_(data.clienteNombre || 'Cliente');
+
+  const rowsHtml = items.map(it => {
+    const qty = Number(it.qty || 1);
+    const price = Number(it.price || 0);
+    const sub = qty * price;
+    return `
+      <tr>
+        <td style="padding:16px 14px; border-bottom:1px solid #1e2924; color:#ffffff; vertical-align:top;">
+          <div style="font-weight:bold; font-size:17px; color:#ffffff; line-height:1.3;">${escGs_(it.name || 'Servicio')}</div>
+          ${it.desc ? `<div style="font-size:13.5px; color:#b7c7c0; margin-top:5px; line-height:1.4;">${escGs_(it.desc)}</div>` : ''}
+        </td>
+        <td style="padding:16px 10px; border-bottom:1px solid #1e2924; color:#ffffff; font-size:16px; text-align:center; vertical-align:top;">${qty}</td>
+        <td style="padding:16px 14px; border-bottom:1px solid #1e2924; color:#6ee7b7; font-weight:bold; font-size:17px; text-align:right; vertical-align:top;">${fmtCopGs_(sub)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  return `<!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="UTF-8">
+    <style>
+      @page { size: letter portrait; margin: 0; }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        min-height: 100% !important;
+        background-color: #070908 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    </style>
+  </head>
+  <body bgcolor="#070908" style="margin:0; padding:0; background-color:#070908; color:#ffffff; font-family:Arial, Helvetica, sans-serif;">
+    <table width="100%" height="100%" cellpadding="0" cellspacing="0" bgcolor="#070908" style="background-color:#070908; min-height:1056px; padding:34px 36px;">
+      <tr>
+        <td align="center" valign="top">
+          <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#070908" style="background-color:#070908;">
+            <tr>
+              <td align="center" style="padding-top:8px; padding-bottom:26px;">
+                ${getRodeoCactusSvg_(140, 120)}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom:24px;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td valign="middle">
+                      <div style="font-size:24px; font-weight:bold; letter-spacing:1px; color:#ffffff;">COTIZACIÓN: <span style="color:#10b981;">${escGs_(codigoVersion)}</span></div>
+                    </td>
+                    <td align="right" valign="middle">
+                      <span style="display:inline-block; background-color:#064e3b; color:#a7f3d0; border:1px solid #10b981; padding:6px 14px; font-size:13px; font-weight:bold;">
+                        ${escGs_(data.estado || 'En revisión')}
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+
+                <div style="margin-top:16px; font-size:15.5px; line-height:1.75; color:#e2e8f0;">
+                  <div><strong style="color:#6ee7b7;">Cliente:</strong> ${clientLabel}</div>
+                  <div><strong style="color:#6ee7b7;">Identificación / NIT:</strong> ${escGs_(data.clienteDoc || 'No registrado')}</div>
+                  <div><strong style="color:#6ee7b7;">Proyecto:</strong> ${escGs_(data.proyecto || 'Proyecto creativo')}</div>
+                  <div><strong style="color:#6ee7b7;">Fecha de emisión:</strong> ${escGs_(fechaEmision)} · <strong style="color:#6ee7b7;">Ciudad:</strong> ${escGs_(data.ciudad || 'Acacías, Meta')}</div>
+                  <div><strong style="color:#6ee7b7;">Entrega estimada:</strong> ${escGs_(data.entregaEstimada || 'A convenir')} · <strong style="color:#6ee7b7;">Cambios:</strong> ${escGs_(data.rondasCambios || 0)} ronda(s) · <strong style="color:#6ee7b7;">Vigencia:</strong> ${escGs_(data.vigenciaDias || 7)} días</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom:24px;">
+                <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#0d1210" style="background-color:#0d1210; border:1px solid #1f2b25;">
+                  <tr bgcolor="#064e3b" style="background-color:#064e3b;">
+                    <th align="left" style="padding:13px 14px; color:#ffffff; font-size:14.5px; letter-spacing:0.8px;">RESUMEN DE SERVICIOS</th>
+                    <th align="center" style="padding:13px 10px; color:#ffffff; font-size:14.5px; letter-spacing:0.8px;">CANT.</th>
+                    <th align="right" style="padding:13px 14px; color:#ffffff; font-size:14.5px; letter-spacing:0.8px;">VALOR</th>
+                  </tr>
+                  ${rowsHtml}
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom:26px;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td width="35%"></td>
+                    <td width="65%">
+                      <table width="100%" cellpadding="8" cellspacing="0" style="font-size:15.5px;">
+                        <tr>
+                          <td align="right" style="color:#cbd5d1;">Sub-total:</td>
+                          <td align="right" style="color:#ffffff; font-weight:bold; width:45%;">${fmtCopGs_(t.subtotal)}</td>
+                        </tr>
+                        ${Number(t.priorityFee || 0) > 0 ? `
+                        <tr>
+                          <td align="right" style="color:#cbd5d1;">Entrega prioritaria:</td>
+                          <td align="right" style="color:#ffffff; font-weight:bold;">${fmtCopGs_(t.priorityFee)}</td>
+                        </tr>` : ''}
+                        <tr>
+                          <td align="right" style="color:#cbd5d1;">Descuento:</td>
+                          <td align="right" style="color:#ffffff; font-weight:bold;">${fmtCopGs_(t.discount)}</td>
+                        </tr>
+                      </table>
+                      <table width="100%" cellpadding="14" cellspacing="0" bgcolor="#063829" style="background-color:#063829; border:1px solid #10b981; margin-top:10px;">
+                        <tr>
+                          <td style="color:#a7f3d0; font-size:16px; font-weight:bold; letter-spacing:1px;">TOTAL</td>
+                          <td align="right" style="color:#ffffff; font-size:26px; font-weight:bold;">${fmtCopGs_(t.total)}</td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-top:14px; border-top:1px solid #1e2924;">
+                <div style="font-size:12.5px; color:#9aa8a1; line-height:1.55; margin-bottom:22px;">
+                  Sujeto a los <strong style="color:#ffffff;">Términos y Condiciones Generales de Rodeo Studios</strong> (rodeo.lat/terminos.html). La aceptación formal se realiza mediante enlace de confirmación y lectura previa de términos.
+                </div>
+                <div align="center" style="font-size:13px; color:#cbd5d1; line-height:1.6;">
+                  <div style="font-weight:bold; color:#10b981; letter-spacing:1px;">RODEO STUDIOS · Acacías, Meta, Colombia</div>
+                  <div>Correo: somosrodeostudios@gmail.com | Web: rodeo.lat | Teléfono: +57 322 718 2944</div>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+  </html>`;
+}
+
+function buildDarkPayPdfHtml_(data, codigoVersion) {
+  const t = data.totals || {};
+  const clientLine = `${escGs_(data.clienteNombre || 'Cliente')}${data.clienteMarca ? ' — ' + escGs_(data.clienteMarca) : ''}`;
+  const valorExtras = Number(data.valorExtras || 0);
+  const totalConExtras = Number(t.total || 0);
+
+  return `<!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="UTF-8">
+    <style>
+      @page { size: letter portrait; margin: 0; }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        min-height: 100% !important;
+        background-color: #070908 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    </style>
+  </head>
+  <body bgcolor="#070908" style="margin:0; padding:0; background-color:#070908; color:#ffffff; font-family:Arial, Helvetica, sans-serif;">
+    <table width="100%" height="100%" cellpadding="0" cellspacing="0" bgcolor="#070908" style="background-color:#070908; min-height:1056px; padding:34px 36px;">
+      <tr>
+        <td align="center" valign="top">
+          <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#070908" style="background-color:#070908;">
+            <tr>
+              <td align="center" style="padding-top:8px; padding-bottom:24px;">
+                ${getRodeoCactusSvg_(130, 112)}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom:22px;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td>
+                      <div style="font-size:23px; font-weight:bold; letter-spacing:1px; color:#10b981;">DATOS DE PAGO Y ABONOS</div>
+                      <div style="font-size:14px; color:#cbd5d1; margin-top:4px;">Control de Cuotas y Saldos · Rodeo Studios</div>
+                    </td>
+                    <td align="right">
+                      <span style="display:inline-block; background-color:#064e3b; color:#a7f3d0; border:1px solid #10b981; padding:7px 14px; font-size:14px; font-weight:bold;">
+                        ${escGs_(codigoVersion)}
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+
+                <table width="100%" cellpadding="16" cellspacing="0" bgcolor="#121815" style="background-color:#121815; border:1px solid #1f2b25; border-left:4px solid #10b981; margin-top:18px;">
+                  <tr>
+                    <td>
+                      <div style="font-size:12px; font-weight:bold; color:#34d399; text-transform:uppercase; letter-spacing:0.8px;">RESUMEN DEL PROYECTO</div>
+                      <div style="font-size:16px; color:#ffffff; margin-top:6px;"><strong>Cliente:</strong> ${clientLine}</div>
+                      <div style="font-size:15px; color:#cbd5d1; margin-top:4px;"><strong>Proyecto:</strong> ${escGs_(data.proyecto || 'Proyecto')}</div>
+                      ${valorExtras > 0 ? `<div style="font-size:14px; color:#fcd34d; margin-top:6px;">Incluye excedente por rondas adicionales: <strong>+${fmtCopGs_(valorExtras)}</strong></div>` : ''}
+                      <div style="font-size:22px; font-weight:bold; color:#ffffff; margin-top:12px;">Total actualizado: <span style="color:#34d399;">${fmtCopGs_(totalConExtras)}</span></div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom:24px;">
+                <table width="100%" cellpadding="14" cellspacing="0" bgcolor="#101512" style="background-color:#101512; border:1px solid #1f2b25;">
+                  <tr bgcolor="#064e3b" style="background-color:#064e3b;">
+                    <th align="left" style="color:#ffffff; font-size:14.5px;">Cuota</th>
+                    <th align="right" style="color:#ffffff; font-size:14.5px;">Monto</th>
+                    <th align="right" style="color:#ffffff; font-size:14.5px;">Estado</th>
+                  </tr>
+                  <tr>
+                    <td style="color:#ffffff; font-weight:bold; font-size:16px; border-bottom:1px solid #1e2924;">${escGs_(t.a1Label || 'Primer Abono')}</td>
+                    <td align="right" style="color:#ffffff; font-size:16px; border-bottom:1px solid #1e2924;">${fmtCopGs_(t.a1)}</td>
+                    <td align="right" style="color:#34d399; font-weight:bold; font-size:15px; border-bottom:1px solid #1e2924;">${escGs_(data.abono1Estado || 'PENDIENTE')}</td>
+                  </tr>
+                  <tr>
+                    <td style="color:#ffffff; font-weight:bold; font-size:16px; border-bottom:1px solid #1e2924;">${escGs_(t.a2Label || (valorExtras > 0 ? 'Segundo Abono + Excedente Cambios' : 'Segundo Abono'))}</td>
+                    <td align="right" style="color:#ffffff; font-size:16px; border-bottom:1px solid #1e2924;">${fmtCopGs_(t.a2)}</td>
+                    <td align="right" style="color:#34d399; font-weight:bold; font-size:15px; border-bottom:1px solid #1e2924;">${escGs_(data.abono2Estado || 'PENDIENTE')}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom:24px;">
+                <div style="font-size:14.5px; font-weight:bold; color:#34d399; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:12px;">MEDIOS DE PAGO OFICIALES</div>
+                <table width="100%" cellpadding="0" cellspacing="10">
+                  <tr>
+                    <td width="33%" valign="top" bgcolor="#121815" style="background-color:#121815; border:1px solid #065f46; padding:14px; color:#ffffff;">
+                      <div style="font-weight:bold; color:#34d399; font-size:14px;">NEQUI</div>
+                      <div style="margin-top:6px; font-size:16px; font-weight:bold;">322 718 2944</div>
+                      <div style="font-size:12.5px; color:#cbd5d1; margin-top:4px;">Juan Camilo Barrero Mosquera</div>
+                    </td>
+                    <td width="33%" valign="top" bgcolor="#121815" style="background-color:#121815; border:1px solid #065f46; padding:14px; color:#ffffff;">
+                      <div style="font-weight:bold; color:#34d399; font-size:14px;">LLAVES BRE-B</div>
+                      <div style="margin-top:6px; font-size:16px; font-weight:bold;">@bar280</div>
+                      <div style="font-size:15px; margin-top:2px;">@3227182944</div>
+                    </td>
+                    <td width="33%" valign="top" bgcolor="#121815" style="background-color:#121815; border:1px solid #065f46; padding:14px; color:#ffffff;">
+                      <div style="font-weight:bold; color:#34d399; font-size:14px;">BANCOLOMBIA</div>
+                      <div style="margin-top:6px; font-size:15.5px; font-weight:bold;">912 - 766142 - 45</div>
+                      <div style="font-size:12.5px; color:#cbd5d1; margin-top:4px;">C.C. 1122518930</div>
+                    </td>
+                  </tr>
+                </table>
+                ${data.referenciaPago ? `<div style="font-size:13.5px; color:#cbd5d1; margin-top:14px;">Soporte / Referencia registrada: <strong style="color:#ffffff;">${escGs_(data.referenciaPago)}</strong></div>` : ''}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-top:16px; border-top:1px solid #1e2924;" align="center">
+                <div style="font-size:13px; color:#cbd5d1; line-height:1.6;">
+                  <div style="font-weight:bold; color:#10b981; letter-spacing:1px;">RODEO STUDIOS · Acacías, Meta, Colombia</div>
+                  <div>Correo: somosrodeostudios@gmail.com | Web: rodeo.lat | Teléfono: +57 322 718 2944</div>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+  </html>`;
+}
+
+function buildDarkClosurePdfHtml_(projObj) {
+  const cambios = Array.isArray(projObj.historialCambios) ? projObj.historialCambios : [];
+  const items = Array.isArray(projObj.items) ? projObj.items : [];
+  const clientLine = `${escGs_(projObj.clienteNombre || 'Cliente')}${projObj.clienteMarca ? ' (' + escGs_(projObj.clienteMarca) + ')' : ''}`;
+
+  const saldoPendiente =
+    (projObj.abono1Estado !== 'CONFIRMADO' ? Number(projObj.abono1Monto || 0) : 0) +
+    (projObj.abono2Estado !== 'CONFIRMADO' ? Number(projObj.abono2Monto || 0) : 0);
+
+  const cambiosRows = cambios.length
+    ? cambios.map(c => `
+      <tr>
+        <td style="padding:10px 12px; border-bottom:1px solid #1e2924; color:#6ee7b7; font-weight:bold; font-size:13.5px;">#${c.numero} · ${escGs_(c.tipoLabel || 'Incluida')}</td>
+        <td style="padding:10px 12px; border-bottom:1px solid #1e2924; color:#cbd5d1; font-size:13px;">${escGs_(c.fecha || '')}</td>
+        <td style="padding:10px 12px; border-bottom:1px solid #1e2924; color:#ffffff; font-size:13.5px;">${escGs_(c.detalle || '')}</td>
+        <td align="right" style="padding:10px 12px; border-bottom:1px solid #1e2924; color:#ffffff; font-weight:bold; font-size:13.5px;">${fmtCopGs_(c.costo || 0)}</td>
+      </tr>
+    `).join('')
+    : `<tr><td colspan="4" style="padding:12px; color:#9aa8a1; font-size:13.5px;">Proyecto entregado sin rondas de cambios registradas.</td></tr>`;
+
+  const serviciosList = items.map(it => `${escGs_(it.name)} (x${it.qty || 1})`).join(' · ');
+
+  return `<!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="UTF-8">
+    <style>
+      @page { size: letter portrait; margin: 0; }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        min-height: 100% !important;
+        background-color: #070908 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    </style>
+  </head>
+  <body bgcolor="#070908" style="margin:0; padding:0; background-color:#070908; color:#ffffff; font-family:Arial, Helvetica, sans-serif;">
+    <table width="100%" height="100%" cellpadding="0" cellspacing="0" bgcolor="#070908" style="background-color:#070908; min-height:1056px; padding:32px 36px;">
+      <tr>
+        <td align="center" valign="top">
+          <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#070908" style="background-color:#070908;">
+            <tr>
+              <td align="center" style="padding-top:6px; padding-bottom:20px;">
+                ${getRodeoCactusSvg_(125, 108)}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom:18px;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td>
+                      <div style="font-size:22px; font-weight:bold; letter-spacing:1px; color:#10b981;">ACTA Y RESUMEN DE CIERRE</div>
+                      <div style="font-size:13.5px; color:#cbd5d1; margin-top:3px;">Trazabilidad de Ejecución, Cambios y Liquidación</div>
+                    </td>
+                    <td align="right">
+                      <span style="display:inline-block; background-color:#064e3b; color:#a7f3d0; border:1px solid #10b981; padding:6px 13px; font-size:13.5px; font-weight:bold;">
+                        ${escGs_(projObj.codigoVersion)} · TERMINADO
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+
+                <table width="100%" cellpadding="14" cellspacing="0" bgcolor="#111614" style="background-color:#111614; border:1px solid #1f2b25; border-left:4px solid #10b981; margin-top:14px; font-size:14px; line-height:1.65;">
+                  <tr>
+                    <td>
+                      <div><strong style="color:#6ee7b7;">Cliente:</strong> ${clientLine} · <strong style="color:#6ee7b7;">Doc/NIT:</strong> ${escGs_(projObj.clienteDoc || 'N/A')}</div>
+                      <div><strong style="color:#6ee7b7;">Proyecto:</strong> ${escGs_(projObj.proyecto || '')}</div>
+                      <div><strong style="color:#6ee7b7;">Alcance ejecutado:</strong> ${serviciosList || 'Según cotización'}</div>
+                      ${projObj.enlaceEntregables ? `<div><strong style="color:#6ee7b7;">Carpeta / Entregables:</strong> ${escGs_(projObj.enlaceEntregables)}</div>` : ''}
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding-bottom:18px;">
+                <div style="font-size:13.5px; font-weight:bold; color:#34d399; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px;">1. CRONOLOGÍA DE EJECUCIÓN</div>
+                <table width="100%" cellpadding="11" cellspacing="0" bgcolor="#0e1311" style="background-color:#0e1311; border:1px solid #1f2b25; font-size:13.5px;">
+                  <tr>
+                    <td style="border-bottom:1px solid #1e2924; color:#cbd5d1;">Inicio real de producción:</td>
+                    <td align="right" style="border-bottom:1px solid #1e2924; color:#ffffff; font-weight:bold;">${escGs_(projObj.fechaInicioReal || 'No registrado')}</td>
+                  </tr>
+                  <tr>
+                    <td style="border-bottom:1px solid #1e2924; color:#cbd5d1;">Tiempo pausado esperando cliente:</td>
+                    <td align="right" style="border-bottom:1px solid #1e2924; color:#ffffff; font-weight:bold;">${Number(projObj.horasPausadas || 0).toFixed(1)} horas</td>
+                  </tr>
+                  <tr>
+                    <td style="border-bottom:1px solid #1e2924; color:#cbd5d1;">Finalización y cierre:</td>
+                    <td align="right" style="border-bottom:1px solid #1e2924; color:#ffffff; font-weight:bold;">${escGs_(projObj.fechaFinReal || nowBogotaStr_())}</td>
+                  </tr>
+                  <tr>
+                    <td style="color:#cbd5d1;">Duración neta de ejecución:</td>
+                    <td align="right" style="color:#6ee7b7; font-weight:bold;">${escGs_(projObj.tiempoEjecucionTexto || 'Completado')}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding-bottom:18px;">
+                <div style="font-size:13.5px; font-weight:bold; color:#34d399; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px;">
+                  2. BITÁCORA DE RONDAS DE CAMBIOS (Incluidas: ${projObj.rondasIncluidas} · Usadas: ${projObj.rondasUsadas} · Extra: ${projObj.rondasExtra})
+                </div>
+                <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#0e1311" style="background-color:#0e1311; border:1px solid #1f2b25;">
+                  <tr bgcolor="#064e3b" style="background-color:#064e3b;">
+                    <th align="left" style="padding:9px 12px; color:#ffffff; font-size:12.5px;">Ronda</th>
+                    <th align="left" style="padding:9px 12px; color:#ffffff; font-size:12.5px;">Fecha</th>
+                    <th align="left" style="padding:9px 12px; color:#ffffff; font-size:12.5px;">Detalle solicitado</th>
+                    <th align="right" style="padding:9px 12px; color:#ffffff; font-size:12.5px;">Valor</th>
+                  </tr>
+                  ${cambiosRows}
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding-bottom:20px;">
+                <div style="font-size:13.5px; font-weight:bold; color:#34d399; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px;">3. LIQUIDACIÓN FINANCIERA FINAL</div>
+                <table width="100%" cellpadding="11" cellspacing="0" bgcolor="#0e1311" style="background-color:#0e1311; border:1px solid #1f2b25; font-size:14px;">
+                  <tr>
+                    <td style="border-bottom:1px solid #1e2924; color:#cbd5d1;">Valor inicial aprobado:</td>
+                    <td align="right" style="border-bottom:1px solid #1e2924; color:#ffffff; font-weight:bold;">${fmtCopGs_(projObj.valorInicial)}</td>
+                  </tr>
+                  <tr>
+                    <td style="border-bottom:1px solid #1e2924; color:#cbd5d1;">Excedentes por rondas adicionales:</td>
+                    <td align="right" style="border-bottom:1px solid #1e2924; color:#fcd34d; font-weight:bold;">+${fmtCopGs_(projObj.valorExtras)}</td>
+                  </tr>
+                  <tr>
+                    <td style="border-bottom:1px solid #1e2924; color:#cbd5d1;">Total consolidado del proyecto:</td>
+                    <td align="right" style="border-bottom:1px solid #1e2924; color:#ffffff; font-weight:bold;">${fmtCopGs_(projObj.valorTotalActual)}</td>
+                  </tr>
+                  <tr>
+                    <td style="border-bottom:1px solid #1e2924; color:#cbd5d1;">Primer Abono (${escGs_(projObj.abono1Estado)}):</td>
+                    <td align="right" style="border-bottom:1px solid #1e2924; color:#ffffff;">${fmtCopGs_(projObj.abono1Monto)}</td>
+                  </tr>
+                  <tr>
+                    <td style="border-bottom:1px solid #1e2924; color:#cbd5d1;">Segundo Abono + Excedentes (${escGs_(projObj.abono2Estado)}):</td>
+                    <td align="right" style="border-bottom:1px solid #1e2924; color:#ffffff;">${fmtCopGs_(projObj.abono2Monto)}</td>
+                  </tr>
+                  <tr bgcolor="#063829" style="background-color:#063829;">
+                    <td style="color:#a7f3d0; font-weight:bold; font-size:15px;">${saldoPendiente > 0 ? 'SALDO PENDIENTE DE PAGO' : 'ESTADO DE CUENTA'}</td>
+                    <td align="right" style="color:#ffffff; font-weight:bold; font-size:18px;">${saldoPendiente > 0 ? fmtCopGs_(saldoPendiente) : 'PAZ Y SALVO ($0)'}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding-top:14px; border-top:1px solid #1e2924;" align="center">
+                <div style="font-size:12.5px; color:#cbd5d1; line-height:1.55;">
+                  <div style="font-weight:bold; color:#10b981; letter-spacing:1px;">RODEO STUDIOS · Acacías, Meta, Colombia</div>
+                  <div>Correo: somosrodeostudios@gmail.com | Web: rodeo.lat | Teléfono: +57 322 718 2944</div>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+  </html>`;
+}
+
+function guardarPdfsEnCarpeta_(projectFolder, codigoVersion, data) {
+  const savedPdfs = [];
+  if (!projectFolder) return savedPdfs;
+
+  const html1 = buildDarkQuotePdfHtml_(data, codigoVersion);
+  const blob1 = HtmlService.createHtmlOutput(html1).getBlob().getAs('application/pdf');
+  const file1 = upsertFileInFolder_(projectFolder, `Cotizacion_${codigoVersion}.pdf`, blob1);
+  if (file1) savedPdfs.push({ tipo: 'cotizacion', nombre: file1.getName(), url: file1.getUrl() });
+
+  const html2 = buildDarkPayPdfHtml_(data, codigoVersion);
+  const blob2 = HtmlService.createHtmlOutput(html2).getBlob().getAs('application/pdf');
+  const file2 = upsertFileInFolder_(projectFolder, `Pagos_Abonos_${codigoVersion}.pdf`, blob2);
+  if (file2) savedPdfs.push({ tipo: 'pagos', nombre: file2.getName(), url: file2.getUrl() });
+
+  return savedPdfs;
+}
+
+function regenerarSoloPdfPagos_(folderName, codigoVersion, payData) {
+  const folder = getOrCreateProjectFolder_(folderName);
+  if (!folder) return '';
+  const html2 = buildDarkPayPdfHtml_(payData, codigoVersion);
+  const blob2 = HtmlService.createHtmlOutput(html2).getBlob().getAs('application/pdf');
+  const file2 = upsertFileInFolder_(folder, `Pagos_Abonos_${codigoVersion}.pdf`, blob2);
+  return file2 ? file2.getUrl() : '';
+}
+
+function ensureProjectFromQuoteRow_(qRow, initialState) {
+  const projSheet = getOrCreateSheet('proyectos');
+  const pRows = projSheet.getDataRange().getValues();
+  const codigoVersion = String(qRow[0] || '').trim();
+
+  for (let i = 1; i < pRows.length; i++) {
+    if (String(pRows[i][1]).trim() === codigoVersion) {
+      return pRows[i][0];
+    }
+  }
+
+  const idProyecto = 'PRJ-' + String(pRows.length).padStart(3, '0');
+  const estado = initialState || 'Listo para iniciar';
+  const total = Number(qRow[21] || 0);
+  const a1 = Number(qRow[23] || 0);
+  const a2 = Number(qRow[25] || 0);
+
+  projSheet.appendRow([
+    idProyecto,
+    codigoVersion,
+    qRow[1] || '',
+    nowBogotaStr_(),
+    estado,
+    qRow[6] || '',
+    qRow[7] || '',
+    qRow[8] || '',
+    qRow[9] || '',
+    qRow[10] || '',
+    qRow[11] || '',
+    qRow[12] || '',
+    qRow[13] || '',
+    Number(qRow[14] || 2),
+    0,
+    0,
+    '[]',
+    '', '',
+    '', '',
+    0,
+    '',
+    '', '',
+    '',
+    total,
+    0,
+    total,
+    qRow[22] || '50_50',
+    a1,
+    qRow[24] || 'PENDIENTE',
+    a2,
+    qRow[26] || 'PENDIENTE',
+    qRow[27] || '',
+    'NO',
+    'NO',
+    '',
+    '',
+    qRow[35] || '',
+    qRow[36] || '',
+    qRow[37] || '',
+    '',
+    qRow[34] || '[]'
+  ]);
+
+  return idProyecto;
+}
+
+function formatDurationMs_(ms) {
+  const totalMins = Math.max(1, Math.round(ms / 60000));
+  const days = Math.floor(totalMins / (60 * 24));
+  const hours = Math.floor((totalMins % (60 * 24)) / 60);
+  const mins = totalMins % 60;
+  const parts = [];
+  if (days > 0) parts.push(`${days} día(s)`);
+  if (hours > 0) parts.push(`${hours} hora(s)`);
+  if (mins > 0 && days === 0) parts.push(`${mins} min`);
+  return parts.join(', ') || 'Menos de 1 hora';
+}
+
+function doPost(e) {
+  try {
+    const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const action = data.action || 'pqr';
+
+    if (action === 'admin_auth') {
+      if (!isAdminAuthorized_(data.pin)) {
+        return jsonResponse_({ ok: false, error: 'Clave incorrecta.' });
+      }
+      return jsonResponse_({ ok: true, message: 'Acceso autorizado.' });
+    }
+
+    if (action === 'admin_bootstrap') {
+      if (!isAdminAuthorized_(data.pin)) {
+        return jsonResponse_({ ok: false, error: 'No autorizado.' });
+      }
+      const cliSheet = getOrCreateSheet('clientes');
+      const cliRows = cliSheet.getDataRange().getValues();
+      const clientes = [];
+      for (let i = 1; i < cliRows.length; i++) {
+        const r = cliRows[i];
+        if (!r[0]) continue;
+        clientes.push({
+          id: r[0],
+          nombre: r[2],
+          marca: r[3],
+          documento: r[4],
+          telefono: r[5],
+          correo: r[6],
+          ciudad: r[7],
+          notas: r[8]
+        });
+      }
+
+      const cotSheet = getOrCreateSheet('cotizaciones_pro');
+      const cotRows = cotSheet.getDataRange().getValues();
+      const cotizaciones = [];
+
+      const shouldSync = data.syncProjects !== false;
+      for (let i = 1; i < cotRows.length; i++) {
+        const r = cotRows[i];
+        if (!r[0]) continue;
+        const estadoCot = String(r[4] || '').trim();
+        if (
+          shouldSync &&
+          (estadoCot === 'Aprobada' ||
+            estadoCot === 'En ejecución' ||
+            estadoCot === 'Aprobada - Entregada')
+        ) {
+          const projInitState =
+            estadoCot === 'En ejecución'
+              ? 'En ejecución'
+              : estadoCot === 'Aprobada - Entregada'
+              ? 'Terminado / Entregado'
+              : 'Listo para iniciar';
+          ensureProjectFromQuoteRow_(r, projInitState);
+        }
+
+        cotizaciones.push({
+          codigoVersion: r[0],
+          codigoBase: r[1],
+          version: r[2],
+          fecha: r[3],
+          estado: r[4],
+          cliente: r[6],
+          marca: r[7],
+          clienteDoc: r[8],
+          clienteTel: r[9],
+          clienteCorreo: r[10],
+          ciudad: r[11],
+          proyecto: r[12],
+          entregaEstimada: r[13],
+          rondasCambios: r[14],
+          vigenciaDias: r[15],
+          total: r[21],
+          abono1Estado: r[24],
+          abono2Estado: r[26],
+          tokenAprobacion: r[28],
+          aprobadaPor: r[29],
+          aprobadaDoc: r[30],
+          aprobadaFecha: r[31],
+          folderUrl: r[35],
+          pdfCotUrl: r[36],
+          pdfPayUrl: r[37],
+          items: JSON.parse(r[34] || '[]')
+        });
+      }
+
+      const docSheet = getOrCreateSheet('documentos_legales');
+      const docRows = docSheet.getDataRange().getValues();
+      const documentosLegales = [];
+      for (let i = 1; i < docRows.length; i++) {
+        const r = docRows[i];
+        if (!r[0]) continue;
+        documentosLegales.push({
+          token: r[0],
+          codigoVersion: r[1],
+          tipo: r[2],
+          titulo: r[3],
+          estado: r[4],
+          fechaFirma: r[6],
+          firmanteNombre: r[7],
+          pdfUrl: r[12]
+        });
+      }
+
+      const projSheet = getOrCreateSheet('proyectos');
+      const projRows = projSheet.getDataRange().getValues();
+      const proyectos = [];
+      for (let i = 1; i < projRows.length; i++) {
+        const r = projRows[i];
+        if (!r[0]) continue;
+        proyectos.push({
+          idProyecto: r[0],
+          codigoVersion: r[1],
+          codigoBase: r[2],
+          fechaCreacion: r[3],
+          estado: r[4],
+          clienteNombre: r[5],
+          clienteMarca: r[6],
+          clienteDoc: r[7],
+          clienteTel: r[8],
+          clienteCorreo: r[9],
+          ciudad: r[10],
+          proyecto: r[11],
+          entregaEstimada: r[12],
+          rondasIncluidas: Number(r[13] || 0),
+          rondasUsadas: Number(r[14] || 0),
+          rondasExtra: Number(r[15] || 0),
+          historialCambios: JSON.parse(r[16] || '[]'),
+          fechaInicioReal: r[17],
+          inicioIso: r[18],
+          fechaPausaInicio: r[19],
+          pausaIso: r[20],
+          horasPausadas: Number(r[21] || 0),
+          motivoPausa: r[22],
+          fechaFinReal: r[23],
+          finIso: r[24],
+          tiempoEjecucionTexto: r[25],
+          valorInicial: Number(r[26] || 0),
+          valorExtras: Number(r[27] || 0),
+          valorTotalActual: Number(r[28] || 0),
+          esquemaPago: r[29],
+          abono1Monto: Number(r[30] || 0),
+          abono1Estado: r[31] || 'PENDIENTE',
+          abono2Monto: Number(r[32] || 0),
+          abono2Estado: r[33] || 'PENDIENTE',
+          referenciaPago: r[34],
+          checkInsumos: r[35] === 'SI',
+          checkPermisos: r[36] === 'SI',
+          enlaceEntregables: r[37],
+          notasInternas: r[38],
+          folderUrl: r[39],
+          pdfCotUrl: r[40],
+          pdfPayUrl: r[41],
+          pdfActaCierreUrl: r[42],
+          items: JSON.parse(r[43] || '[]')
+        });
+      }
+
+      return jsonResponse_({
+        ok: true,
+        clientes: clientes,
+        cotizaciones: cotizaciones.reverse(),
+        documentosLegales: documentosLegales,
+        proyectos: proyectos.reverse()
+      });
+    }
+
+    if (action === 'save_client') {
+      if (!isAdminAuthorized_(data.pin)) {
+        return jsonResponse_({ ok: false, error: 'No autorizado.' });
+      }
+      const cliSheet = getOrCreateSheet('clientes');
+      const idCliente = data.idCliente || ('CLI-' + String(cliSheet.getLastRow()).padStart(3, '0'));
+      cliSheet.appendRow([
+        idCliente,
+        nowBogotaStr_(),
+        data.nombre || '',
+        data.marca || '',
+        data.documento || '',
+        data.telefono || '',
+        data.correo || '',
+        data.ciudad || '',
+        data.notas || ''
+      ]);
+      return jsonResponse_({ ok: true, idCliente: idCliente });
+    }
+
+    if (action === 'save_quote_pro') {
+      if (!isAdminAuthorized_(data.pin)) {
+        return jsonResponse_({ ok: false, error: 'No autorizado.' });
+      }
+
+      const cotSheet = getOrCreateSheet('cotizaciones_pro');
+      const docSheet = getOrCreateSheet('documentos_legales');
+
+      if (data.supersedeCodigoVersion) {
+        const prevRows = cotSheet.getDataRange().getValues();
+        for (let i = 1; i < prevRows.length; i++) {
+          if (String(prevRows[i][0]).trim() === String(data.supersedeCodigoVersion).trim()) {
+            cotSheet.getRange(i + 1, 5).setValue('No aprobada');
+            break;
+          }
+        }
+      }
+
+      const codigoBase = String(data.codigoBase || 'COT-2026-001').trim();
+      const version = String(data.version || 'V1').trim();
+      const codigoVersion = `${codigoBase}-${version}`;
+      const tokenAprobacion = generateToken_('apr');
+
+      const folderLabel = `${codigoBase} - ${data.clienteMarca || data.clienteNombre || 'Cliente'}`;
+      const folder = getOrCreateProjectFolder_(folderLabel);
+      const folderUrl = folder ? folder.getUrl() : '';
+
+      let pdfCotUrl = '';
+      let pdfPayUrl = '';
+      const archivosPdf = guardarPdfsEnCarpeta_(folder, codigoVersion, data);
+
+      archivosPdf.forEach(f => {
+        if (f.tipo === 'cotizacion') pdfCotUrl = f.url;
+        if (f.tipo === 'pagos') pdfPayUrl = f.url;
+      });
+
+      const t = data.totals || {};
+      const newRow = [
+        codigoVersion,
+        codigoBase,
+        version,
+        nowBogotaStr_(),
+        data.estado || 'En revisión',
+        data.idCliente || '',
+        data.clienteNombre || '',
+        data.clienteMarca || '',
+        data.clienteDoc || '',
+        data.clienteTel || '',
+        data.clienteCorreo || '',
+        data.ciudad || '',
+        data.proyecto || '',
+        data.entregaEstimada || '',
+        data.rondasCambios || 2,
+        data.vigenciaDias || 7,
+        data.prioridadModo || 'none',
+        data.prioridadPct || 0,
+        t.subtotal || 0,
+        t.priorityFee || 0,
+        t.discount || 0,
+        t.total || 0,
+        data.esquemaPago || '50_50',
+        t.a1 || 0,
+        data.abono1Estado || 'PENDIENTE',
+        t.a2 || 0,
+        data.abono2Estado || 'PENDIENTE',
+        data.referenciaPago || '',
+        tokenAprobacion,
+        '', '', '', '',
+        JSON.stringify(data.reglasDocs || {}),
+        JSON.stringify(data.items || []),
+        folderUrl,
+        pdfCotUrl,
+        pdfPayUrl
+      ];
+      cotSheet.appendRow(newRow);
+
+      if (data.estado === 'Aprobada' || data.estado === 'En ejecución') {
+        ensureProjectFromQuoteRow_(newRow, data.estado === 'En ejecución' ? 'En ejecución' : 'Listo para iniciar');
+      }
+
+      const reglas = data.reglasDocs || {};
+      const docsGenerados = [];
+      const catalogDocs = [
+        { key: 'datos', title: 'Autorización Tratamiento de Datos Personales (Ley 1581)' },
+        { key: 'contrato', title: 'Contrato Modelo de Prestación de Servicios' },
+        { key: 'materiales', title: 'Autorización de Uso de Materiales Entregados por el Cliente' },
+        { key: 'imagen_adulto', title: 'Autorización de Uso de Imagen, Voz y Material Audiovisual' },
+        { key: 'imagen_menor', title: 'Autorización de Uso de Imagen y Voz de Menores de Edad' },
+        { key: 'colaborador', title: 'Acuerdo de Colaboración y Prestación de Servicios Independientes' }
+      ];
+
+      catalogDocs.forEach(docDef => {
+        if (reglas[docDef.key]) {
+          const tok = generateToken_('doc');
+          docSheet.appendRow([
+            tok,
+            codigoVersion,
+            docDef.key,
+            docDef.title,
+            'Pendiente',
+            nowBogotaStr_(),
+            '', '', '', '', '', '', ''
+          ]);
+          docsGenerados.push({
+            tipo: docDef.key,
+            titulo: docDef.title,
+            token: tok
+          });
+        }
+      });
+
+      return jsonResponse_({
+        ok: true,
+        codigoVersion: codigoVersion,
+        tokenAprobacion: tokenAprobacion,
+        documentos: docsGenerados,
+        folderUrl: folderUrl,
+        pdfCotUrl: pdfCotUrl,
+        pdfPayUrl: pdfPayUrl,
+        archivosPdf: archivosPdf
+      });
+    }
+
+    // GESTIÓN RÁPIDA DE PROYECTOS (Iniciar, Pausar, Reanudar, Rondas, Abonos, Finalizar)
+    if (action === 'project_action') {
+      if (!isAdminAuthorized_(data.pin)) {
+        return jsonResponse_({ ok: false, error: 'No autorizado.' });
+      }
+      const idProyecto = String(data.idProyecto || '').trim();
+      const subaction = String(data.subaction || '').trim();
+      if (!idProyecto) return jsonResponse_({ ok: false, error: 'Falta idProyecto.' });
+
+      const projSheet = getOrCreateSheet('proyectos');
+      const rows = projSheet.getDataRange().getValues();
+      let rowIdx = -1;
+      let r = null;
+
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]).trim() === idProyecto) {
+          rowIdx = i + 1;
+          r = rows[i];
+          break;
+        }
+      }
+      if (rowIdx === -1) return jsonResponse_({ ok: false, error: 'Proyecto no encontrado.' });
+
+      const codigoVersion = String(r[1] || '');
+      const codigoBase = String(r[2] || '');
+      const folderLabel = `${codigoBase} - ${r[6] || r[5] || 'Cliente'}`;
+
+      const syncQuoteStatus = (newQuoteStatus) => {
+        const cotSheet = getOrCreateSheet('cotizaciones_pro');
+        const cRows = cotSheet.getDataRange().getValues();
+        for (let j = 1; j < cRows.length; j++) {
+          if (String(cRows[j][0]).trim() === codigoVersion) {
+            cotSheet.getRange(j + 1, 5).setValue(newQuoteStatus);
+            break;
+          }
+        }
+      };
+
+      if (subaction === 'start') {
+        const nowStr = nowBogotaStr_();
+        const nowIso = new Date().toISOString();
+        projSheet.getRange(rowIdx, 5).setValue('En ejecución');
+        if (!r[17]) {
+          projSheet.getRange(rowIdx, 18, 1, 2).setValues([[nowStr, nowIso]]);
+        }
+        syncQuoteStatus('En ejecución');
+        return jsonResponse_({ ok: true, message: 'Proyecto iniciado.', fechaInicioReal: r[17] || nowStr });
+      }
+
+      if (subaction === 'pause') {
+        const nowStr = nowBogotaStr_();
+        const nowIso = new Date().toISOString();
+        const motivo = data.motivoPausa || 'Esperando material o aprobación del cliente';
+        projSheet.getRange(rowIdx, 5).setValue('Pausado / Esperando cliente');
+        projSheet.getRange(rowIdx, 20, 1, 2).setValues([[nowStr, nowIso]]);
+        projSheet.getRange(rowIdx, 23).setValue(motivo);
+        return jsonResponse_({ ok: true, message: 'Proyecto pausado.' });
+      }
+
+      if (subaction === 'resume') {
+        const pausaIso = String(r[20] || '');
+        let horasAcumuladas = Number(r[21] || 0);
+        if (pausaIso) {
+          const diffMs = Math.max(0, Date.now() - new Date(pausaIso).getTime());
+          horasAcumuladas += diffMs / (1000 * 60 * 60);
+        }
+        projSheet.getRange(rowIdx, 5).setValue('En ejecución');
+        projSheet.getRange(rowIdx, 20, 1, 2).setValues([['', '']]);
+        projSheet.getRange(rowIdx, 22).setValue(Number(horasAcumuladas.toFixed(2)));
+        return jsonResponse_({ ok: true, message: 'Proyecto reanudado.' });
+      }
+
+      if (subaction === 'add_round') {
+        const roundType = data.roundType || 'included';
+        const detail = String(data.detail || '').trim();
+        const extraCost = roundType === 'extra_paid' ? Math.max(0, Number(data.extraCost || 0)) : 0;
+
+        const historial = JSON.parse(r[16] || '[]');
+        const nextNum = historial.length + 1;
+        const typeLabels = {
+          included: 'Ronda incluida',
+          extra_paid: 'Ronda adicional con cobro',
+          extra_courtesy: 'Ronda adicional de cortesía ($0)',
+          warranty: 'Corrección técnica / garantía ($0)'
+        };
+
+        historial.push({
+          numero: nextNum,
+          tipo: roundType,
+          tipoLabel: typeLabels[roundType] || 'Ajuste',
+          fecha: nowBogotaStr_(),
+          detalle: detail || 'Ajustes solicitados por el cliente',
+          costo: extraCost
+        });
+
+        let rondasUsadas = Number(r[14] || 0);
+        let rondasExtra = Number(r[15] || 0);
+        if (roundType === 'included') {
+          rondasUsadas += 1;
+        } else if (roundType === 'extra_paid' || roundType === 'extra_courtesy') {
+          rondasExtra += 1;
+        }
+
+        const valorInicial = Number(r[26] || 0);
+        const valorExtras = Number(r[27] || 0) + extraCost;
+        const valorTotalActual = valorInicial + valorExtras;
+        const a1Monto = Number(r[30] || 0);
+        const a2Monto = Number(r[32] || 0) + extraCost;
+        const a2Estado = extraCost > 0 ? 'PENDIENTE' : (r[33] || 'PENDIENTE');
+
+        projSheet.getRange(rowIdx, 5).setValue('En revisión / Cambios');
+        projSheet.getRange(rowIdx, 15, 1, 3).setValues([[rondasUsadas, rondasExtra, JSON.stringify(historial)]]);
+        projSheet.getRange(rowIdx, 28, 1, 2).setValues([[valorExtras, valorTotalActual]]);
+        projSheet.getRange(rowIdx, 33, 1, 2).setValues([[a2Monto, a2Estado]]);
+
+        let newPayPdfUrl = r[41] || '';
+        if (data.regeneratePdf === true && extraCost > 0) {
+          newPayPdfUrl = regenerarSoloPdfPagos_(folderLabel, codigoVersion, {
+            clienteNombre: r[5],
+            clienteMarca: r[6],
+            proyecto: r[11],
+            valorExtras: valorExtras,
+            abono1Estado: r[31] || 'PENDIENTE',
+            abono2Estado: a2Estado,
+            referenciaPago: r[34] || '',
+            totals: {
+              total: valorTotalActual,
+              a1: a1Monto,
+              a2: a2Monto,
+              a1Label: 'Primer Abono',
+              a2Label: 'Segundo Abono + Excedente por Cambios'
+            }
+          });
+          if (newPayPdfUrl) projSheet.getRange(rowIdx, 42).setValue(newPayPdfUrl);
+        }
+
+        return jsonResponse_({
+          ok: true,
+          pdfPayUrl: newPayPdfUrl,
+          valorTotalActual: valorTotalActual,
+          abono2Monto: a2Monto
+        });
+      }
+
+      if (subaction === 'delete_round') {
+        const historial = JSON.parse(r[16] || '[]');
+        if (!historial.length) {
+          return jsonResponse_({ ok: false, error: 'No hay rondas registradas para eliminar.' });
+        }
+
+        let idx = -1;
+        if (data.roundNumber !== undefined && data.roundNumber !== null) {
+          idx = historial.findIndex(item => Number(item.numero) === Number(data.roundNumber));
+        } else if (data.roundIndex !== undefined && data.roundIndex !== null) {
+          idx = Number(data.roundIndex);
+        }
+
+        if (idx < 0 || idx >= historial.length) {
+          return jsonResponse_({ ok: false, error: 'Ronda de cambios no encontrada.' });
+        }
+
+        const removed = historial.splice(idx, 1)[0];
+        const removedCost = Number(removed.costo || 0);
+
+        historial.forEach((item, i) => {
+          item.numero = i + 1;
+        });
+
+        let rondasUsadas = 0;
+        let rondasExtra = 0;
+        let valorExtras = 0;
+
+        historial.forEach(item => {
+          const tipo = String(item.tipo || '');
+          const costo = Number(item.costo || 0);
+          if (tipo === 'included') {
+            rondasUsadas += 1;
+          } else if (tipo === 'extra_paid' || tipo === 'extra_courtesy') {
+            rondasExtra += 1;
+          }
+          if (tipo === 'extra_paid' && costo > 0) {
+            valorExtras += costo;
+          }
+        });
+
+        const valorInicial = Number(r[26] || 0);
+        const valorTotalActual = valorInicial + valorExtras;
+        const a1Monto = Number(r[30] || 0);
+        const a2Base = Math.max(0, valorInicial - a1Monto);
+        const a2Monto = a2Base + valorExtras;
+
+        const estadoActual = String(r[4] || '');
+        const nuevoEstado =
+          historial.length === 0 && estadoActual === 'En revisión / Cambios'
+            ? 'En ejecución'
+            : estadoActual;
+
+        projSheet.getRange(rowIdx, 5).setValue(nuevoEstado);
+        projSheet.getRange(rowIdx, 15, 1, 3).setValues([[
+          rondasUsadas,
+          rondasExtra,
+          JSON.stringify(historial)
+        ]]);
+        projSheet.getRange(rowIdx, 28, 1, 2).setValues([[
+          valorExtras,
+          valorTotalActual
+        ]]);
+        projSheet.getRange(rowIdx, 33).setValue(a2Monto);
+
+        let newPayPdfUrl = r[41] || '';
+        if (removedCost > 0) {
+          newPayPdfUrl = regenerarSoloPdfPagos_(folderLabel, codigoVersion, {
+            clienteNombre: r[5],
+            clienteMarca: r[6],
+            proyecto: r[11],
+            valorExtras: valorExtras,
+            abono1Estado: r[31] || 'PENDIENTE',
+            abono2Estado: r[33] || 'PENDIENTE',
+            referenciaPago: r[34] || '',
+            totals: {
+              total: valorTotalActual,
+              a1: a1Monto,
+              a2: a2Monto,
+              a1Label: 'Primer Abono',
+              a2Label: valorExtras > 0 ? 'Segundo Abono + Excedente por Cambios' : 'Segundo Abono'
+            }
+          });
+          if (newPayPdfUrl) projSheet.getRange(rowIdx, 42).setValue(newPayPdfUrl);
+        }
+
+        return jsonResponse_({
+          ok: true,
+          removed: removed,
+          rondasUsadas: rondasUsadas,
+          rondasExtra: rondasExtra,
+          valorExtras: valorExtras,
+          valorTotalActual: valorTotalActual,
+          abono2Monto: a2Monto,
+          pdfPayUrl: newPayPdfUrl
+        });
+      }
+
+      if (subaction === 'toggle_abono') {
+        const which = Number(data.which || 1);
+        const newStatus = String(data.newStatus || 'CONFIRMADO');
+        const ref = String(data.referenciaPago !== undefined ? data.referenciaPago : (r[34] || '')).trim();
+
+        const a1Estado = which === 1 ? newStatus : (r[31] || 'PENDIENTE');
+        const a2Estado = which === 2 ? newStatus : (r[33] || 'PENDIENTE');
+
+        projSheet.getRange(rowIdx, 32).setValue(a1Estado);
+        projSheet.getRange(rowIdx, 34, 1, 2).setValues([[a2Estado, ref]]);
+
+        const cotSheet = getOrCreateSheet('cotizaciones_pro');
+        const cRows = cotSheet.getDataRange().getValues();
+        for (let j = 1; j < cRows.length; j++) {
+          if (String(cRows[j][0]).trim() === codigoVersion) {
+            cotSheet.getRange(j + 1, 25).setValue(a1Estado);
+            cotSheet.getRange(j + 1, 27, 1, 2).setValues([[a2Estado, ref]]);
+            break;
+          }
+        }
+
+        let newPayPdfUrl = r[41] || '';
+        if (data.regeneratePdf === true) {
+          const valorExtras = Number(r[27] || 0);
+          newPayPdfUrl = regenerarSoloPdfPagos_(folderLabel, codigoVersion, {
+            clienteNombre: r[5],
+            clienteMarca: r[6],
+            proyecto: r[11],
+            valorExtras: valorExtras,
+            abono1Estado: a1Estado,
+            abono2Estado: a2Estado,
+            referenciaPago: ref,
+            totals: {
+              total: Number(r[28] || 0),
+              a1: Number(r[30] || 0),
+              a2: Number(r[32] || 0),
+              a1Label: 'Primer Abono',
+              a2Label: valorExtras > 0 ? 'Segundo Abono + Excedente por Cambios' : 'Segundo Abono'
+            }
+          });
+          if (newPayPdfUrl) projSheet.getRange(rowIdx, 42).setValue(newPayPdfUrl);
+        }
+
+        return jsonResponse_({ ok: true, pdfPayUrl: newPayPdfUrl });
+      }
+
+      if (subaction === 'update_meta') {
+        if (data.estadoProyecto) projSheet.getRange(rowIdx, 5).setValue(data.estadoProyecto);
+        if (data.checkInsumos !== undefined) projSheet.getRange(rowIdx, 36).setValue(data.checkInsumos ? 'SI' : 'NO');
+        if (data.checkPermisos !== undefined) projSheet.getRange(rowIdx, 37).setValue(data.checkPermisos ? 'SI' : 'NO');
+        if (data.enlaceEntregables !== undefined) projSheet.getRange(rowIdx, 38).setValue(data.enlaceEntregables);
+        if (data.notasInternas !== undefined) projSheet.getRange(rowIdx, 39).setValue(data.notasInternas);
+        return jsonResponse_({ ok: true });
+      }
+
+      if (subaction === 'finish') {
+        const nowStr = nowBogotaStr_();
+        const nowDate = new Date();
+        const nowIso = nowDate.toISOString();
+        const inicioIso = String(r[18] || '');
+        const horasPausadas = Number(r[21] || 0);
+
+        let duracionTexto = 'Completado';
+        if (inicioIso) {
+          const totalMs = Math.max(0, nowDate.getTime() - new Date(inicioIso).getTime());
+          const netMs = Math.max(60000, totalMs - (horasPausadas * 3600000));
+          duracionTexto = formatDurationMs_(netMs);
+        }
+
+        const enlaceFinal = data.enlaceEntregables !== undefined ? data.enlaceEntregables : (r[37] || '');
+        const notasFinal = data.notasInternas !== undefined ? data.notasInternas : (r[38] || '');
+
+        projSheet.getRange(rowIdx, 5).setValue('Terminado / Entregado');
+        projSheet.getRange(rowIdx, 24, 1, 3).setValues([[nowStr, nowIso, duracionTexto]]);
+        projSheet.getRange(rowIdx, 38, 1, 2).setValues([[enlaceFinal, notasFinal]]);
+
+        syncQuoteStatus('Aprobada - Entregada');
+
+        const projObj = {
+          idProyecto: r[0],
+          codigoVersion: codigoVersion,
+          clienteNombre: r[5],
+          clienteMarca: r[6],
+          clienteDoc: r[7],
+          proyecto: r[11],
+          rondasIncluidas: Number(r[13] || 0),
+          rondasUsadas: Number(r[14] || 0),
+          rondasExtra: Number(r[15] || 0),
+          historialCambios: JSON.parse(r[16] || '[]'),
+          fechaInicioReal: r[17] || nowStr,
+          horasPausadas: horasPausadas,
+          fechaFinReal: nowStr,
+          tiempoEjecucionTexto: duracionTexto,
+          valorInicial: Number(r[26] || 0),
+          valorExtras: Number(r[27] || 0),
+          valorTotalActual: Number(r[28] || 0),
+          abono1Monto: Number(r[30] || 0),
+          abono1Estado: r[31] || 'PENDIENTE',
+          abono2Monto: Number(r[32] || 0),
+          abono2Estado: r[33] || 'PENDIENTE',
+          enlaceEntregables: enlaceFinal,
+          items: JSON.parse(r[43] || '[]')
+        };
+
+        const folder = getOrCreateProjectFolder_(folderLabel);
+        let actaUrl = '';
+        if (folder) {
+          const actaHtml = buildDarkClosurePdfHtml_(projObj);
+          const actaBlob = HtmlService.createHtmlOutput(actaHtml).getBlob().getAs('application/pdf');
+          const actaFile = upsertFileInFolder_(folder, `Acta_Resumen_Cierre_${codigoVersion}.pdf`, actaBlob);
+          if (actaFile) {
+            actaUrl = actaFile.getUrl();
+            projSheet.getRange(rowIdx, 43).setValue(actaUrl);
+          }
+        }
+
+        return jsonResponse_({
+          ok: true,
+          fechaFinReal: nowStr,
+          tiempoEjecucionTexto: duracionTexto,
+          pdfActaCierreUrl: actaUrl
+        });
+      }
+
+      return jsonResponse_({ ok: false, error: 'Subacción no reconocida.' });
+    }
+
+    if (action === 'approve_quote_by_token') {
+      const token = String(data.token || '').trim();
+      if (!token) return jsonResponse_({ ok: false, error: 'Token requerido.' });
+
+      const cotSheet = getOrCreateSheet('cotizaciones_pro');
+      const rows = cotSheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][28]).trim() === token) {
+          const rowIdx = i + 1;
+          const nowStr = nowBogotaStr_();
+          cotSheet.getRange(rowIdx, 5).setValue('Aprobada');
+          cotSheet.getRange(rowIdx, 30, 1, 4).setValues([[
+            data.nombreAceptante || '',
+            data.documentoAceptante || '',
+            nowStr,
+            data.ip || 'No disponible'
+          ]]);
+
+          const updatedRow = cotSheet.getRange(rowIdx, 1, 1, cotSheet.getLastColumn()).getValues()[0];
+          const idProyecto = ensureProjectFromQuoteRow_(updatedRow, 'Listo para iniciar');
+
+          return jsonResponse_({
+            ok: true,
+            codigoVersion: rows[i][0],
+            idProyecto: idProyecto,
+            fechaAprobacion: nowStr
+          });
+        }
+      }
+      return jsonResponse_({ ok: false, error: 'Enlace de cotización no válido.' });
+    }
+
+    if (action === 'sign_legal_doc_by_token') {
+      const token = String(data.token || '').trim();
+      if (!token) return jsonResponse_({ ok: false, error: 'Token requerido.' });
+
+      const docSheet = getOrCreateSheet('documentos_legales');
+      const rows = docSheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]).trim() === token) {
+          const rowIdx = i + 1;
+          const nowStr = nowBogotaStr_();
+          let pdfUrl = '';
+
+          if (data.pdfSignedBase64) {
+            const folder = getOrCreateProjectFolder_(`${rows[i][1]} - Firmas`);
+            if (folder) {
+              const blob = Utilities.newBlob(
+                Utilities.base64Decode(data.pdfSignedBase64),
+                'application/pdf',
+                `${rows[i][2]}_${rows[i][1]}_FIRMADO.pdf`
+              );
+              const saved = upsertFileInFolder_(folder, `${rows[i][2]}_${rows[i][1]}_FIRMADO.pdf`, blob);
+              if (saved) pdfUrl = saved.getUrl();
+            }
+          }
+
+          docSheet.getRange(rowIdx, 5).setValue('Firmado');
+          docSheet.getRange(rowIdx, 7, 1, 7).setValues([[
+            nowStr,
+            data.firmanteNombre || '',
+            data.firmanteDoc || '',
+            JSON.stringify(data.formData || {}),
+            data.ip || 'No disponible',
+            data.userAgent || '',
+            pdfUrl
+          ]]);
+
+          return jsonResponse_({
+            ok: true,
+            fechaFirma: nowStr,
+            pdfUrl: pdfUrl
+          });
+        }
+      }
+      return jsonResponse_({ ok: false, error: 'Enlace de documento no válido.' });
+    }
+
+    const sheet = getOrCreateSheet(action);
+
+    if (action === 'cotizacion') {
+      const row = [
+        data.evidenceId || '',
+        data.timestampLocal || nowBogotaStr_(),
+        data.nombre || '',
+        data.marca || '',
+        data.contacto || 'Vía WhatsApp',
+        data.servicio || '',
+        data.fecha || '',
+        data.drive || '',
+        data.detalles || '',
+        data.requiredDataConsent ? 'SI' : 'NO',
+        data.optionalMarketingConsent ? 'SI' : 'NO',
+        data.policyVersion || 'v2026.11.30',
+        'Nuevo lead',
+        data.ip || 'No disponible',
+        data.pageUrl || '',
+        data.localeTimezone || '',
+        data.userAgent || '',
+        data.timestampIso || new Date().toISOString()
+      ];
+      sheet.appendRow(row);
+
+      if (ADMIN_EMAIL) {
+        MailApp.sendEmail({
+          to: ADMIN_EMAIL,
+          subject: `Nueva Cotización: ${row[5]} — ${row[2]} (Rodeo Studios)`,
+          body:
+            `Nuevo cliente solicitó cotización desde rodeo.lat:\n\n` +
+            `ID Evidencia: ${row[0]}\n` +
+            `Fecha/Hora: ${row[1]}\n` +
+            `IP Origen: ${row[13]}\n` +
+            `Cliente: ${row[2]}\n` +
+            `Marca / Empresa: ${row[3]}\n` +
+            `Contacto: ${row[4]}\n` +
+            `Servicio: ${row[5]}\n` +
+            `Ciudad / Fecha: ${row[6]}\n` +
+            `Drive: ${row[7]}\n` +
+            `Autorizó datos: ${row[9]} | Marketing: ${row[10]}\n\n` +
+            `Detalles:\n${row[8]}`
+        });
+      }
+
+      return jsonResponse_({ ok: true, id: row[0] });
+    }
+
+    if (action === 'talento') {
+      const row = [
+        data.evidenceId || '',
+        data.timestampLocal || nowBogotaStr_(),
+        data.nombre || '',
+        data.rol || '',
+        data.ciudad || '',
+        data.portafolio || '',
+        data.requiredDataConsent ? 'SI' : 'NO',
+        data.optionalMarketingConsent ? 'SI' : 'NO',
+        data.policyVersion || 'v2026.11.30',
+        'Pendiente de revisión',
+        data.ip || 'No disponible',
+        data.pageUrl || '',
+        data.localeTimezone || '',
+        data.userAgent || '',
+        data.timestampIso || new Date().toISOString()
+      ];
+      sheet.appendRow(row);
+
+      if (ADMIN_EMAIL) {
+        MailApp.sendEmail({
+          to: ADMIN_EMAIL,
+          subject: `Nuevo Talento Creativo: ${row[3]} — ${row[2]} (Rodeo Studios)`,
+          body:
+            `Nueva postulación a Talento Creativo:\n\n` +
+            `ID Evidencia: ${row[0]}\n` +
+            `Fecha/Hora: ${row[1]}\n` +
+            `IP Origen: ${row[10]}\n` +
+            `Nombre: ${row[2]}\n` +
+            `Especialidad: ${row[3]}\n` +
+            `Ciudad: ${row[4]}\n` +
+            `Portafolio: ${row[5]}\n` +
+            `Autorizó datos: ${row[6]} | Marketing: ${row[7]}`
+        });
+      }
+
+      return jsonResponse_({ ok: true, id: row[0] });
+    }
+
+    const now = data.timestampIso ? new Date(data.timestampIso) : new Date();
+    const validNow = isNaN(now.getTime()) ? new Date() : now;
+    const tipo = data.tipo || 'Peticion general';
+    const plazo = Number(data.plazoHabiles || (String(tipo).includes('Consulta Habeas Data') ? 10 : 15));
+    const dueDate = addBusinessDaysColombia_(validNow, plazo);
+    const fechaLimiteTexto = data.fechaLimiteEstimada || formatFechaEs_(dueDate);
+    const leyendaSic = buildSicLegend_(tipo);
+    const estadoInicial = data.estado || (String(tipo).includes('Habeas Data') ? 'Reclamo en trámite' : 'Radicado — En trámite');
+
+    const row = [
+      data.radicado || '',
+      data.fechaRadicacion || validNow.toLocaleString('es-CO'),
+      fechaLimiteTexto,
+      plazo,
+      tipo,
+      data.nombre || '',
+      data.documento || '',
+      data.correo || '',
+      data.telefono || '',
+      data.detalle || '',
+      estadoInicial,
+      data.respuestaResumen || '',
+      data.requiredDataConsent ? 'SI' : 'NO',
+      data.policyVersion || 'v2026.11.30',
+      data.ip || 'No disponible',
+      data.pageUrl || '',
+      data.localeTimezone || '',
+      data.userAgent || '',
+      validNow.toISOString(),
+      data.direccion || '',
+      data.soportes || '',
+      leyendaSic,
+      ''
+    ];
+    sheet.appendRow(row);
+
+    if (ADMIN_EMAIL) {
+      MailApp.sendEmail({
+        to: ADMIN_EMAIL,
+        subject: `Nueva PQR radicada: ${row[0]} (${row[4]}) — Rodeo Studios`,
+        body:
+          `Se registró una nueva PQR en Rodeo Studios:\n\n` +
+          `Radicado: ${row[0]}\n` +
+          `Leyenda SIC: ${row[21]}\n` +
+          `Fecha radicación: ${row[1]}\n` +
+          `IP Origen: ${row[14]}\n` +
+          `Plazo legal: ${row[3]} días hábiles colombianos (límite: ${row[2]})\n` +
+          `Tipo: ${row[4]}\n` +
+          `Titular: ${row[5]} (${row[6]})\n` +
+          `Correo: ${row[7]} | Teléfono: ${row[8]}\n` +
+          `Dirección notificación: ${row[19] || 'No indicada'}\n` +
+          `Soportes: ${row[20] || 'Ninguno'}\n` +
+          `Estado: ${row[10]}\n\n` +
+          `Detalle:\n${row[9]}`
+      });
+    }
+
+    return jsonResponse_({
+      ok: true,
+      radicado: row[0],
+      fechaLimiteEstimada: fechaLimiteTexto,
+      leyendaSic: leyendaSic
+    });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message });
+  }
+}
+
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) || {};
+
+    if (params.quoteToken) {
+      const token = String(params.quoteToken).trim();
+      const cotSheet = getOrCreateSheet('cotizaciones_pro');
+      const rows = cotSheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (String(r[28]).trim() === token) {
+          return jsonResponse_({
+            ok: true,
+            quote: {
+              codigoVersion: r[0],
+              fecha: r[3],
+              estado: r[4],
+              clienteNombre: r[6],
+              clienteMarca: r[7],
+              clienteDoc: r[8],
+              ciudad: r[11],
+              proyecto: r[12],
+              entregaEstimada: r[13],
+              rondasCambios: r[14],
+              vigenciaDias: r[15],
+              subtotal: r[18],
+              recargoPrioridad: r[19],
+              descuento: r[20],
+              total: r[21],
+              esquemaPago: r[22],
+              abono1: r[23],
+              abono2: r[25],
+              aprobadaFecha: r[31],
+              items: JSON.parse(r[34] || '[]')
+            }
+          });
+        }
+      }
+      return jsonResponse_({ ok: false, found: false });
+    }
+
+    if (params.docToken) {
+      const token = String(params.docToken).trim();
+      const docSheet = getOrCreateSheet('documentos_legales');
+      const rows = docSheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (String(r[0]).trim() === token) {
+          return jsonResponse_({
+            ok: true,
+            doc: {
+              token: r[0],
+              codigoVersion: r[1],
+              tipo: r[2],
+              titulo: r[3],
+              estado: r[4],
+              fechaFirma: r[6]
+            }
+          });
+        }
+      }
+      return jsonResponse_({ ok: false, found: false });
+    }
+
+    const radicadoQuery = String(params.radicado || '').trim().toUpperCase();
+    const verifQuery = String(params.verif || '').trim().toLowerCase();
+
+    if (!radicadoQuery) {
+      return jsonResponse_({ ok: false, error: 'Falta el radicado' });
+    }
+
+    const sheet = getOrCreateSheet('pqr');
+    const values = sheet.getDataRange().getValues();
+    for (let i = 1; i < values.length; i++) {
+      const r = values[i];
+      if (String(r[0]).trim().toUpperCase() === radicadoQuery) {
+        const docStr = String(r[6] || '').trim().toLowerCase();
+        const emailStr = String(r[7] || '').trim().toLowerCase();
+        const docDigits = docStr.replace(/\D/g, '');
+        const verifDigits = verifQuery.replace(/\D/g, '');
+
+        const verified = Boolean(
+          verifQuery && (
+            (emailStr && verifQuery === emailStr) ||
+            (verifDigits.length >= 4 && docDigits.endsWith(verifDigits.slice(-4)))
+          )
+        );
+
+        let fechaLimFmt = String(r[2] || '').trim();
+        if (r[2] instanceof Date && !isNaN(r[2].getTime())) {
+          fechaLimFmt = formatFechaEs_(r[2]);
+        } else if (/^\d{4}-\d{2}-\d{2}T/.test(fechaLimFmt)) {
+          const parsedIso = new Date(fechaLimFmt);
+          if (!isNaN(parsedIso.getTime())) fechaLimFmt = formatFechaEs_(parsedIso);
+        }
+
+        const tipoVal = String(r[4] || '');
+        const leyendaSic = String(r[21] || '').trim() || buildSicLegend_(tipoVal);
+
+        return jsonResponse_({
+          ok: true,
+          verified: verified,
+          record: {
+            radicado: r[0],
+            fechaRadicacion: r[1],
+            fechaLimiteEstimada: fechaLimFmt,
+            plazoHabiles: r[3],
+            tipo: tipoVal,
+            leyendaSic: leyendaSic,
+            nombre: verified ? r[5] : maskText_(r[5], 2, 1),
+            documento: verified ? r[6] : maskText_(r[6], 2, 2),
+            correo: verified ? r[7] : maskText_(r[7], 2, 0),
+            telefono: verified ? r[8] : maskText_(r[8], 3, 2),
+            estado: r[10] || 'Radicado — En trámite',
+            respuestaResumen: r[11] || '',
+            prorrogaSubsanacion: r[22] || ''
+          }
+        });
+      }
+    }
+
+    return jsonResponse_({ ok: false, found: false });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message });
+  }
+}
