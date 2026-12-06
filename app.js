@@ -342,7 +342,9 @@ document.addEventListener('DOMContentLoaded', () => {
     { name: 'Spa Ángeles', logo: 'assets/logo-spaangeles.png', work: 'Reels y fotografía' },
     { name: 'StreamyFood', logo: 'assets/logo-streamyfood.png', work: 'Fotoproducto para el Burger Máster 2026' },
     { name: 'El Vaquero', logo: 'assets/logo-vaquero.png', work: 'Aftermovie' },
-    { name: 'Verdecielo', logo: 'assets/logo-verdecielo.png', work: 'Comerciales' }
+    { name: 'Verdecielo', logo: 'assets/logo-verdecielo.png', work: 'Comerciales' },
+    { name: 'Cofrem', logo: 'assets/logo_cofrem.svg', work: "Reels"}
+
   ];
 
   const brandSliders = document.querySelectorAll('[data-brands-slider]');
@@ -411,7 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
         videoId: '2ykmKJYAQY8',
         client: 'Evento Social',
         title: 'Pool Party Aftermovie',
-        desc: 'Cobertura audiovisual de Pool Party con tomas dinámicas, color cinematográfico y diseño sonoro.',
+        desc: 'Cobertura audiovisual de Pool Party con tomas dinámica y diseño sonoro.',
         serviceParam: 'Aftermovie'
       },
       {
@@ -548,7 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
         src: 'assets/portafolio/modelo1.jpg',
         client: 'Retrato Editorial',
         title: 'Sesión Retrato — Toma 01',
-        desc: 'Sesión fotográfica individual con dirección de arte e iluminación natural/estudio.',
+        desc: 'Sesión fotográfica individual con dirección de arte e iluminación natural.',
         serviceParam: 'Sesiones de Fotos'
       },
       {
@@ -557,7 +559,7 @@ document.addEventListener('DOMContentLoaded', () => {
         src: 'assets/portafolio/modelo2.jpg',
         client: 'Retrato Editorial',
         title: 'Sesión Retrato — Toma 02',
-        desc: 'Book personal y retrato editorial producido en exteriores en el Meta.',
+        desc: 'Book personal y retrato editorial producido en exteriores.',
         serviceParam: 'Sesiones de Fotos'
       },
       {
@@ -566,7 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
         src: 'assets/portafolio/modelo3.jpg',
         client: 'Retrato Editorial',
         title: 'Sesión Retrato — Toma 03',
-        desc: 'Composición de retrato con profundidad de campo y gradación de color Rodeo.',
+        desc: 'Composición de retrato con profundidad de campo y gradación de color.',
         serviceParam: 'Sesiones de Fotos'
       },
       {
