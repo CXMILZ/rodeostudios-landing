@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const POLICY_VERSION = 'v2026.11.30';
   const EVIDENCE_STORAGE_KEY = 'rodeo_consent_evidence_v1';
   const FORM_COOLDOWN_KEY = 'rodeo_form_last_submit_v1';
-  const RODEO_DB_API_URL = 'https://script.google.com/macros/s/AKfycbwd_Ljw7MxhxjPHhPDVxOvagHdh_cuCO24VgeJZ3CIwqKl_OYE-EcCuSa7sAzDnA2_U/exec';
+  const RODEO_DB_API_URL = 'https://script.google.com/macros/s/AKfycbzjI7kSwyBRDIZy2P3eYZnZtpDvJtyeM_03LmllFGbt0dWaK5T1AIH3P1ZqmIDJOd8d/exec';
 
   /* Utilidades de seguridad y sanitización */
   const cleanPlainText = (val, maxLen = 500) => {
