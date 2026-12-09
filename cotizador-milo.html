@@ -4,2239 +4,1601 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Cotizador y Proyectos Rodeo Studios — Milo</title>
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
+  <title>Panel Operativo y Cotizador — Rodeo Studios</title>
   <style>
     :root {
       --bg: #070908;
       --surface: #0e1311;
-      --surface-2: #151c19;
+      --surface-2: #141b18;
       --border: rgba(16, 185, 129, 0.22);
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --text: #f5f7f6;
-      --muted: #9aa8a1;
+      --text: #f4f7f5;
+      --muted: #93a19a;
       --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.14);
-      --emerald-deep: #064e3b;
-      --red-soft: rgba(239, 68, 68, 0.15);
-      --red-border: rgba(239, 68, 68, 0.45);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.15);
+      --emerald-dark: #059669;
       --danger: #ef4444;
+      --warn: #f59e0b;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.11), transparent 36%),
-        var(--bg);
+      background: radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.12), transparent 38%), var(--bg);
       color: var(--text);
       line-height: 1.45;
       padding: 18px;
-      min-height: 100vh;
     }
-
     .container { max-width: 1240px; margin: 0 auto; }
-    .hidden { display: none !important; }
 
-    .logo-img {
-      height: 30px;
-      width: auto;
-      max-width: 150px;
-      object-fit: contain;
-      display: block;
-    }
-
-    /* Login */
     .lock-screen {
-      max-width: 400px;
-      margin: 85px auto;
+      max-width: 420px;
+      margin: 70px auto;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 24px;
+      border-radius: 18px;
+      padding: 28px;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
-    .lock-screen h1 { font-size: 1.25rem; margin-top: 14px; margin-bottom: 6px; }
-    .lock-screen p { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+    .lock-screen img { height: 34px; margin-bottom: 14px; }
+    .lock-screen h1 { font-size: 1.2rem; margin-bottom: 6px; }
+    .lock-screen p { color: var(--muted); font-size: 0.86rem; margin-bottom: 18px; }
+    .pin-row { display: flex; gap: 10px; }
+    .pin-row input {
+      flex: 1;
+      text-align: center;
+      font-size: 1.15rem;
+      letter-spacing: 0.25em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 11px;
+    }
 
-    /* Topbar y navegación de paneles */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
-      padding: 14px 18px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 15px;
-    }
-    .mode-bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-    .mode-btn {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: var(--surface);
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .mode-btn.active {
-      background: var(--emerald-soft);
-      color: #6ee7b7;
-      border-color: var(--emerald);
-    }
-    .count-pill {
-      background: rgba(16, 185, 129, 0.25);
-      color: #a7f3d0;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 960px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 14px 20px;
       margin-bottom: 16px;
     }
-    .card h2 {
-      font-size: 0.98rem;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(16, 185, 129, 0.16);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 640px) {
-      .form-grid { grid-template-columns: 1fr; }
-    }
-
-    label {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    input, select, textarea {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border-subtle);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 9px 11px;
-      font-size: 0.88rem;
-      font-family: inherit;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: 1px solid var(--emerald);
-      border-color: var(--emerald);
-    }
-
-    .check-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-subtle);
-      padding: 10px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .check-item input[type="checkbox"] {
-      width: auto;
-      margin-top: 3px;
-      accent-color: var(--emerald);
-    }
-    .check-item strong { font-size: 0.85rem; display: block; color: var(--text); }
-    .check-item small { font-size: 0.75rem; color: var(--muted); display: block; }
-
-    .item-row {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .picker-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    @media (max-width: 640px) {
-      .picker-grid { grid-template-columns: 1fr; }
-    }
-    .item-top {
-      display: grid;
-      grid-template-columns: 2fr 0.8fr 1fr 1fr auto;
-      gap: 8px;
-      align-items: end;
-      margin-bottom: 8px;
-    }
-    @media (max-width: 720px) {
-      .item-top { grid-template-columns: 1fr 1fr; }
-    }
-
-    .floor-alert {
-      font-size: 0.74rem;
-      color: var(--amber);
-      margin-top: 3px;
-      font-weight: 600;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 9px;
-      padding: 9px 14px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--emerald);
-      color: #051c13;
-    }
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-amber {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-    }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 8px 10px;
-    }
-    .btn-xs {
-      padding: 5px 10px;
-      font-size: 0.76rem;
-    }
-
-    .summary-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 12px;
-    }
-    .summary-line {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.86rem;
-      margin-bottom: 6px;
-      color: var(--muted);
-    }
-    .summary-total {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #6ee7b7;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      margin-top: 8px;
-    }
-
-    /* Aviso de guardado con X de cierre y mensaje listo para copiar */
-    @keyframes drivePop {
-      0% { transform: scale(0.97); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .result-box {
-      position: relative;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid var(--emerald);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      font-size: 0.85rem;
-      animation: drivePop 0.25s ease-out;
-    }
-    .close-banner-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #f5f7f6;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .close-banner-btn:hover { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
-    .drive-banner {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid rgba(110, 231, 183, 0.45);
-      color: #a7f3d0;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      margin-bottom: 8px;
-    }
-    .result-box a { color: #6ee7b7; font-weight: 700; }
-    .msg-template-box {
-      background: #0a0f0d;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 12px;
-    }
-    .msg-template-box textarea {
-      background: #111714;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      margin-top: 6px;
-      margin-bottom: 8px;
-    }
-    .token-pill {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border-subtle);
-      padding: 8px 10px;
-      border-radius: 8px;
-      margin-top: 6px;
-      font-size: 0.8rem;
-      flex-wrap: wrap;
-    }
-
-    /* Historial / Editar Cotizaciones */
-    .history-list { display: grid; gap: 10px; }
-    .history-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .history-item.ver-newer {
-      border-color: rgba(16, 185, 129, 0.55);
-      background: rgba(16, 185, 129, 0.08);
-    }
-    .history-item.ver-superseded {
-      border-color: var(--red-border);
-      background: var(--red-soft);
-    }
-    .ver-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      margin-left: 6px;
-    }
-    .badge-green {
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-    }
-    .badge-red {
-      background: rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-    }
-    .badge-amber {
-      background: rgba(245, 158, 11, 0.22);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-    }
-
-    /* PANEL DE ADMINISTRACIÓN DE PROYECTOS */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 720px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    .kpi-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 12px;
-    }
-    .kpi-card small { color: var(--muted); font-size: 0.73rem; display: block; }
-    .kpi-card strong { font-size: 1.25rem; color: #6ee7b7; }
-
-    .proj-layout {
-      display: grid;
-      grid-template-columns: 0.85fr 1.15fr;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (max-width: 960px) {
-      .proj-layout { grid-template-columns: 1fr; }
-    }
-    .proj-card-mini {
-      background: var(--surface-2);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 9px;
-      cursor: pointer;
-    }
-    .proj-card-mini.selected {
-      border-color: var(--emerald);
-      background: rgba(16, 185, 129, 0.1);
-    }
-    .semaphore-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 640px) {
-      .semaphore-grid { grid-template-columns: 1fr; }
-    }
-    .sem-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 0.8rem;
-    }
-    .round-log-item {
-      background: var(--surface-2);
-      border-left: 3px solid var(--emerald);
-      padding: 9px 11px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 0.82rem;
-    }
-    .round-log-item.extra { border-left-color: var(--amber); }
-
-    /* Pestañas PDF */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { height: 28px; width: auto; object-fit: contain; }
+    .brand h1 { font-size: 1.05rem; letter-spacing: 0.04em; }
+    .brand span { color: var(--muted); font-size: 0.8rem; display: block; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
-      flex: 1;
-      padding: 9px;
-      border-radius: 9px;
-      border: 1px solid var(--border-subtle);
-      background: var(--surface);
-      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
     }
     .tab-btn.active {
-      background: var(--emerald-soft);
-      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.2);
       border-color: var(--emerald);
-    }
-
-    /* PDFs: Fondo negro, letra blanca, acento esmeralda sobrio y TOTAL grande */
-    .pdf-sheet {
-      background: #090b0a;
-      color: #f4f7f5;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      font-size: 12.5px;
-    }
-    .pdf-accent-bar {
-      height: 4px;
-      background: linear-gradient(90deg, #064e3b 0%, #10b981 100%);
-    }
-    .pdf-header {
-      background: #050706;
-      color: #ffffff;
-      padding: 18px 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid rgba(16, 185, 129, 0.22);
-    }
-    .pdf-header h3 { font-size: 15px; letter-spacing: 0.06em; color: #ffffff; }
-    .pdf-header small { color: #a7f3d0; display: block; font-size: 11px; }
-    .pdf-badge {
-      background: #064e3b;
-      color: #a7f3d0;
-      border: 1px solid #10b981;
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 11px;
-      text-align: right;
-      white-space: nowrap;
-    }
-    .pdf-body { padding: 18px 22px; background: #090b0a; color: #f4f7f5; }
-    .pdf-meta {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .pdf-box {
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-left: 3px solid #10b981;
-      border-radius: 9px;
-      padding: 10px 12px;
-      background: #111513;
-      color: #f4f7f5;
-    }
-    .pdf-box strong {
-      display: block;
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
       color: #6ee7b7;
-      margin-bottom: 4px;
     }
-
-    table.pdf-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 14px;
-      table-layout: fixed;
-    }
-    table.pdf-table th {
-      background: #064e3b;
-      color: #ffffff;
-      text-align: left;
-      padding: 8px;
-      font-size: 11px;
-      border-bottom: 1px solid rgba(16, 185, 129, 0.35);
-    }
-    table.pdf-table td {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 8px;
-      vertical-align: top;
-      word-wrap: break-word;
-      color: #f4f7f5;
-    }
-    table.pdf-table tbody tr:nth-child(even) td {
-      background: #0e1210;
-    }
-    .text-right { text-align: right; }
-
-    .pdf-total-hero {
-      background: linear-gradient(135deg, #063829 0%, #0d1713 100%);
-      border: 1px solid #10b981;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .pdf-total-hero .label {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      color: #a7f3d0;
-    }
-    .pdf-total-hero .amount {
-      font-size: 24px;
-      font-weight: 900;
-      color: #ffffff;
-      letter-spacing: -0.01em;
-    }
-
     .status-pill {
-      display: inline-block;
-      padding: 3px 8px;
+      font-size: 0.78rem;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
-    }
-    .pill-pending { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-    .pill-ok { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
-
-    .pay-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-    @media (max-width: 640px) {
-      .pay-grid { grid-template-columns: 1fr; }
-    }
-    .pay-card {
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      border-radius: 9px;
-      padding: 10px;
-      background: #111513;
-      color: #f4f7f5;
-    }
-    .pay-title {
-      font-weight: 800;
-      font-size: 11.5px;
-      margin-bottom: 4px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--border);
       color: #6ee7b7;
     }
-    .pdf-footer-brand {
-      margin-top: 12px;
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6ee7b7;
+      margin-bottom: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .full { grid-column: 1 / -1; }
+
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #d1fae5;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chip:hover { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); }
+
+    .items-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .items-table th {
+      text-align: left;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .items-table td { padding: 8px 4px; vertical-align: top; }
+    .items-table input { padding: 8px 9px; font-size: 0.85rem; }
+    .col-qty { width: 64px; }
+    .col-price { width: 132px; }
+    .col-sub { width: 118px; text-align: right; font-weight: 600; padding-top: 15px !important; font-size: 0.86rem; }
+    .col-del { width: 36px; text-align: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--emerald); color: #041d14; }
+    .btn-primary:hover { background: var(--emerald-dark); color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+    .btn-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); padding: 7px 10px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    .totals-box {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .tot-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.9rem; color: var(--muted); }
+    .tot-row.grand {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      margin-top: 6px;
       padding-top: 10px;
-      border-top: 1px dashed rgba(16, 185, 129, 0.35);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .tot-row.grand span:last-child { color: #6ee7b7; }
+
+    .preview-doc {
+      background: #0b0f0d;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 0.84rem;
+      overflow-wrap: anywhere;
+    }
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .preview-badge {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .result-banner {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--emerald);
+      font-size: 0.85rem;
+      overflow-wrap: anywhere;
+    }
+    .result-banner a { color: #6ee7b7; font-weight: 700; word-break: break-all; }
+    .error-banner {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      font-size: 0.84rem;
+      overflow-wrap: anywhere;
+    }
+    .list-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 10.5px;
-      color: #6ee7b7;
-      font-weight: 700;
+      flex-wrap: wrap;
+      padding: 12px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,0.07);
+      margin-bottom: 10px;
+      overflow-wrap: anywhere;
     }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+    .tag.warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .tag.done { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .hidden { display: none !important; }
+    .actions-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .divider { border: 0; border-top: 1px solid rgba(255,255,255,0.08); margin: 14px 0; }
 
-    @media print {
-      body { background: #090b0a; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .no-print { display: none !important; }
-      .grid-2 { display: block; }
-      .pdf-sheet { box-shadow: none; border-radius: 0; border: none; }
+    .proj-layout { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 18px; align-items: start; }
+    @media (max-width: 960px) { .proj-layout { grid-template-columns: 1fr; } }
+    .proj-card {
+      padding: 13px; border-radius: 12px; background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,0.08); margin-bottom: 10px; cursor: pointer;
+      transition: border-color .15s;
+      overflow-wrap: anywhere;
+    }
+    .proj-card:hover, .proj-card.selected { border-color: var(--emerald); background: rgba(16,185,129,0.08); }
+    .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .kpi-box { background: #0a0f0d; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px; }
+    .kpi-box small { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-box strong { font-size: 0.98rem; color: #6ee7b7; }
+    .round-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+      padding: 10px; border-radius: 10px; background: #0b0f0d; border: 1px solid rgba(255,255,255,0.07);
+      margin-bottom: 8px; font-size: 0.83rem;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
 <body>
 
-  <!-- Login -->
+  <!-- PANTALLA BLOQUEO POR PIN -->
   <div id="lockScreen" class="lock-screen">
-    <div style="display:flex; justify-content:center;">
-      <img src="assets/logo-rodeo.png" alt="Rodeo Studios" class="logo-img" onerror="this.outerHTML='<strong style=font-size:1.1rem;letter-spacing:.08em;color:#6ee7b7>RODEO STUDIOS</strong>'" />
+    <img id="lockLogo" src="assets/logo-rodeo.png" alt="Rodeo Studios" />
+    <h1>Panel Operativo · Rodeo Studios</h1>
+    <p>Ingresa tu PIN privado para desbloquear el cotizador, clientes, PDFs y documentos legales.</p>
+    <div class="pin-row">
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="12" autocomplete="current-password" placeholder="••••" />
+      <button id="btnUnlock" class="btn btn-primary" type="button">Desbloquear</button>
     </div>
-    <h1>Panel de Cotizaciones y Proyectos</h1>
-    <p>Ingresa tu clave de acceso para gestionar cotizaciones, clientes y producción.</p>
-    <input type="password" id="pinInput" placeholder="Clave de acceso" style="margin-bottom: 12px;" onkeydown="if(event.key==='Enter') unlockPanel()" />
-    <button id="btnUnlock" class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="unlockPanel()">Entrar</button>
-    <p id="pinError" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px;"></p>
+    <div id="pinError" class="error-banner hidden" role="alert"></div>
   </div>
 
-  <!-- App -->
+  <!-- APLICACIÓN PRINCIPAL -->
   <div id="appScreen" class="container hidden">
-    <div class="topbar no-print">
-      <div style="display:flex; align-items:center; gap:12px;">
-        <img src="assets/logo-rodeo.png" alt="Rodeo Studios" class="logo-img" onerror="this.outerHTML='<strong style=font-size:1.05rem;letter-spacing:.08em;color:#6ee7b7>RODEO STUDIOS</strong>'" />
+    <div class="topbar">
+      <div class="brand">
+        <img id="brandLogo" src="assets/logo-rodeo.png" alt="Rodeo Studios" class="brand-logo" />
         <div>
-          <span style="font-size:0.72rem; color:#6ee7b7; font-weight:700; letter-spacing:.04em;">RODEO STUDIOS · MILO</span>
-          <h1 style="font-size: 1.15rem;">Sistema de Cotizaciones, Contratos y Ejecución de Proyectos</h1>
+          <h1>RODEO STUDIOS · PANEL OPERATIVO</h1>
+          <span>Cotizaciones versionadas, CRM clientes, Drive y firmas legales</span>
         </div>
       </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn btn-secondary" onclick="exportCurrentPdf()">Imprimir / PDF Actual</button>
-        <button id="btnSaveAll" class="btn btn-primary" onclick="sendToBackend()">Guardar Cotización en BD y Drive</button>
+
+      <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="tabCotizador" type="button">1. Cotizador</button>
+        <button class="tab-btn" data-tab="tabClientes" type="button">2. Clientes</button>
+        <button class="tab-btn" data-tab="tabCotizaciones" type="button">3. Cotizaciones</button>
+        <button class="tab-btn" data-tab="tabProyectos" type="button">4. Proyectos</button>
+        <button class="tab-btn" data-tab="tabDocs" type="button">5. Documentos Legales</button>
       </div>
-    </div>
 
-    <!-- Selector de 3 Paneles -->
-    <div class="mode-bar no-print">
-      <button id="modeNewBtn" class="mode-btn active" onclick="switchMode('new')">1. Nueva Cotización</button>
-      <button id="modeEditBtn" class="mode-btn" onclick="switchMode('edit')">2. Historial / Versiones <span id="quotesCountPill" class="count-pill">0</span></button>
-      <button id="modeProjBtn" class="mode-btn" onclick="switchMode('projects')">3. Administrar Proyectos <span id="projectsCountPill" class="count-pill">0</span></button>
-    </div>
-
-    <!-- Aviso de Guardado con X para cerrar y Mensaje WhatsApp listo -->
-    <div id="saveResultBox" class="result-box hidden no-print"></div>
-
-    <!-- PANEL 2: HISTORIAL / EDITAR COTIZACIONES -->
-    <div id="historyPanel" class="card hidden no-print">
-      <h2>
-        <span>Cotizaciones Guardadas (Versiones y Estados)</span>
-        <button class="btn btn-secondary" onclick="refreshAllData()">Actualizar datos</button>
-      </h2>
-      <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;">
-        Las versiones <strong>V2+</strong> aparecen en <span style="color:#6ee7b7; font-weight:700;">verde</span> y las <strong>V1</strong> superadas en <span style="color:#fca5a5; font-weight:700;">rojo</span>. Cuando una cotización pasa a <strong>Aprobada</strong>, aparece automáticamente en <strong>3. Administrar Proyectos</strong>.
-      </p>
-      <div id="historyList" class="history-list"></div>
-    </div>
-
-    <!-- PANEL 3: ADMINISTRAR PROYECTOS -->
-    <div id="projectsPanel" class="hidden no-print">
-      <div class="kpi-grid" id="projectKpis"></div>
-
-      <div class="proj-layout">
-        <!-- Columna izquierda: Lista de proyectos aprobados -->
-        <div class="card">
-          <h2>
-            <span>Proyectos Aprobados</span>
-            <button class="btn btn-secondary btn-xs" onclick="refreshAllData()">Sincronizar</button>
-          </h2>
-          <div style="margin-bottom: 10px;">
-            <select id="projStatusFilter" onchange="renderProjectsPanel()">
-              <option value="ALL">Todos los proyectos</option>
-              <option value="Listo para iniciar">Listo para iniciar</option>
-              <option value="En ejecución">En ejecución</option>
-              <option value="Pausado / Esperando cliente">Pausado / Esperando cliente</option>
-              <option value="En revisión / Cambios">En revisión / Cambios</option>
-              <option value="Terminado / Entregado">Terminado / Entregado</option>
-            </select>
-          </div>
-          <div id="projectsListContainer"></div>
-        </div>
-
-        <!-- Columna derecha: Detalle operativo del proyecto seleccionado -->
-        <div id="projectDetailContainer" class="card">
-          <div style="color:var(--muted); font-size:0.88rem;">Selecciona un proyecto de la lista para gestionar su inicio, rondas de cambio, abonos y cierre.</div>
-        </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span class="status-pill" id="modeBadge">Conectado</span>
+        <span class="status-pill" id="versionBadge">Nueva · v1</span>
+        <button id="btnLockSession" class="btn btn-secondary btn-sm" type="button" title="Bloquear panel y limpiar memoria">🔒 Bloquear</button>
       </div>
     </div>
 
-    <!-- PANEL 1: NUEVA COTIZACIÓN -->
-    <div id="editorWorkspace" class="grid-2">
-      <!-- Columna Izquierda -->
-      <div class="no-print">
-        <div class="card">
-          <h2>1. Control y Estado</h2>
-          <div class="form-grid">
-            <div>
-              <label>Código base de cotización</label>
-              <input type="text" id="quoteCode" value="COT-2026-001" oninput="renderAll()" />
+    <!-- TAB 1: COTIZADOR -->
+    <div id="tabCotizador" class="tab-pane">
+      <div class="grid">
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>1. Datos del Cliente y Proyecto</span>
+              <button class="btn btn-secondary btn-sm" id="btnNewQuote" type="button">+ Nueva cotización limpia</button>
             </div>
-            <div>
-              <label>Versión</label>
-              <select id="quoteVersion" onchange="renderAll()">
-                <option value="V1">V1 (Original)</option>
-                <option value="V2">V2</option>
-                <option value="V3">V3</option>
-                <option value="V4">V4</option>
-              </select>
-            </div>
-            <div>
-              <label>Estado de la cotización</label>
-              <select id="quoteStatus" onchange="renderAll()">
-                <option value="En revisión">En revisión</option>
-                <option value="Aprobada">Aprobada</option>
-                <option value="En ejecución">En ejecución</option>
-                <option value="No aprobada">No aprobada</option>
-                <option value="Aprobada - Entregada">Aprobada - Entregada</option>
-              </select>
-            </div>
-            <div>
-              <label>Vigencia (días calendario)</label>
-              <input type="number" id="validityDays" value="7" min="1" oninput="renderAll()" />
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>
-            <span>2. Cliente</span>
-            <button id="btnSaveClient" class="btn btn-secondary" onclick="saveCurrentClient()">+ Guardar cliente</button>
-          </h2>
-
-          <div style="margin-bottom: 12px;">
-            <label>Cliente guardado</label>
-            <select id="savedClientsSelect" onchange="applySelectedClient()">
-              <option value="">— Seleccionar cliente o diligenciar nuevo —</option>
-            </select>
-          </div>
-
-          <div class="form-grid">
-            <div>
-              <label>Nombre del cliente</label>
-              <input type="text" id="clientName" placeholder="Nombre o NN" oninput="renderAll()" />
-            </div>
-            <div>
-              <label>Marca o empresa</label>
-              <input type="text" id="clientBrand" placeholder="Marca / negocio" oninput="renderAll()" />
-            </div>
-            <div>
-              <label>Documento / NIT</label>
-              <input type="text" id="clientDoc" placeholder="CC, NIT o NN" oninput="renderAll()" />
-            </div>
-            <div>
-              <label>WhatsApp / Teléfono</label>
-              <input type="text" id="clientPhone" placeholder="3XX XXX XXXX" oninput="renderAll()" />
-            </div>
-            <div>
-              <label>Correo electrónico</label>
-              <input type="email" id="clientEmail" placeholder="correo@ejemplo.com" oninput="renderAll()" />
-            </div>
-            <div>
-              <label>Ciudad</label>
-              <input type="text" id="projectCity" value="Acacías, Meta" oninput="renderAll()" />
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>3. Proyecto y Tiempos</h2>
-          <div class="form-grid">
-            <div>
-              <label>Nombre del proyecto</label>
-              <input type="text" id="projectName" placeholder="Ej. Aftermovie y Foto" oninput="renderAll()" />
-            </div>
-            <div>
-              <label>Tiempo estimado de entrega</label>
-              <input type="text" id="deliveryTime" value="3 a 5 días hábiles" oninput="renderAll()" />
-            </div>
-            <div style="grid-column: span 2;">
-              <label>Rondas de cambios incluidas</label>
-              <input type="number" id="changeRounds" value="2" min="0" oninput="renderAll()" />
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>
-            <span>4. Servicios / Productos</span>
-            <button class="btn btn-secondary" onclick="addItem()">+ Agregar ítem</button>
-          </h2>
-          <div id="itemsContainer"></div>
-
-          <div class="summary-box">
             <div class="form-grid">
               <div>
-                <label>Entrega prioritaria</label>
-                <select id="priorityMode" onchange="renderAll()">
-                  <option value="none">No aplica (tiempo estándar)</option>
-                  <option value="24h">Sí — 24 horas (+35% sugerido)</option>
-                  <option value="48h">Sí — 48 horas (+20% sugerido)</option>
+                <label for="clienteNombre">Nombre del cliente *</label>
+                <input type="text" id="clienteNombre" maxlength="120" placeholder="Ej. Andrea Pérez" />
+              </div>
+              <div>
+                <label for="clienteMarca">Marca / Empresa</label>
+                <input type="text" id="clienteMarca" maxlength="120" placeholder="Ej. Importaciones PAP" />
+              </div>
+              <div>
+                <label for="clienteDoc">Cédula / NIT</label>
+                <input type="text" id="clienteDoc" maxlength="30" placeholder="Ej. 1.122.000.000" />
+              </div>
+              <div>
+                <label for="clienteCorreo">Correo electrónico</label>
+                <input type="email" id="clienteCorreo" maxlength="140" placeholder="cliente@correo.com" />
+              </div>
+              <div>
+                <label for="clienteTelefono">Teléfono / WhatsApp</label>
+                <input type="text" id="clienteTelefono" maxlength="30" placeholder="Ej. 301 000 0000" />
+              </div>
+              <div>
+                <label for="clienteCiudad">Ciudad / Municipio</label>
+                <input type="text" id="clienteCiudad" maxlength="80" value="Acacías, Meta" />
+              </div>
+              <div class="full">
+                <label for="proyectoTitulo">Nombre del Proyecto / Servicio *</label>
+                <input type="text" id="proyectoTitulo" maxlength="160" placeholder="Ej. Cobertura Audiovisual + Aftermovie + Reels" />
+              </div>
+              <div>
+                <label for="fechaCotizacion">Fecha de emisión</label>
+                <input type="date" id="fechaCotizacion" />
+              </div>
+              <div>
+                <label for="vigenciaDias">Vigencia (días)</label>
+                <input type="number" id="vigenciaDias" value="7" min="1" max="60" />
+              </div>
+              <div>
+                <label for="entregaEstimada">Tiempo de entrega estimado</label>
+                <input type="text" id="entregaEstimada" maxlength="100" value="5 a 7 días hábiles" />
+              </div>
+              <div>
+                <label for="rondasCambios">Rondas de cambios incluidas</label>
+                <input type="number" id="rondasCambios" value="2" min="0" max="10" />
+              </div>
+              <div>
+                <label for="esquemaPago">Esquema de pago</label>
+                <select id="esquemaPago">
+                  <option value="50_50">50% anticipo / 50% contra entrega</option>
+                  <option value="100_anticipo">100% pago anticipado</option>
+                  <option value="40_30_30">40% inicio / 30% avance / 30% entrega</option>
                 </select>
               </div>
               <div>
-                <label>Recargo prioritario (%)</label>
-                <input type="number" id="priorityPercent" value="0" min="0" max="200" oninput="renderAll()" />
-              </div>
-              <div>
-                <label>Descuento ($ COP)</label>
-                <input type="number" id="discountAmount" value="0" min="0" oninput="renderAll()" />
-              </div>
-              <div>
-                <label>Esquema de abonos</label>
-                <select id="paymentScheme" onchange="toggleCustomScheme(); renderAll();">
-                  <option value="50_50">50% / 50%</option>
-                  <option value="60_40">60% / 40%</option>
-                  <option value="100">100% Anticipado</option>
-                  <option value="custom_pct">Personalizado (% Abono 1)</option>
-                  <option value="custom_val">Personalizado ($ Valor Abono 1)</option>
-                </select>
-              </div>
-            </div>
-
-            <div id="customSchemeBox" class="form-grid hidden" style="margin-top: 10px;">
-              <div>
-                <label id="customSchemeLabel">Valor personalizado Abono 1</label>
-                <input type="number" id="customSchemeValue" value="50" min="0" oninput="renderAll()" />
-              </div>
-              <div>
-                <label>Referencia de comprobante</label>
-                <input type="text" id="paymentRef" placeholder="Ej. Comprobante #8492" oninput="renderAll()" />
-              </div>
-            </div>
-
-            <div class="form-grid" style="margin-top: 10px;">
-              <div>
-                <label>Estado Primer Abono</label>
-                <select id="abono1Status" onchange="renderAll()">
-                  <option value="PENDIENTE">PENDIENTE</option>
-                  <option value="CONFIRMADO">CONFIRMADO</option>
-                </select>
-              </div>
-              <div>
-                <label>Estado Segundo Abono</label>
-                <select id="abono2Status" onchange="renderAll()">
-                  <option value="PENDIENTE">PENDIENTE</option>
-                  <option value="CONFIRMADO">CONFIRMADO</option>
-                </select>
+                <label for="descuentoPct">Descuento comercial (%)</label>
+                <input type="number" id="descuentoPct" value="0" min="0" max="100" />
               </div>
             </div>
           </div>
 
-          <div class="summary-box">
-            <div class="summary-line"><span>Subtotal servicios:</span><span id="sumSubtotal">$0</span></div>
-            <div class="summary-line"><span>Recargo prioridad:</span><span id="sumPriority">$0</span></div>
-            <div class="summary-line"><span>Descuento:</span><span id="sumDiscount">$0</span></div>
-            <div class="summary-total"><span>TOTAL COTIZACIÓN:</span><span id="sumTotal">$0</span></div>
-            <div class="summary-line" style="margin-top: 8px;"><span id="lblAbono1">Abono 1:</span><strong id="valAbono1">$0</strong></div>
-            <div class="summary-line"><span id="lblAbono2">Abono 2:</span><strong id="valAbono2">$0</strong></div>
+          <div class="card">
+            <div class="card-title">2. Plantillas Rápidas y Detalle de Servicios</div>
+            <div class="presets">
+              <button type="button" class="chip" data-preset="evento15">15 Años / Boda</button>
+              <button type="button" class="chip" data-preset="aftermovie">Evento / Aftermovie</button>
+              <button type="button" class="chip" data-preset="reels">Reels / Redes</button>
+              <button type="button" class="chip" data-preset="branding">Identidad / Branding</button>
+              <button type="button" class="chip" data-preset="web">Web / E-commerce</button>
+              <button type="button" class="chip" data-preset="drone">Producción Aérea Drone</button>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+              <select id="catalogSelect" style="flex:1; min-width:220px;">
+                <option value="">+ Agregar servicio individual del catálogo...</option>
+              </select>
+              <button type="button" class="btn btn-secondary" id="btnAddCatalog">+ Añadir al detalle</button>
+            </div>
+
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th>Concepto y descripción</th>
+                  <th class="col-qty">Cant.</th>
+                  <th class="col-price">Unitario (COP)</th>
+                  <th class="col-sub">Subtotal</th>
+                  <th class="col-del"></th>
+                </tr>
+              </thead>
+              <tbody id="itemsBody"></tbody>
+            </table>
+
+            <div style="margin-top: 12px;">
+              <button type="button" class="btn btn-secondary" id="btnAddItem">+ Agregar ítem personalizado</button>
+            </div>
+
+            <div class="totals-box">
+              <div class="tot-row"><span>Subtotal bruto</span><span id="txtSubtotal">$0</span></div>
+              <div class="tot-row"><span>Descuento</span><span id="txtDescuento">-$0</span></div>
+              <div class="tot-row grand"><span>TOTAL INVERSIÓN</span><span id="txtTotal">$0</span></div>
+              <div class="tot-row" style="margin-top: 6px; color: #a7f3d0;">
+                <span>Anticipo requerido para reservar</span><span id="txtAnticipo">$0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">3. Condiciones Específicas y Alcance</div>
+            <textarea id="notasAlcance" maxlength="2500">Incluye dirección creativa, edición profesional y entrega digital en alta resolución vía Google Drive. No incluye archivos editables nativos ni material crudo (RAW) salvo pacto expreso.</textarea>
           </div>
         </div>
 
-        <div class="card">
-          <h2>5. Documentos Legales Condicionales</h2>
-          <div class="check-list">
-            <label class="check-item">
-              <input type="checkbox" id="ruleDatos" checked />
-              <div>
-                <strong>Autorización Tratamiento de Datos Personales (Ley 1581)</strong>
-                <small>Base obligatoria cuando se recolectan datos del titular.</small>
-              </div>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="ruleContrato" checked />
-              <div>
-                <strong>Contrato Modelo de Prestación de Servicios</strong>
-                <small>Formaliza alcance, pagos, ajustes, PI y exclusión de archivos RAW/fuente.</small>
-              </div>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="ruleMateriales" />
-              <div>
-                <strong>¿El cliente entrega logos, fotos, videos o audios propios?</strong>
-                <small>Genera Autorización de Uso de Materiales Entregados por el Cliente.</small>
-              </div>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="ruleImagenAdulto" />
-              <div>
-                <strong>¿Hay captación de imagen o voz de personas mayores de edad?</strong>
-                <small>Genera Autorización de Uso de Imagen, Voz y Material Audiovisual.</small>
-              </div>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="ruleImagenMenor" />
-              <div>
-                <strong>¿Participan niños, niñas o adolescentes (menores de edad)?</strong>
-                <small>Genera Autorización Reforzada de Menores (representante legal + opinión del menor).</small>
-              </div>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="ruleColaborador" />
-              <div>
-                <strong>¿Participa algún colaborador o freelancer externo?</strong>
-                <small>Genera Acuerdo de Colaboración y Prestación de Servicios Independientes.</small>
-              </div>
-            </label>
+        <div>
+          <div class="card">
+            <div class="card-title">Vista Previa y Generación Oficial</div>
+            <div class="preview-doc" id="previewBox"></div>
+
+            <div class="actions-stack">
+              <button type="button" class="btn btn-secondary" id="btnCopyWa">Copiar resumen para WhatsApp</button>
+              <button type="button" class="btn btn-primary" id="btnGenerate">Guardar en Drive/Sheets y Generar PDF</button>
+            </div>
+
+            <div id="resultBox" class="result-banner hidden"></div>
+            <div id="errorBox" class="error-banner hidden" role="alert"></div>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Columna Derecha: Vista Previa de los 2 PDFs -->
-      <div>
-        <div class="tabs no-print">
-          <button id="tabQuote" class="tab-btn active" onclick="switchDoc('quote')">PDF 1: Cotización Formal</button>
-          <button id="tabPay" class="tab-btn" onclick="switchDoc('pay')">PDF 2: Datos de Pago y Abonos</button>
+    <!-- TAB 2: CLIENTES -->
+    <div id="tabClientes" class="tab-pane hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Directorio de Clientes Guardados</span>
+          <button class="btn btn-secondary btn-sm" id="btnReloadClients" type="button">Actualizar lista</button>
+        </div>
+        <div style="margin-bottom:14px;">
+          <input type="text" id="clientSearch" maxlength="100" placeholder="Buscar cliente por nombre, marca, documento o ciudad..." />
+        </div>
+        <div id="clientsList">Cargando clientes...</div>
+      </div>
+    </div>
+
+    <!-- TAB 3: HISTORIAL DE COTIZACIONES -->
+    <div id="tabCotizaciones" class="tab-pane hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Historial de Cotizaciones y Versiones</span>
+          <button class="btn btn-secondary btn-sm" id="btnReloadQuotes" type="button">Actualizar historial</button>
+        </div>
+        <div style="margin-bottom:14px;">
+          <input type="text" id="quoteSearch" maxlength="100" placeholder="Buscar por código (COT-...), cliente, marca o proyecto..." />
+        </div>
+        <div id="quotesList">Cargando cotizaciones...</div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PROYECTOS -->
+    <div id="tabProyectos" class="tab-pane hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">
+          <span>Proyectos Activos y Control de Entregables</span>
+          <button class="btn btn-secondary btn-sm" id="btnReloadProjects" type="button">Actualizar proyectos</button>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="projectSearch" maxlength="100" style="flex:1; min-width:220px;" placeholder="Buscar proyecto por ID (PRY-...), código cotización, cliente o marca..." />
+          <select id="projectStatusFilter" style="width:220px;">
+            <option value="">Todos los estados</option>
+            <option value="Pendiente inicio">Pendiente inicio</option>
+            <option value="En producción">En producción</option>
+            <option value="En revisión cliente">En revisión cliente</option>
+            <option value="Ajustes en curso">Ajustes en curso</option>
+            <option value="Pausado">Pausado</option>
+            <option value="Entregado">Entregado</option>
+            <option value="Finalizado">Finalizado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="proj-layout">
+        <div class="card">
+          <div class="card-title">Lista de Proyectos</div>
+          <div id="projectsList">Cargando proyectos...</div>
+        </div>
+        <div class="card" id="projectDetailBox">
+          <div class="card-title">Detalle y Bitácora del Proyecto</div>
+          <p style="color:var(--muted); font-size:0.86rem;">Selecciona un proyecto de la lista (o abre uno desde una cotización aprobada) para gestionar inicio, pausas, rondas de entrega, abonos y acta de cierre.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: DOCUMENTOS LEGALES -->
+    <div id="tabDocs" class="tab-pane hidden">
+      <div class="grid">
+        <div class="card">
+          <div class="card-title">Generar Documento Legal para Firma Electrónica</div>
+          <div class="form-grid">
+            <div>
+              <label for="docClienteNombre">Nombre del cliente / firmante *</label>
+              <input type="text" id="docClienteNombre" maxlength="120" placeholder="Ej. Andrea Pérez" />
+            </div>
+            <div>
+              <label for="docClienteDoc">Cédula / NIT</label>
+              <input type="text" id="docClienteDoc" maxlength="30" placeholder="Ej. 1.122.000.000" />
+            </div>
+            <div>
+              <label for="docClienteCorreo">Correo electrónico</label>
+              <input type="email" id="docClienteCorreo" maxlength="140" placeholder="cliente@correo.com" />
+            </div>
+            <div>
+              <label for="docCotizacionCode">Código cotización vinculada</label>
+              <input type="text" id="docCotizacionCode" maxlength="40" placeholder="Ej. COT-2026-0001-v1" />
+            </div>
+            <div class="full">
+              <label for="docProyecto">Proyecto asociado</label>
+              <input type="text" id="docProyecto" maxlength="160" placeholder="Ej. Cobertura Evento + Reels" />
+            </div>
+            <div class="full">
+              <label for="docTipo">Tipo de documento legal *</label>
+              <select id="docTipo">
+                <option value="datos">1. Autorización Tratamiento de Datos Personales (Ley 1581)</option>
+                <option value="contrato">2. Contrato Modelo de Servicios Creativos</option>
+                <option value="materiales">3. Autorización de Uso de Materiales Entregados por Cliente</option>
+                <option value="imagen_adulto">4. Autorización de Uso de Imagen / Voz (Adulto)</option>
+                <option value="imagen_menor">5. Autorización Reforzada de Imagen / Voz (Menor de Edad)</option>
+                <option value="colaborador">6. Acuerdo de Colaboración / Prestación Independiente</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn btn-primary" id="btnCreateDoc" type="button">Crear Documento y Generar Enlace de Firma</button>
+          </div>
+          <div id="docCreatedBox" class="result-banner hidden"></div>
         </div>
 
-        <!-- PDF 1 -->
-        <div id="docQuote" class="pdf-sheet">
-          <div class="pdf-accent-bar"></div>
-          <div class="pdf-header">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <img src="assets/logo-rodeo.png" alt="Rodeo Studios" class="logo-img" onerror="this.outerHTML='<strong style=font-size:1rem;letter-spacing:.08em;color:#6ee7b7>RODEO STUDIOS</strong>'" />
-              <div>
-                <h3>RODEO STUDIOS</h3>
-                <small>Dirección: Milo · rodeo.lat · somosrodeostudios@gmail.com</small>
-              </div>
-            </div>
-            <div class="pdf-badge" id="p1Badge">COT-2026-001 · V1</div>
+        <div class="card">
+          <div class="card-title">
+            <span>Documentos Creados y Estado de Firma</span>
+            <button class="btn btn-secondary btn-sm" id="btnReloadDocs" type="button">Actualizar</button>
           </div>
-          <div class="pdf-body">
-            <div class="pdf-meta">
-              <div class="pdf-box">
-                <strong>Cliente</strong>
-                <div id="p1Client">Cliente por definir</div>
-                <div id="p1Doc" style="color:#9ca3af; font-size:11px;"></div>
-                <div id="p1City" style="color:#9ca3af; font-size:11px;"></div>
-              </div>
-              <div class="pdf-box">
-                <strong>Proyecto y Condiciones</strong>
-                <div id="p1Project">Proyecto por definir</div>
-                <div id="p1Delivery" style="color:#9ca3af; font-size:11px;"></div>
-                <div id="p1Validity" style="color:#9ca3af; font-size:11px;"></div>
-              </div>
-            </div>
-
-            <table class="pdf-table">
-              <thead>
-                <tr>
-                  <th style="width: 44%;">Servicio / Producto y alcance</th>
-                  <th style="width: 12%;">Cant.</th>
-                  <th class="text-right" style="width: 22%;">Valor unit.</th>
-                  <th class="text-right" style="width: 22%;">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody id="p1ItemsBody"></tbody>
-            </table>
-
-            <div class="pdf-box">
-              <div style="display:flex; justify-content:space-between; color:#d1d5db;"><span>Subtotal</span><strong id="p1Subtotal">$0</strong></div>
-              <div style="display:flex; justify-content:space-between; color:#d1d5db;"><span>Entrega prioritaria</span><strong id="p1Priority">$0</strong></div>
-              <div style="display:flex; justify-content:space-between; color:#d1d5db;"><span>Descuento</span><strong id="p1Discount">$0</strong></div>
-            </div>
-
-            <div class="pdf-total-hero">
-              <span class="label">TOTAL COTIZACIÓN</span>
-              <span class="amount" id="p1Total">$0</span>
-            </div>
-
-            <p style="font-size: 10.5px; color: #9ca3af; margin-top: 10px;">
-              Sujeto a los <strong style="color:#e5e7eb;">Términos y Condiciones Generales de Rodeo Studios</strong> (rodeo.lat/terminos.html). La aceptación formal se realiza mediante enlace de confirmación y lectura previa de términos.
-            </p>
-            <div class="pdf-footer-brand">
-              <span>RODEO STUDIOS · PRODUCCIÓN VISUAL Y CREATIVA</span>
-              <span>rodeo.lat</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- PDF 2 -->
-        <div id="docPay" class="pdf-sheet hidden">
-          <div class="pdf-accent-bar"></div>
-          <div class="pdf-header">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <img src="assets/logo-rodeo.png" alt="Rodeo Studios" class="logo-img" onerror="this.outerHTML='<strong style=font-size:1rem;letter-spacing:.08em;color:#6ee7b7>RODEO STUDIOS</strong>'" />
-              <div>
-                <h3>DATOS DE PAGO Y ABONOS</h3>
-                <small>Rodeo Studios · Control de Cuotas</small>
-              </div>
-            </div>
-            <div class="pdf-badge" id="p2Badge">COT-2026-001 · V1</div>
-          </div>
-          <div class="pdf-body">
-            <div class="pdf-box" style="margin-bottom: 12px;">
-              <strong>Resumen del Proyecto</strong>
-              <div id="p2SummaryLine">Cliente — Proyecto</div>
-              <div style="margin-top: 8px; font-size: 16px; font-weight: 800; color:#ffffff;">Total cotizado: <span id="p2Total" style="color:#6ee7b7;">$0</span></div>
-            </div>
-
-            <table class="pdf-table">
-              <thead>
-                <tr>
-                  <th>Cuota</th>
-                  <th class="text-right">Monto</th>
-                  <th class="text-right">Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong id="p2A1Name">Primer Abono</strong></td>
-                  <td class="text-right" id="p2A1Val">$0</td>
-                  <td class="text-right"><span id="p2A1Pill" class="status-pill pill-pending">PENDIENTE</span></td>
-                </tr>
-                <tr>
-                  <td><strong id="p2A2Name">Segundo Abono</strong></td>
-                  <td class="text-right" id="p2A2Val">$0</td>
-                  <td class="text-right"><span id="p2A2Pill" class="status-pill pill-pending">PENDIENTE</span></td>
-                </tr>
-              </tbody>
-            </table>
-
-            <strong style="font-size: 11px; text-transform: uppercase; color: #6ee7b7; letter-spacing: 0.04em;">Medios de Pago Oficiales</strong>
-            <div class="pay-grid">
-              <div class="pay-card">
-                <div class="pay-title">NEQUI</div>
-                <div>322 718 2944</div>
-                <div style="font-size:10.5px; color:#9ca3af;">Juan Camilo Barrero Mosquera</div>
-              </div>
-              <div class="pay-card">
-                <div class="pay-title">LLAVES BRE-B</div>
-                <div>@bar280</div>
-                <div>@3227182944</div>
-              </div>
-              <div class="pay-card">
-                <div class="pay-title">BANCOLOMBIA</div>
-                <div>912 - 766142 - 45</div>
-                <div style="font-size:10.5px; color:#9ca3af;">C.C. 1122518930</div>
-              </div>
-            </div>
-            <p id="p2RefText" style="font-size: 10.5px; color: #9ca3af; margin-top: 10px;"></p>
-            <div class="pdf-footer-brand">
-              <span>RODEO STUDIOS · PRODUCCIÓN VISUAL Y CREATIVA</span>
-              <span>rodeo.lat</span>
-            </div>
-          </div>
+          <div id="docsList">Cargando documentos...</div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWUTKhjqvvHHXX0hjK0rjPSswPERe5hTIhVqJ8xytX88qeSn9NG1pI9VvzbMrgwsu9/exec";
-
-    const CATALOGO_RODEO = [
-      { label: "Fotografía de 15 años", name: "Fotografía de 15 años", desc: "Cobertura fotográfica de celebración de 15 años y edición de selección final", floor: 250000, price: 420000 },
-      { label: "Fotografía de bodas", name: "Fotografía de bodas", desc: "Cobertura de ceremonia y recepción con edición y entrega digital", floor: 450000, price: 750000 },
-      { label: "Fotografía de eventos", name: "Fotografía de eventos", desc: "Registro fotográfico de eventos sociales, corporativos o activaciones", floor: 160000, price: 280000 },
-      { label: "Fotografía de maternidad", name: "Fotografía de maternidad", desc: "Sesión fotográfica de embarazo con dirección y retoque profesional", floor: 130000, price: 220000 },
-      { label: "Fotografía de sesiones de fotos personales", name: "Sesión de fotos personal", desc: "Retrato / sesión personal con dirección de pose y ajuste de color", floor: 110000, price: 180000 },
-      { label: "Fotografía fotoproducto", name: "Fotografía de producto (fotoproducto)", desc: "Tomas limpias y comerciales de producto con iluminación y edición", floor: 120000, price: 200000 },
-      { label: "Aftermovie", name: "Aftermovie", desc: "Edición dinámica con ritmo, narrativa y colorización para eventos", floor: 160000, price: 280000 },
-      { label: "Video reel vertical", name: "Video reel vertical", desc: "Grabación y montaje vertical dinámico para Instagram / TikTok / Reels", floor: 140000, price: 240000 },
-      { label: "Video comercial", name: "Video comercial", desc: "Producción audiovisual comercial para marca, producto o campaña", floor: 320000, price: 550000 },
-      { label: "Experiencias", name: "Experiencias audiovisuales / activaciones", desc: "Producción y registro de experiencias de marca o dinámicas en vivo", floor: 250000, price: 420000 },
-      { label: "Motion graphics", name: "Motion graphics", desc: "Gráficos en movimiento, títulos, transiciones y piezas animadas de marca", floor: 150000, price: 260000 },
-      { label: "Video podcast", name: "Video podcast", desc: "Grabación multicámara/edición y adaptación de clips para video podcast", floor: 180000, price: 320000 },
-      { label: "Diseño de manuales de identidad de marca", name: "Manual de identidad de marca", desc: "Documento guía con usos de marca, colores, tipografías y aplicaciones", floor: 240000, price: 400000 },
-      { label: "Diseño flyers", name: "Diseño de flyer", desc: "Pieza gráfica promocional lista para difusión digital o impresión", floor: 40000, price: 70000 },
-      { label: "Diseño flyers animados", name: "Diseño de flyer animado", desc: "Pieza promocional animada en video/loop para redes y pauta", floor: 75000, price: 130000 },
-      { label: "Diseño de logos", name: "Diseño de logotipo", desc: "Creación de isotipo/logotipo y versiones base de marca", floor: 150000, price: 260000 },
-      { label: "Diseño de otras piezas gráficas a medida", name: "Pieza gráfica a medida", desc: "Diseño gráfico personalizado según requerimiento específico del proyecto", floor: 60000, price: 110000 },
-      { label: "Otros servicios streaming", name: "Servicio de streaming", desc: "Configuración y transmisión en vivo con control de escena y audio", floor: 220000, price: 380000 },
-      { label: "Otros servicios e-commerce", name: "Apoyo visual / contenido e-commerce", desc: "Piezas gráficas y visuales enfocadas en catálogo y conversión e-commerce", floor: 140000, price: 240000 },
-      { label: "Drones", name: "Tomas aéreas con drone", desc: "Captura aérea en video y/o foto según condiciones de vuelo y zona", floor: 180000, price: 320000 }
-    ];
-
-    let verifiedPin = "";
-    let savedClients = [];
-    let savedQuotes = [];
-    let savedDocs = [];
-    let savedProjects = [];
-    let selectedProjectId = "";
-    let selectedClientId = "";
-    let supersedingQuoteCodeVersion = "";
-    let itemFilters = [""];
-    let items = [
-      { name: CATALOGO_RODEO[6].name, desc: CATALOGO_RODEO[6].desc, qty: 1, floor: CATALOGO_RODEO[6].floor, price: CATALOGO_RODEO[6].price }
-    ];
-    let activeDoc = "quote";
-
-    function getBaseOrigin() {
-      return window.location.origin.startsWith("http")
-        ? window.location.origin
-        : "https://rodeo.lat";
-    }
-
-    function closeSaveBanner() {
-      document.getElementById("saveResultBox").classList.add("hidden");
-    }
-
-    async function callApi(payload, timeoutMs = 60000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
-          signal: controller.signal
-        });
-        return await res.json();
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    function switchMode(mode) {
-      document.getElementById("modeNewBtn").classList.toggle("active", mode === "new");
-      document.getElementById("modeEditBtn").classList.toggle("active", mode === "edit");
-      document.getElementById("modeProjBtn").classList.toggle("active", mode === "projects");
-
-      document.getElementById("editorWorkspace").classList.toggle("hidden", mode !== "new");
-      document.getElementById("historyPanel").classList.toggle("hidden", mode !== "edit");
-      document.getElementById("projectsPanel").classList.toggle("hidden", mode !== "projects");
-
-      if (mode === "edit") renderHistoryList();
-      if (mode === "projects") renderProjectsPanel();
-    }
-
-    async function refreshAllData() {
-      if (!verifiedPin) return;
-      const boot = await callApi({ action: "admin_bootstrap", pin: verifiedPin });
-      if (boot && boot.ok) {
-        savedClients = boot.clientes || [];
-        savedQuotes = boot.cotizaciones || [];
-        savedDocs = boot.documentosLegales || [];
-        savedProjects = boot.proyectos || [];
-
-        document.getElementById("quotesCountPill").textContent = savedQuotes.length;
-        document.getElementById("projectsCountPill").textContent = savedProjects.length;
-
-        populateClientsDropdown();
-        renderHistoryList();
-        renderProjectsPanel();
-      }
-    }
-
-    function parseVersionNum(verStr) {
-      const m = String(verStr || "V1").match(/(\d+)/);
-      return m ? Number(m[1]) : 1;
-    }
-
-    function renderHistoryList() {
-      const box = document.getElementById("historyList");
-      if (!savedQuotes.length) {
-        box.innerHTML = '<div style="color:var(--muted); font-size:0.86rem;">Aún no hay cotizaciones guardadas en la base de datos.</div>';
-        return;
+    (() => {
+      // Anti-Clickjacking
+      if (window.top !== window.self) {
+        try { window.top.location = window.self.location; } catch (_) { document.documentElement.style.display = 'none'; }
       }
 
-      const maxVerByBase = {};
-      savedQuotes.forEach(q => {
-        const base = q.codigoBase || "";
-        const vNum = parseVersionNum(q.version);
-        if (!maxVerByBase[base] || vNum > maxVerByBase[base]) {
-          maxVerByBase[base] = vNum;
-        }
-      });
-
-      box.innerHTML = savedQuotes.map((q, idx) => {
-        const vNum = parseVersionNum(q.version);
-        const maxV = maxVerByBase[q.codigoBase] || vNum;
-        const hasNewerVersion = vNum < maxV;
-        const isV2Plus = vNum >= 2;
-        const isApproved = String(q.estado || "").includes("Aprobada");
-
-        let cardClass = "history-item";
-        let badgeHtml = "";
-        if (hasNewerVersion) {
-          cardClass += " ver-superseded";
-          badgeHtml = '<span class="ver-badge badge-red">Versión anterior · No aprobada</span>';
-        } else if (isApproved) {
-          cardClass += " ver-newer";
-          badgeHtml = `<span class="ver-badge badge-green">${escapeHtml(q.estado)}</span>`;
-        } else if (isV2Plus) {
-          cardClass += " ver-newer";
-          badgeHtml = `<span class="ver-badge badge-green">${escapeHtml(q.version || "V2")}</span>`;
-        }
-
-        return `
-          <div class="${cardClass}">
-            <div>
-              <div>
-                <strong>${escapeHtml(q.codigoVersion || "")}</strong>${badgeHtml}
-                <span style="color:var(--muted); font-size:0.8rem; margin-left:8px;">Estado: <strong>${escapeHtml(q.estado || "")}</strong></span>
-              </div>
-              <div style="font-size:0.84rem; margin-top:3px;">
-                ${escapeHtml(q.cliente || "Cliente")}${q.marca ? " (" + escapeHtml(q.marca) + ")" : ""} · ${escapeHtml(q.proyecto || "Proyecto")}
-              </div>
-              <div style="font-size:0.78rem; color:var(--muted);">
-                Total: <strong style="color:#6ee7b7;">${fmtCOP(q.total)}</strong> · ${escapeHtml(q.fecha || "")}
-              </div>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${isApproved ? `<button class="btn btn-secondary" onclick="openProjectByQuote('${escapeHtml(q.codigoVersion)}')">Ver en Proyectos →</button>` : ""}
-              <button class="btn btn-primary" onclick="loadQuoteForNewVersion(${idx})">Editar / Nueva Versión</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openProjectByQuote(codigoVersion) {
-      const found = savedProjects.find(p => p.codigoVersion === codigoVersion);
-      if (found) selectedProjectId = found.idProyecto;
-      switchMode("projects");
-    }
-
-    function loadQuoteForNewVersion(idx) {
-      const q = savedQuotes[idx];
-      if (!q) return;
-
-      const currentV = parseVersionNum(q.version);
-      const nextV = `V${currentV + 1}`;
-      supersedingQuoteCodeVersion = q.codigoVersion || "";
-
-      document.getElementById("quoteCode").value = q.codigoBase || "COT-2026-001";
-      document.getElementById("quoteVersion").value = nextV;
-      document.getElementById("quoteStatus").value = "En revisión";
-      document.getElementById("clientName").value = q.cliente || "";
-      document.getElementById("clientBrand").value = q.marca || "";
-      document.getElementById("clientDoc").value = q.clienteDoc || "";
-      document.getElementById("clientPhone").value = q.clienteTel || "";
-      document.getElementById("clientEmail").value = q.clienteCorreo || "";
-      document.getElementById("projectCity").value = q.ciudad || "Acacías, Meta";
-      document.getElementById("projectName").value = q.proyecto || "";
-      document.getElementById("deliveryTime").value = q.entregaEstimada || "3 a 5 días hábiles";
-      document.getElementById("changeRounds").value = q.rondasCambios || 2;
-      document.getElementById("validityDays").value = q.vigenciaDias || 7;
-
-      if (Array.isArray(q.items) && q.items.length) {
-        items = q.items.map(it => ({
-          name: it.name || "",
-          desc: it.desc || "",
-          qty: Number(it.qty || 1),
-          floor: Number(it.floor || 0),
-          price: Number(it.price || 0)
-        }));
-        itemFilters = items.map(() => "");
-      }
-
-      renderItemsForm();
-      renderAll();
-      switchMode("new");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    /* =========================================================
-       PANEL 3: ADMINISTRAR PROYECTOS
-       ========================================================= */
-    function renderProjectsPanel() {
-      const kpiBox = document.getElementById("projectKpis");
-      const listBox = document.getElementById("projectsListContainer");
-      const detailBox = document.getElementById("projectDetailContainer");
-
-      const activos = savedProjects.filter(p => ["Listo para iniciar", "En ejecución", "En revisión / Cambios"].includes(p.estado)).length;
-      const pausados = savedProjects.filter(p => p.estado === "Pausado / Esperando cliente").length;
-      const terminados = savedProjects.filter(p => p.estado === "Terminado / Entregado").length;
-      const saldoPorCobrar = savedProjects.reduce((acc, p) => {
-        const s1 = p.abono1Estado !== "CONFIRMADO" ? Number(p.abono1Monto || 0) : 0;
-        const s2 = p.abono2Estado !== "CONFIRMADO" ? Number(p.abono2Monto || 0) : 0;
-        return acc + s1 + s2;
-      }, 0);
-
-      kpiBox.innerHTML = `
-        <div class="kpi-card"><small>Proyectos activos</small><strong>${activos}</strong></div>
-        <div class="kpi-card"><small>Pausados (cliente)</small><strong style="color:#fcd34d;">${pausados}</strong></div>
-        <div class="kpi-card"><small>Terminados</small><strong>${terminados}</strong></div>
-        <div class="kpi-card"><small>Saldo total por cobrar</small><strong style="color:#6ee7b7;">${fmtCOP(saldoPorCobrar)}</strong></div>
-      `;
-
-      const filter = document.getElementById("projStatusFilter").value;
-      const filtered = filter === "ALL"
-        ? savedProjects
-        : savedProjects.filter(p => p.estado === filter);
-
-      if (!filtered.length) {
-        listBox.innerHTML = '<div style="color:var(--muted); font-size:0.84rem;">No hay proyectos en esta vista. Cuando un cliente apruebe una cotización (o la marques como Aprobada), aparecerá aquí automáticamente.</div>';
-        detailBox.innerHTML = '<div style="color:var(--muted); font-size:0.86rem;">Sin proyecto seleccionado.</div>';
-        return;
-      }
-
-      if (!selectedProjectId || !filtered.some(p => p.idProyecto === selectedProjectId)) {
-        selectedProjectId = filtered[0].idProyecto;
-      }
-
-      listBox.innerHTML = filtered.map(p => {
-        const isSel = p.idProyecto === selectedProjectId;
-        const rondasDisp = Math.max(0, p.rondasIncluidas - p.rondasUsadas);
-        let badgeCls = "badge-green";
-        if (p.estado === "Pausado / Esperando cliente") badgeCls = "badge-amber";
-        if (p.estado === "Terminado / Entregado") badgeCls = "badge-green";
-
-        return `
-          <div class="proj-card-mini ${isSel ? "selected" : ""}" onclick="selectProject('${escapeHtml(p.idProyecto)}')">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-              <strong>${escapeHtml(p.codigoVersion)}</strong>
-              <span class="ver-badge ${badgeCls}">${escapeHtml(p.estado)}</span>
-            </div>
-            <div style="font-size:0.84rem; margin-top:4px; font-weight:600;">
-              ${escapeHtml(p.clienteNombre)}${p.clienteMarca ? " (" + escapeHtml(p.clienteMarca) + ")" : ""}
-            </div>
-            <div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(p.proyecto)}</div>
-            <div style="font-size:0.74rem; color:#6ee7b7; margin-top:5px;">
-              Rondas: ${rondasDisp}/${p.rondasIncluidas} disp. · Total: ${fmtCOP(p.valorTotalActual)}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      const proj = filtered.find(p => p.idProyecto === selectedProjectId) || filtered[0];
-      renderProjectDetail(proj);
-    }
-
-    function selectProject(idProyecto) {
-      selectedProjectId = idProyecto;
-      renderProjectsPanel();
-    }
-
-    function renderProjectDetail(p) {
-      const box = document.getElementById("projectDetailContainer");
-      const baseOrigin = getBaseOrigin();
-      const quoteMeta = savedQuotes.find(q => q.codigoVersion === p.codigoVersion) || {};
-      const relatedDocs = savedDocs.filter(d => d.codigoVersion === p.codigoVersion);
-
-      const rondasDisp = Math.max(0, p.rondasIncluidas - p.rondasUsadas);
-      const suggestedExtraCost = Math.round((p.valorInicial || 0) * 0.15);
-
-      const saldoPendiente =
-        (p.abono1Estado !== "CONFIRMADO" ? Number(p.abono1Monto || 0) : 0) +
-        (p.abono2Estado !== "CONFIRMADO" ? Number(p.abono2Monto || 0) : 0);
-
-      const docsStatusHtml = relatedDocs.length
-        ? relatedDocs.map(d => {
-            const signUrl = `${baseOrigin}/firmar.html?docToken=${d.token}`;
-            const isSigned = d.estado === "Firmado";
-            return `
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:5px; font-size:0.77rem;">
-                <span>${isSigned ? "✅" : "⏳"} ${escapeHtml(d.titulo)}</span>
-                ${isSigned
-                  ? (d.pdfUrl ? `<a href="${d.pdfUrl}" target="_blank" style="color:#6ee7b7;">Ver PDF ↗</a>` : `<span style="color:#6ee7b7;">Firmado</span>`)
-                  : `<button class="btn btn-secondary btn-xs" onclick="copyText('${signUrl}', this)">Copiar link</button>`
-                }
-              </div>
-            `;
-          }).join("")
-        : '<div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Sin documentos legales adicionales asociados.</div>';
-
-      const cambiosHtml = (p.historialCambios || []).length
-        ? p.historialCambios.map((c, idx) => `
-          <div class="round-log-item ${c.costo > 0 ? "extra" : ""}">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong>Ronda #${c.numero} · ${escapeHtml(c.tipoLabel || "")}</strong>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span style="color:var(--muted); font-size:0.74rem;">${escapeHtml(c.fecha || "")} ${c.costo > 0 ? "· +" + fmtCOP(c.costo) : ""}</span>
-                <button class="btn btn-danger btn-xs" onclick="deleteProjectRound('${escapeHtml(p.idProyecto)}', ${Number(c.numero)}, ${idx}, this)" title="Eliminar este cambio de la base de datos">🗑 Eliminar</button>
-              </div>
-            </div>
-            <div style="margin-top:4px; color:#e2e8f0;">${escapeHtml(c.detalle || "")}</div>
-          </div>
-        `).join("")
-        : '<div style="font-size:0.8rem; color:var(--muted);">Aún no se han registrado rondas de cambio en este proyecto.</div>';
-
-      const waClosureMsg =
-        `Hola ${p.clienteNombre || ""}, te comparto el cierre formal de tu proyecto *${p.proyecto}* (${p.codigoVersion}) con Rodeo Studios.\n\n` +
-        `• *Inicio:* ${p.fechaInicioReal || "Confirmado"}\n` +
-        `• *Finalización:* ${p.fechaFinReal || "Completado"}\n` +
-        `• *Rondas de cambios ejecutadas:* ${p.historialCambios.length}\n` +
-        (p.enlaceEntregables ? `• *Enlace de entrega final:* ${p.enlaceEntregables}\n` : "") +
-        (saldoPendiente > 0
-          ? `• *Saldo final pendiente:* ${fmtCOP(saldoPendiente)} (puedes consultar los medios de pago en el PDF actualizado de tu carpeta).\n\n`
-          : `• *Estado de cuenta:* Paz y salvo ($0).\n\n`) +
-        `¡Muchas gracias por confiar en Rodeo Studios!`;
-
-      const waExtraRoundMsg =
-        `Hola ${p.clienteNombre || ""}, te confirmo que ya se agotaron las ${p.rondasIncluidas} ronda(s) de cambios incluidas en tu cotización ${p.codigoVersion}. ` +
-        `Para ejecutar esta ronda adicional de ajustes (valor: ${fmtCOP(suggestedExtraCost)}), el excedente se sumará al saldo final del proyecto (nuevo total: ${fmtCOP(p.valorTotalActual + suggestedExtraCost)}). ` +
-        `Confírmame por este medio para proceder de una vez.`;
-
-      box.innerHTML = `
-        <h2>
-          <span>${escapeHtml(p.codigoVersion)} — ${escapeHtml(p.proyecto)}</span>
-          <span class="ver-badge badge-green">${escapeHtml(p.estado)}</span>
-        </h2>
-
-        <div style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
-          Cliente: <strong style="color:var(--text);">${escapeHtml(p.clienteNombre)}${p.clienteMarca ? " (" + escapeHtml(p.clienteMarca) + ")" : ""}</strong> ·
-          Entrega estimada: <strong style="color:var(--text);">${escapeHtml(p.entregaEstimada)}</strong>
-          ${p.folderUrl ? ` · <a href="${p.folderUrl}" target="_blank" style="color:#6ee7b7; font-weight:700;">Abrir carpeta Drive ↗</a>` : ""}
-        </div>
-
-        <!-- 1. SEMÁFORO PRE-INICIO Y DOCUMENTOS -->
-        <div class="semaphore-grid">
-          <div class="sem-item">
-            <strong style="color:#6ee7b7;">✅ Aprobación de Cotización</strong>
-            <div style="margin-top:3px; color:var(--muted);">
-              ${quoteMeta.aprobadaPor
-                ? `Aprobada por ${escapeHtml(quoteMeta.aprobadaPor)} (${escapeHtml(quoteMeta.aprobadaDoc || "")}) el ${escapeHtml(quoteMeta.aprobadaFecha || "")}`
-                : "Cotización habilitada para ejecución"}
-            </div>
-          </div>
-
-          <div class="sem-item">
-            <strong style="color:#6ee7b7;">Checklist Operativo</strong>
-            <label style="display:flex; align-items:center; gap:7px; margin-top:6px; cursor:pointer; color:var(--text);">
-              <input type="checkbox" style="width:auto;" ${p.checkInsumos ? "checked" : ""} onchange="runProjectAction('${p.idProyecto}', 'update_meta', { checkInsumos: this.checked })" />
-              Insumos / brief del cliente recibidos
-            </label>
-            <label style="display:flex; align-items:center; gap:7px; margin-top:4px; cursor:pointer; color:var(--text);">
-              <input type="checkbox" style="width:auto;" ${p.checkPermisos ? "checked" : ""} onchange="runProjectAction('${p.idProyecto}', 'update_meta', { checkPermisos: this.checked })" />
-              Permisos / autorizaciones verificados
-            </label>
-          </div>
-        </div>
-
-        <div class="sem-item" style="margin-bottom:14px;">
-          <strong style="color:#6ee7b7;">Documentos Legales Vinculados</strong>
-          ${docsStatusHtml}
-        </div>
-
-        <!-- 2. CRONÓMETRO / CONTROL DE TIEMPOS REALES -->
-        <div class="summary-box" style="margin-bottom:14px;">
-          <strong style="font-size:0.84rem; color:#6ee7b7; display:block; margin-bottom:8px;">Control de Ejecución y Tiempos Reales</strong>
-          <div class="form-grid" style="font-size:0.8rem; margin-bottom:10px;">
-            <div>Inicio real: <strong>${escapeHtml(p.fechaInicioReal || "Sin iniciar")}</strong></div>
-            <div>Finalización: <strong>${escapeHtml(p.fechaFinReal || "En curso")}</strong></div>
-            <div>Tiempo pausado (cliente): <strong>${Number(p.horasPausadas || 0).toFixed(1)} h</strong></div>
-            <div>Duración neta: <strong style="color:#6ee7b7;">${escapeHtml(p.tiempoEjecucionTexto || "Pendiente de cierre")}</strong></div>
-          </div>
-
-          ${p.estado === "Pausado / Esperando cliente" && p.motivoPausa
-            ? `<div style="font-size:0.78rem; color:#fcd34d; margin-bottom:10px;">⏸ Pausado desde ${escapeHtml(p.fechaPausaInicio)}: ${escapeHtml(p.motivoPausa)}</div>`
-            : ""}
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${p.estado === "Listo para iniciar"
-              ? `<button class="btn btn-primary" onclick="handleStartProject('${p.idProyecto}')">▶ Iniciar Proyecto Ahora</button>`
-              : ""}
-            ${["En ejecución", "En revisión / Cambios"].includes(p.estado)
-              ? `<button class="btn btn-amber" onclick="handlePauseProject('${p.idProyecto}')">⏸ Pausar (Esperando cliente)</button>`
-              : ""}
-            ${p.estado === "Pausado / Esperando cliente"
-              ? `<button class="btn btn-primary" onclick="runProjectAction('${p.idProyecto}', 'resume', {})">▶ Reanudar Proyecto</button>`
-              : ""}
-            ${p.estado !== "Terminado / Entregado"
-              ? `<button class="btn btn-secondary" onclick="handleFinishProject('${p.idProyecto}')">🏁 Finalizar Proyecto y Generar Acta</button>`
-              : ""}
-            ${p.pdfActaCierreUrl
-              ? `<a href="${p.pdfActaCierreUrl}" target="_blank" class="btn btn-primary">📄 Abrir Acta de Cierre PDF ↗</a>`
-              : ""}
-          </div>
-        </div>
-
-        <!-- 3. RONDAS DE CAMBIOS (2 -> 1 -> 0 + 3ra RONDA) -->
-        <div class="summary-box" style="margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <strong style="font-size:0.84rem; color:#6ee7b7;">Control de Rondas de Cambios</strong>
-            <span class="ver-badge ${rondasDisp > 0 ? "badge-green" : "badge-amber"}">
-              Incluidas: ${p.rondasIncluidas} · Usadas: ${p.rondasUsadas} · Disponibles: ${rondasDisp} ${p.rondasExtra > 0 ? "· Extra: " + p.rondasExtra : ""}
-            </span>
-          </div>
-
-          ${cambiosHtml}
-
-          <div style="margin-top:10px; border-top:1px solid var(--border-subtle); padding-top:10px;">
-            <label>Registrar solicitud de cambios del cliente</label>
-            <textarea id="roundDetailInput" rows="2" placeholder="Ej. Ajustar color en escena 2, recortar 4 segundos al inicio y cambiar texto final..."></textarea>
-
-            ${rondasDisp > 0 ? `
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-                <button class="btn btn-primary" onclick="submitRound('${p.idProyecto}', 'included', 0)">
-                  + Registrar Ronda Incluida (Quedarán ${rondasDisp - 1})
-                </button>
-                <button class="btn btn-secondary" onclick="submitRound('${p.idProyecto}', 'warranty', 0)">
-                  Corrección Técnica / Garantía ($0)
-                </button>
-              </div>
-            ` : `
-              <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:9px; padding:10px; margin-top:8px;">
-                <strong style="font-size:0.8rem; color:#fcd34d; display:block; margin-bottom:6px;">
-                  ⚠ Rondas incluidas agotadas (${p.rondasIncluidas}/${p.rondasIncluidas}). Elige cómo gestionar esta ronda adicional:
-                </strong>
-                <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:end; margin-bottom:8px;">
-                  <div>
-                    <label>Valor ronda adicional ($ COP — sugerido 15%)</label>
-                    <input type="number" id="extraRoundCostInput" value="${suggestedExtraCost}" min="0" />
-                  </div>
-                  <button class="btn btn-amber" onclick="submitRound('${p.idProyecto}', 'extra_paid', Number(document.getElementById('extraRoundCostInput').value || 0))">
-                    + Cobrar Ronda Extra y Actualizar PDF Pagos
-                  </button>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button class="btn btn-secondary btn-xs" onclick="submitRound('${p.idProyecto}', 'extra_courtesy', 0)">+ Ronda de Cortesía ($0)</button>
-                  <button class="btn btn-secondary btn-xs" onclick="submitRound('${p.idProyecto}', 'warranty', 0)">+ Garantía Técnica ($0)</button>
-                  <button class="btn btn-secondary btn-xs" onclick="copyText(\`${waExtraRoundMsg.replace(/`/g, "'")}\`, this)">Copiar aviso de cobro extra para WhatsApp</button>
-                </div>
-              </div>
-            `}
-          </div>
-        </div>
-
-        <!-- 4. LIQUIDACIÓN FINANCIERA, ABONOS Y ENTREGA -->
-        <div class="summary-box">
-          <strong style="font-size:0.84rem; color:#6ee7b7; display:block; margin-bottom:8px;">Liquidación Financiera y Entregables</strong>
-          <div class="summary-line"><span>Valor inicial cotizado:</span><span>${fmtCOP(p.valorInicial)}</span></div>
-          <div class="summary-line"><span>Excedentes por rondas extra:</span><span style="color:#fcd34d;">+${fmtCOP(p.valorExtras)}</span></div>
-          <div class="summary-line"><span>Total consolidado:</span><strong style="color:#fff;">${fmtCOP(p.valorTotalActual)}</strong></div>
-
-          <div class="form-grid" style="margin-top:10px; margin-bottom:10px;">
-            <div class="sem-item">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>Primer Abono: ${fmtCOP(p.abono1Monto)}</strong>
-                <span class="status-pill ${p.abono1Estado === "CONFIRMADO" ? "pill-ok" : "pill-pending"}">${p.abono1Estado}</span>
-              </div>
-              <button class="btn btn-secondary btn-xs" style="margin-top:6px;" onclick="toggleProjectAbono('${p.idProyecto}', 1, '${p.abono1Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}')">
-                Marcar como ${p.abono1Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}
-              </button>
-            </div>
-
-            <div class="sem-item">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>Segundo Abono: ${fmtCOP(p.abono2Monto)}</strong>
-                <span class="status-pill ${p.abono2Estado === "CONFIRMADO" ? "pill-ok" : "pill-pending"}">${p.abono2Estado}</span>
-              </div>
-              <button class="btn btn-secondary btn-xs" style="margin-top:6px;" onclick="toggleProjectAbono('${p.idProyecto}', 2, '${p.abono2Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}')">
-                Marcar como ${p.abono2Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}
-              </button>
-            </div>
-          </div>
-
-          <div style="margin-bottom:8px;">
-            <label>Enlace final de entregables en Drive (para el cliente)</label>
-            <input type="text" id="projDeliverableLink" value="${escapeHtml(p.enlaceEntregables || "")}" placeholder="https://drive.google.com/..." />
-          </div>
-          <div style="margin-bottom:10px;">
-            <label>Notas internas de producción</label>
-            <textarea id="projInternalNotes" rows="2" placeholder="Observaciones técnicas, equipo usado, acuerdos...">${escapeHtml(p.notasInternas || "")}</textarea>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-secondary" onclick="saveProjectNotes('${p.idProyecto}')">Guardar enlace y notas</button>
-            <button class="btn btn-primary" onclick="copyText(\`${waClosureMsg.replace(/`/g, "'")}\`, this)">Copiar resumen de entrega para WhatsApp</button>
-            ${p.pdfPayUrl ? `<a href="${p.pdfPayUrl}" target="_blank" class="btn btn-secondary">Ver PDF Pagos Actualizado ↗</a>` : ""}
-          </div>
-        </div>
-      `;
-    }
-
-    async function runProjectAction(idProyecto, subaction, extraPayload) {
-      try {
-        const res = await callApi({
-          action: "project_action",
-          pin: verifiedPin,
-          idProyecto,
-          subaction,
-          ...extraPayload
-        });
-        if (!res || !res.ok) {
-          alert((res && res.error) || "No se pudo actualizar el proyecto.");
-          return null;
-        }
-        await refreshAllData();
-        return res;
-      } catch (e) {
-        alert("Error de conexión: " + e.message);
-        return null;
-      }
-    }
-
-    async function deleteProjectRound(idProyecto, roundNumber, roundIndex, btnEl) {
-      const ok = confirm(`¿Eliminar la Ronda #${roundNumber} de la base de datos y recalcular los contadores y totales del proyecto?`);
-      if (!ok) return;
-
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = "Borrando...";
-      }
-
-      const res = await runProjectAction(idProyecto, "delete_round", {
-        roundNumber,
-        roundIndex
-      });
-
-      if (!res && btnEl) {
-        btnEl.disabled = false;
-        btnEl.textContent = "🗑 Eliminar";
-      }
-    }
-
-    async function handleStartProject(idProyecto) {
-      const p = savedProjects.find(x => x.idProyecto === idProyecto);
-      if (p && p.abono1Estado !== "CONFIRMADO") {
-        const ok = confirm("El Primer Abono aún figura como PENDIENTE. ¿Deseas iniciar el proyecto de todas formas bajo excepción?");
-        if (!ok) return;
-      }
-      await runProjectAction(idProyecto, "start", {});
-    }
-
-    async function handlePauseProject(idProyecto) {
-      const motivo = prompt("Motivo de la pausa (ej. Esperando logos o aprobación del primer corte):", "Esperando material o aprobación del cliente");
-      if (motivo === null) return;
-      await runProjectAction(idProyecto, "pause", { motivoPausa: motivo });
-    }
-
-    async function submitRound(idProyecto, roundType, extraCost) {
-      const detail = (document.getElementById("roundDetailInput")?.value || "").trim();
-      if (!detail) {
-        alert("Describe brevemente qué pidió el cliente en esta ronda de cambios.");
-        return;
-      }
-      const res = await runProjectAction(idProyecto, "add_round", {
-        roundType,
-        detail,
-        extraCost,
-        regeneratePdf: extraCost > 0
-      });
-      if (res && res.ok && extraCost > 0) {
-        alert(`Ronda adicional registrada (+${fmtCOP(extraCost)}). El PDF de Pagos y Abonos en Drive se actualizó automáticamente.`);
-      }
-    }
-
-    async function toggleProjectAbono(idProyecto, which, newStatus) {
-      const ref = newStatus === "CONFIRMADO"
-        ? (prompt("Referencia / comprobante de pago (opcional):", "") || "")
-        : "";
-      await runProjectAction(idProyecto, "toggle_abono", {
-        which,
-        newStatus,
-        referenciaPago: ref
-      });
-    }
-
-    async function saveProjectNotes(idProyecto) {
-      const enlaceEntregables = document.getElementById("projDeliverableLink")?.value.trim() || "";
-      const notasInternas = document.getElementById("projInternalNotes")?.value.trim() || "";
-      const res = await runProjectAction(idProyecto, "update_meta", {
-        enlaceEntregables,
-        notasInternas
-      });
-      if (res && res.ok) alert("Enlace y notas guardados.");
-    }
-
-    async function handleFinishProject(idProyecto) {
-      const ok = confirm("¿Confirmas que el proyecto está terminado? Se registrará la fecha/hora de cierre y se generará el PDF Acta de Resumen en Drive.");
-      if (!ok) return;
-      const enlaceEntregables = document.getElementById("projDeliverableLink")?.value.trim() || "";
-      const notasInternas = document.getElementById("projInternalNotes")?.value.trim() || "";
-      const res = await runProjectAction(idProyecto, "finish", {
-        enlaceEntregables,
-        notasInternas
-      });
-      if (res && res.ok) {
-        alert(`Proyecto finalizado (${res.tiempoEjecucionTexto}). Se generó el Acta de Resumen de Cierre en Drive.`);
-      }
-    }
-
-    /* =========================================================
-       LOGIN, CLIENTES Y COTIZADOR
-       ========================================================= */
-    async function unlockPanel() {
-      const val = document.getElementById("pinInput").value.trim();
-      const errEl = document.getElementById("pinError");
-      const btn = document.getElementById("btnUnlock");
-      if (!val) {
-        errEl.textContent = "Escribe tu clave.";
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Verificando...";
-      errEl.textContent = "";
-
-      try {
-        const boot = await callApi({ action: "admin_bootstrap", pin: val });
-        if (!boot.ok) {
-          errEl.textContent = boot.error || "Clave incorrecta.";
-          btn.disabled = false;
-          btn.textContent = "Entrar";
-          return;
-        }
-
-        verifiedPin = val;
-        savedClients = boot.clientes || [];
-        savedQuotes = boot.cotizaciones || [];
-        savedDocs = boot.documentosLegales || [];
-        savedProjects = boot.proyectos || [];
-
-        document.getElementById("quotesCountPill").textContent = savedQuotes.length;
-        document.getElementById("projectsCountPill").textContent = savedProjects.length;
-        populateClientsDropdown();
-
-        const nextNum = savedQuotes.length + 1;
-        document.getElementById("quoteCode").value = `COT-2026-${String(nextNum).padStart(3, "0")}`;
-
-        document.getElementById("lockScreen").classList.add("hidden");
-        document.getElementById("appScreen").classList.remove("hidden");
-        renderItemsForm();
-        renderAll();
-      } catch (e) {
-        errEl.textContent = e.name === "AbortError"
-          ? "La conexión tardó demasiado. Intenta de nuevo."
-          : "Error conectando con el servidor: " + e.message;
-        btn.disabled = false;
-        btn.textContent = "Entrar";
-      }
-    }
-
-    function populateClientsDropdown() {
-      const sel = document.getElementById("savedClientsSelect");
-      sel.innerHTML = '<option value="">— Seleccionar cliente o diligenciar nuevo —</option>';
-      savedClients.forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c.id;
-        opt.textContent = `${c.nombre}${c.marca ? " (" + c.marca + ")" : ""} — ${c.ciudad || ""}`;
-        sel.appendChild(opt);
-      });
-    }
-
-    function applySelectedClient() {
-      const id = document.getElementById("savedClientsSelect").value;
-      selectedClientId = id;
-      const found = savedClients.find(c => c.id === id);
-      if (!found) return;
-      document.getElementById("clientName").value = found.nombre || "";
-      document.getElementById("clientBrand").value = found.marca || "";
-      document.getElementById("clientDoc").value = found.documento || "";
-      document.getElementById("clientPhone").value = found.telefono || "";
-      document.getElementById("clientEmail").value = found.correo || "";
-      if (found.ciudad) document.getElementById("projectCity").value = found.ciudad;
-      renderAll();
-    }
-
-    async function saveCurrentClient() {
-      const nombre = document.getElementById("clientName").value.trim();
-      if (!nombre) {
-        alert("Escribe al menos el nombre del cliente antes de guardarlo.");
-        return;
-      }
-      const btn = document.getElementById("btnSaveClient");
-      btn.disabled = true;
-      btn.textContent = "Guardando...";
-      try {
-        const res = await callApi({
-          action: "save_client",
-          pin: verifiedPin,
-          nombre,
-          marca: document.getElementById("clientBrand").value.trim(),
-          documento: document.getElementById("clientDoc").value.trim(),
-          telefono: document.getElementById("clientPhone").value.trim(),
-          correo: document.getElementById("clientEmail").value.trim(),
-          ciudad: document.getElementById("projectCity").value.trim()
-        });
-        if (res && res.ok) {
-          selectedClientId = res.idCliente;
-          savedClients.push({
-            id: res.idCliente,
-            nombre,
-            marca: document.getElementById("clientBrand").value.trim(),
-            documento: document.getElementById("clientDoc").value.trim(),
-            telefono: document.getElementById("clientPhone").value.trim(),
-            correo: document.getElementById("clientEmail").value.trim(),
-            ciudad: document.getElementById("projectCity").value.trim()
-          });
-          populateClientsDropdown();
-          document.getElementById("savedClientsSelect").value = res.idCliente;
-          alert(`Cliente guardado (${res.idCliente}).`);
-        } else {
-          alert((res && res.error) || "No se pudo completar el guardado del cliente.");
-        }
-      } catch (e) {
-        alert("Error al guardar el cliente: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "+ Guardar cliente";
-      }
-    }
-
-    function fmtCOP(num) {
-      return new Intl.NumberFormat("es-CO", {
-        style: "currency",
-        currency: "COP",
-        maximumFractionDigits: 0
-      }).format(Math.round(num || 0));
-    }
-
-    function addItem() {
-      items.push({ name: "", desc: "", qty: 1, floor: 0, price: 0 });
-      itemFilters.push("");
-      renderItemsForm();
-      renderAll();
-    }
-
-    function removeItem(idx) {
-      if (items.length <= 1) return;
-      items.splice(idx, 1);
-      itemFilters.splice(idx, 1);
-      renderItemsForm();
-      renderAll();
-    }
-
-    function updateItemFilter(idx, val) {
-      itemFilters[idx] = val || "";
-      renderItemsForm();
-    }
-
-    function applyCatalogPreset(idx, catalogIndexStr) {
-      const cIdx = Number(catalogIndexStr);
-      if (isNaN(cIdx) || !CATALOGO_RODEO[cIdx]) return;
-      const preset = CATALOGO_RODEO[cIdx];
-      const currentQty = items[idx].qty || 1;
-      items[idx] = {
-        name: preset.name,
-        desc: preset.desc,
-        qty: currentQty,
-        floor: preset.floor,
-        price: preset.price
-      };
-      renderItemsForm();
-      renderAll();
-    }
-
-    function renderItemsForm() {
-      const box = document.getElementById("itemsContainer");
-      box.innerHTML = "";
-
-      items.forEach((it, i) => {
-        const q = (itemFilters[i] || "").trim().toLowerCase();
-        const matches = CATALOGO_RODEO
-          .map((p, idx) => ({ ...p, idx }))
-          .filter(p => !q || p.label.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
-
-        const selectOptions = matches.map(p =>
-          `<option value="${p.idx}">${escapeHtml(p.label)} (${fmtCOP(p.price)})</option>`
-        ).join("");
-
-        const belowFloor = Number(it.price) > 0 && Number(it.floor) > 0 && Number(it.price) < Number(it.floor);
-        const div = document.createElement("div");
-        div.className = "item-row";
-        div.innerHTML = `
-          <div class="picker-grid">
-            <div>
-              <label>Indexador / Buscar servicio</label>
-              <input type="text" value="${escapeHtml(itemFilters[i] || "")}" placeholder="Ej. Aftermovie, drones, 15 años..." oninput="updateItemFilter(${i}, this.value)" />
-            </div>
-            <div>
-              <label>Resultados (${matches.length}) — elegir para cargar</label>
-              <select onchange="applyCatalogPreset(${i}, this.value)">
-                <option value="">— Seleccionar servicio o producto —</option>
-                ${selectOptions}
-              </select>
-            </div>
-          </div>
-          <div class="item-top">
-            <div>
-              <label>Servicio / Producto #${i + 1}</label>
-              <input type="text" value="${escapeHtml(it.name)}" placeholder="Nombre del servicio o producto" oninput="updateItem(${i}, 'name', this.value)" />
-            </div>
-            <div>
-              <label>Cant.</label>
-              <input type="number" min="1" value="${it.qty}" oninput="updateItem(${i}, 'qty', this.value)" />
-            </div>
-            <div>
-              <label>Precio piso</label>
-              <input type="number" min="0" value="${it.floor}" oninput="updateItem(${i}, 'floor', this.value)" />
-            </div>
-            <div>
-              <label>Valor unit. ($)</label>
-              <input type="number" min="0" value="${it.price}" oninput="updateItem(${i}, 'price', this.value)" />
-              ${belowFloor ? '<div class="floor-alert">Debajo de tu piso</div>' : ''}
-            </div>
-            <button class="btn btn-danger" onclick="removeItem(${i})" title="Eliminar">✕</button>
-          </div>
-          <div>
-            <label>Alcance / entregables</label>
-            <input type="text" value="${escapeHtml(it.desc)}" placeholder="Detalle breve de lo que incluye" oninput="updateItem(${i}, 'desc', this.value)" />
-          </div>
-        `;
-        box.appendChild(div);
-      });
-    }
-
-    function updateItem(idx, field, value) {
-      items[idx][field] = (field === "name" || field === "desc") ? value : Number(value || 0);
-      if (field === "price" || field === "floor") {
-        renderItemsForm();
-      }
-      renderAll();
-    }
-
-    function toggleCustomScheme() {
-      const scheme = document.getElementById("paymentScheme").value;
-      const box = document.getElementById("customSchemeBox");
-      const lbl = document.getElementById("customSchemeLabel");
-      if (scheme === "custom_pct" || scheme === "custom_val") {
-        box.classList.remove("hidden");
-        lbl.textContent = scheme === "custom_pct" ? "% Primer Abono (ej. 35)" : "Monto Primer Abono en $ COP";
-      } else {
-        box.classList.add("hidden");
-      }
-    }
-
-    function switchDoc(doc) {
-      activeDoc = doc;
-      document.getElementById("tabQuote").classList.toggle("active", doc === "quote");
-      document.getElementById("tabPay").classList.toggle("active", doc === "pay");
-      document.getElementById("docQuote").classList.toggle("hidden", doc !== "quote");
-      document.getElementById("docPay").classList.toggle("hidden", doc !== "pay");
-    }
-
-    function exportCurrentPdf() {
-      if (activeDoc === "quote") {
-        document.getElementById("docQuote").classList.remove("hidden");
-        document.getElementById("docPay").classList.add("hidden");
-      } else {
-        document.getElementById("docPay").classList.remove("hidden");
-        document.getElementById("docQuote").classList.add("hidden");
-      }
-      window.print();
-      switchDoc(activeDoc);
-    }
-
-    function computeTotals() {
-      const subtotal = items.reduce((acc, it) => acc + (Number(it.qty || 0) * Number(it.price || 0)), 0);
-      const mode = document.getElementById("priorityMode").value;
-      let pct = Number(document.getElementById("priorityPercent").value || 0);
-      if (mode === "24h" && pct === 0) pct = 35;
-      if (mode === "48h" && pct === 0) pct = 20;
-      if (mode === "none") pct = 0;
-
-      const priorityFee = subtotal * (pct / 100);
-      const discount = Number(document.getElementById("discountAmount").value || 0);
-      const total = Math.max(0, subtotal + priorityFee - discount);
-
-      const scheme = document.getElementById("paymentScheme").value;
-      const customVal = Number(document.getElementById("customSchemeValue").value || 0);
-      let a1 = 0, a2 = 0, a1Label = "Abono 1", a2Label = "Abono 2";
-
-      if (scheme === "50_50") {
-        a1 = total * 0.5; a2 = total * 0.5;
-        a1Label = "Primer Abono (50%)"; a2Label = "Segundo Abono (50%)";
-      } else if (scheme === "60_40") {
-        a1 = total * 0.6; a2 = total * 0.4;
-        a1Label = "Primer Abono (60%)"; a2Label = "Segundo Abono (40%)";
-      } else if (scheme === "100") {
-        a1 = total; a2 = 0;
-        a1Label = "Pago Único (100%)"; a2Label = "Saldo restante";
-      } else if (scheme === "custom_pct") {
-        const p1 = Math.min(100, Math.max(0, customVal));
-        a1 = total * (p1 / 100);
-        a2 = Math.max(0, total - a1);
-        a1Label = `Primer Abono (${p1}%)`;
-        a2Label = `Segundo Abono (${100 - p1}%)`;
-      } else {
-        a1 = Math.min(total, Math.max(0, customVal));
-        a2 = Math.max(0, total - a1);
-        a1Label = "Primer Abono (Personalizado)";
-        a2Label = "Segundo Abono (Saldo)";
-      }
-
-      return { subtotal, priorityFee, discount, total, a1, a2, a1Label, a2Label, pct };
-    }
-
-    function renderAll() {
-      const code = document.getElementById("quoteCode").value || "COT-2026-001";
-      const ver = document.getElementById("quoteVersion").value;
-      const status = document.getElementById("quoteStatus").value;
-      const days = Number(document.getElementById("validityDays").value || 7);
-      const client = document.getElementById("clientName").value || "Cliente";
-      const brand = document.getElementById("clientBrand").value;
-      const docId = document.getElementById("clientDoc").value;
-      const city = document.getElementById("projectCity").value || "Acacías, Meta";
-      const proj = document.getElementById("projectName").value || "Proyecto";
-      const rounds = document.getElementById("changeRounds").value || 0;
-      const deliv = document.getElementById("deliveryTime").value || "";
-      const ref = document.getElementById("paymentRef").value;
-      const s1 = document.getElementById("abono1Status").value;
-      const s2 = document.getElementById("abono2Status").value;
-
-      const t = computeTotals();
-
-      document.getElementById("sumSubtotal").textContent = fmtCOP(t.subtotal);
-      document.getElementById("sumPriority").textContent = fmtCOP(t.priorityFee);
-      document.getElementById("sumDiscount").textContent = fmtCOP(t.discount);
-      document.getElementById("sumTotal").textContent = fmtCOP(t.total);
-      document.getElementById("lblAbono1").textContent = t.a1Label + ":";
-      document.getElementById("lblAbono2").textContent = t.a2Label + ":";
-      document.getElementById("valAbono1").textContent = fmtCOP(t.a1);
-      document.getElementById("valAbono2").textContent = fmtCOP(t.a2);
-
-      // PDF 1
-      document.getElementById("p1Badge").textContent = `${code} · ${ver}`;
-      document.getElementById("p1Client").textContent = brand ? `${client} (${brand})` : client;
-      document.getElementById("p1Doc").textContent = docId ? `Doc/NIT: ${docId}` : "";
-      document.getElementById("p1City").textContent = `Ciudad: ${city} · Estado: ${status}`;
-      document.getElementById("p1Project").textContent = proj;
-      document.getElementById("p1Delivery").textContent = `Entrega: ${deliv} · Cambios: ${rounds} ronda(s)`;
-      document.getElementById("p1Validity").textContent = `Vigencia: ${days} días calendario`;
-
-      const tbody = document.getElementById("p1ItemsBody");
-      tbody.innerHTML = items.map(it => {
-        const lineSub = Number(it.qty || 0) * Number(it.price || 0);
-        return `
-          <tr>
-            <td><strong>${escapeHtml(it.name || "Servicio")}</strong><div style="font-size:10.5px;color:#9ca3af;">${escapeHtml(it.desc || "")}</div></td>
-            <td>${it.qty}</td>
-            <td class="text-right">${fmtCOP(it.price)}</td>
-            <td class="text-right"><strong>${fmtCOP(lineSub)}</strong></td>
-          </tr>
-        `;
-      }).join("");
-
-      document.getElementById("p1Subtotal").textContent = fmtCOP(t.subtotal);
-      document.getElementById("p1Priority").textContent = fmtCOP(t.priorityFee);
-      document.getElementById("p1Discount").textContent = fmtCOP(t.discount);
-      document.getElementById("p1Total").textContent = fmtCOP(t.total);
-
-      // PDF 2
-      document.getElementById("p2Badge").textContent = `${code} · ${ver}`;
-      document.getElementById("p2SummaryLine").textContent = `${client}${brand ? " — " + brand : ""} | ${proj}`;
-      document.getElementById("p2Total").textContent = fmtCOP(t.total);
-      document.getElementById("p2A1Name").textContent = t.a1Label;
-      document.getElementById("p2A2Name").textContent = t.a2Label;
-      document.getElementById("p2A1Val").textContent = fmtCOP(t.a1);
-      document.getElementById("p2A2Val").textContent = fmtCOP(t.a2);
-
-      const pill1 = document.getElementById("p2A1Pill");
-      pill1.textContent = s1;
-      pill1.className = "status-pill " + (s1 === "CONFIRMADO" ? "pill-ok" : "pill-pending");
-
-      const pill2 = document.getElementById("p2A2Pill");
-      pill2.textContent = s2;
-      pill2.className = "status-pill " + (s2 === "CONFIRMADO" ? "pill-ok" : "pill-pending");
-
-      document.getElementById("p2RefText").textContent = ref ? `Soporte / Referencia registrada: ${ref}` : "";
-    }
-
-    function copyText(txt, btnEl) {
-      navigator.clipboard.writeText(txt);
-      const prev = btnEl.textContent;
-      btnEl.textContent = "¡Copiado!";
-      setTimeout(() => { btnEl.textContent = prev; }, 1600);
-    }
-
-    function copyPredefinedMessage(btnEl) {
-      const ta = document.getElementById("whatsappFullMsg");
-      if (!ta) return;
-      copyText(ta.value, btnEl);
-    }
-
-    async function sendToBackend() {
-      const btn = document.getElementById("btnSaveAll");
-      const resBox = document.getElementById("saveResultBox");
-      btn.disabled = true;
-      btn.textContent = "Guardando en BD y Drive...";
-
-      const clientName = document.getElementById("clientName").value.trim();
-      const projectName = document.getElementById("projectName").value.trim();
-
-      const totals = computeTotals();
-      const payload = {
-        action: "save_quote_pro",
-        pin: verifiedPin,
-        codigoBase: document.getElementById("quoteCode").value.trim(),
-        version: document.getElementById("quoteVersion").value,
-        estado: document.getElementById("quoteStatus").value,
-        supersedeCodigoVersion: supersedingQuoteCodeVersion,
-        idCliente: selectedClientId,
-        clienteNombre: clientName,
-        clienteMarca: document.getElementById("clientBrand").value.trim(),
-        clienteDoc: document.getElementById("clientDoc").value.trim(),
-        clienteTel: document.getElementById("clientPhone").value.trim(),
-        clienteCorreo: document.getElementById("clientEmail").value.trim(),
-        ciudad: document.getElementById("projectCity").value.trim(),
-        proyecto: projectName,
-        entregaEstimada: document.getElementById("deliveryTime").value.trim(),
-        rondasCambios: Number(document.getElementById("changeRounds").value || 2),
-        vigenciaDias: Number(document.getElementById("validityDays").value || 7),
-        prioridadModo: document.getElementById("priorityMode").value,
-        prioridadPct: totals.pct,
-        esquemaPago: document.getElementById("paymentScheme").value,
-        abono1Estado: document.getElementById("abono1Status").value,
-        abono2Estado: document.getElementById("abono2Status").value,
-        referenciaPago: document.getElementById("paymentRef").value.trim(),
-        reglasDocs: {
-          datos: document.getElementById("ruleDatos").checked,
-          contrato: document.getElementById("ruleContrato").checked,
-          materiales: document.getElementById("ruleMateriales").checked,
-          imagen_adulto: document.getElementById("ruleImagenAdulto").checked,
-          imagen_menor: document.getElementById("ruleImagenMenor").checked,
-          colaborador: document.getElementById("ruleColaborador").checked
-        },
-        items,
-        totals
-      };
-
-      try {
-        const data = await callApi(payload);
-        if (!data || !data.ok) {
-          alert((data && data.error) || "Error al guardar.");
-          return;
-        }
-
-        supersedingQuoteCodeVersion = "";
-        await refreshAllData();
-
-        const baseOrigin = getBaseOrigin();
-        const approveLink = `${baseOrigin}/aprobar.html?quoteToken=${data.tokenAprobacion}`;
-
-        const docsListWithLinks = (data.documentos || []).map(d => ({
-          titulo: d.titulo,
-          link: `${baseOrigin}/firmar.html?docToken=${d.token}`
-        }));
-
-        const docsBullets = docsListWithLinks.length
-          ? docsListWithLinks.map((d, i) => `${i + 1}. *${d.titulo}:*\n${d.link}`).join("\n\n")
-          : "";
-
-        const fullWhatsappMsg =
-          `Hola ${clientName || ""}, te comparto la propuesta formal *${data.codigoVersion}*${projectName ? " para *" + projectName + "*" : ""} de Rodeo Studios.\n\n` +
-          `1️⃣ *Aprobación formal de cotización:*\n${approveLink}\n\n` +
-          (docsBullets
-            ? `2️⃣ *Documentos legales de inicio:* A continuación será necesario que revises, firmes y diligencies los siguientes documentos para dar por iniciado el proyecto bajo el consentimiento y trazabilidad correspondientes:\n\n${docsBullets}\n\n`
-            : "") +
-          `Quedo atento a tu confirmación para dar inicio.`;
-
-        let docsHtml = docsListWithLinks.map(d => `
-          <div class="token-pill">
-            <span><strong>${escapeHtml(d.titulo)}</strong></span>
-            <button class="btn btn-secondary btn-xs" onclick="copyText('${d.link}', this)">Copiar enlace</button>
-          </div>
-        `).join("");
-
-        let pdfsHtml = (data.archivosPdf || []).map(p => `
-          <div class="token-pill">
-            <span><strong>${escapeHtml(p.nombre)}</strong></span>
-            ${p.url ? `<a href="${p.url}" target="_blank">Abrir PDF en Drive ↗</a>` : `<span>En carpeta</span>`}
-          </div>
-        `).join("");
-
-        resBox.innerHTML = `
-          <button class="close-banner-btn" onclick="closeSaveBanner()" title="Cerrar aviso">✕</button>
-          <div class="drive-banner">Guardado en BD y Google Drive</div>
-          <div><strong>${escapeHtml(data.codigoVersion)}</strong> registrada correctamente
-          ${data.folderUrl ? ` · <a href="${data.folderUrl}" target="_blank">Abrir carpeta en Drive ↗</a>` : ""}</div>
-
-          <div class="msg-template-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong style="color:#6ee7b7; font-size:0.82rem;">Mensaje completo listo para enviar al cliente (WhatsApp / Correo)</strong>
-              <button class="btn btn-primary btn-xs" onclick="copyPredefinedMessage(this)">Copiar mensaje completo</button>
-            </div>
-            <textarea id="whatsappFullMsg" rows="7">${escapeHtml(fullWhatsappMsg)}</textarea>
-          </div>
-
-          ${pdfsHtml}
-          <div class="token-pill">
-            <span><strong>Enlace de aprobación:</strong> ${approveLink}</span>
-            <button class="btn btn-secondary btn-xs" onclick="copyText('${approveLink}', this)">Copiar</button>
-          </div>
-          ${docsHtml}
-        `;
-        resBox.classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch (e) {
-        alert(e.name === "AbortError"
-          ? "La conexión tardó más de lo esperado. Revisa tu carpeta de Drive o inténtalo de nuevo."
-          : "Error de conexión: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Guardar Cotización en BD y Drive";
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
+      const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWUTKhjqvvHHXX0hjK0rjPSswPERe5hTIhVqJ8xytX88qeSn9NG1pI9VvzbMrgwsu9/exec";
+      const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutos de inactividad -> bloqueo automático
+
+      let verifiedPin = "";
+      let activeQuoteBase = "";
+      let nextVersionNum = 1;
+      let savedClients = [];
+      let savedQuotes = [];
+      let savedDocs = [];
+      let savedProjects = [];
+      let selectedProjectId = "";
+      let failedPinAttempts = 0;
+      let lockUntilTs = 0;
+      let idleTimer = null;
+
+      // Almacén seguro en memoria para mensajes WhatsApp (evita inyección en atributos onclick)
+      const WA_TEMPLATE_STORE = new Map();
+
+      const escapeHtml = (str) => String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/`/g, "&#96;");
+
+      const sanitizeForSheet = (str, maxLen = 500) => {
+        const cleaned = String(str ?? "")
+          .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+          .trim()
+          .slice(0, maxLen);
+        return /^[=+\-@\t\r]/.test(cleaned) ? `'${cleaned}` : cleaned;
+      };
+
+      const isSafeHttpUrl = (rawUrl) => {
+        if (!rawUrl) return false;
+        try {
+          const u = new URL(String(rawUrl));
+          return u.protocol === "https:" || u.protocol === "http:";
+        } catch (_) {
+          return false;
+        }
+      };
+
+      const safeLinkHtml = (url, label, cls = "btn btn-secondary btn-sm") => {
+        if (!isSafeHttpUrl(url)) return "";
+        return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="${cls}">${escapeHtml(label)}</a>`;
+      };
+
+      ["lockLogo", "brandLogo"].forEach((id) => {
+        const img = document.getElementById(id);
+        if (img) img.addEventListener("error", () => { img.style.display = "none"; });
+      });
+
+      const CATALOG = [
+        { name: "Fotografía y Video — 15 Años", desc: "Cobertura completa de ceremonia, recepción y sesión protocolaria.", price: 950000 },
+        { name: "Fotografía y Video — Bodas", desc: "Registro documental cinematográfico de boda y entrega digital en alta resolución.", price: 1400000 },
+        { name: "Cobertura de Eventos", desc: "Registro fotográfico y audiovisual de evento social, empresarial o artístico.", price: 450000 },
+        { name: "Sesión de Maternidad", desc: "Sesión fotográfica dirigida en locación con retoque de color editorial.", price: 280000 },
+        { name: "Sesiones de Fotos / Retrato", desc: "Book personal, retrato corporativo o marca personal en locación.", price: 220000 },
+        { name: "Fotoproducto Comercial", desc: "Fotografía de producto con iluminación controlada para catálogo y e-commerce.", price: 320000 },
+        { name: "Aftermovie de Evento", desc: "Video resumen dinámico con diseño sonoro, ritmo comercial y gradación de color.", price: 550000 },
+        { name: "Reels Verticales (Pack x4)", desc: "4 piezas verticales optimizadas para Instagram Reels y TikTok.", price: 480000 },
+        { name: "Video Comercial / Publicitario", desc: "Guion técnico, rodaje, edición y masterización para pauta digital.", price: 750000 },
+        { name: "Video de Experiencias", desc: "Pieza audiovisual inmersiva para turismo, gastronomía o experiencias de marca.", price: 520000 },
+        { name: "Motion Graphics / Animación 2D-3D", desc: "Animación gráfica de marca, títulos, infografías o visualizadores.", price: 420000 },
+        { name: "Producción de Podcast", desc: "Grabación multicámara, captura de audio limpio y edición de episodio.", price: 380000 },
+        { name: "Manual de Identidad de Marca", desc: "Logotipo, paleta cromática, tipografía, usos correctos y sistema visual.", price: 650000 },
+        { name: "Flyers Animados", desc: "Pieza promocional animada en formato vertical/cuadrado para historias y pauta.", price: 140000 },
+        { name: "Flyers y Posters", desc: "Diseño gráfico publicitario listo para redes e impresión de alta calidad.", price: 90000 },
+        { name: "Diseño de Logos", desc: "Conceptualización y vectorización profesional de logotipo e isotipo.", price: 320000 },
+        { name: "Diseño Gráfico a Medida", desc: "Piezas gráficas personalizadas según requerimiento de campaña.", price: 120000 },
+        { name: "Streaming Profesional", desc: "Transmisión en vivo multicámara con mezcla de audio y gráficos en pantalla.", price: 680000 },
+        { name: "Web y E-commerce", desc: "Diseño y desarrollo de sitio web responsivo o tienda online.", price: 1200000 },
+        { name: "Tomas Aéreas con Drones", desc: "Captura aérea estabilizada en 4K para inmuebles, eventos o comerciales.", price: 350000 }
+      ];
+
+      const PRESETS = {
+        evento15: [
+          { name: "Cobertura Fotográfica Profesional", desc: "Sesión previa, ceremonia y recepción. Entrega digital en alta resolución.", qty: 1, price: 450000 },
+          { name: "Video Resumen / Highlight Cinematográfico", desc: "Edición narrativa, corrección de color y musicalización licenciada.", qty: 1, price: 550000 }
+        ],
+        aftermovie: [
+          { name: "Grabación Audiovisual en Evento", desc: "Captura dinámica en alta definición con estabilización y audio ambiente.", qty: 1, price: 400000 },
+          { name: "Edición Aftermovie Oficial", desc: "Montaje rítmico, efectos visuales, diseño sonoro y entrega vertical + horizontal.", qty: 1, price: 450000 }
+        ],
+        reels: [
+          { name: "Paquete de Reels Verticales (4 piezas)", desc: "Grabación en locación, guion de ganchos, subtítulos dinámicos y color.", qty: 1, price: 480000 }
+        ],
+        branding: [
+          { name: "Diseño de Identidad Visual de Marca", desc: "Logotipo principal, variantes, paleta cromática, tipografías y manual básico.", qty: 1, price: 650000 }
+        ],
+        web: [
+          { name: "Desarrollo Web Corporativo / Landing Page", desc: "Diseño moderno responsivo, optimización SEO base y conexión a WhatsApp.", qty: 1, price: 950000 }
+        ],
+        drone: [
+          { name: "Tomas Aéreas con Drone 4K", desc: "Planos aéreos estabilizados y edición de clips entregables.", qty: 1, price: 350000 }
+        ]
+      };
+
+      let items = [
+        { name: "Producción Audiovisual / Servicio Creativo", desc: "Preproducción, rodaje y edición profesional.", qty: 1, price: 500000 }
+      ];
+
+      function fmtCOP(n) {
+        return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0));
+      }
+
+      async function apiPost(payload) {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          referrerPolicy: "no-referrer",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...payload, pin: verifiedPin })
+        });
+        return await res.json();
+      }
+
+      function lockSession(reasonMsg = "") {
+        verifiedPin = "";
+        savedClients = [];
+        savedQuotes = [];
+        savedDocs = [];
+        savedProjects = [];
+        selectedProjectId = "";
+        WA_TEMPLATE_STORE.clear();
+        if (idleTimer) clearTimeout(idleTimer);
+
+        document.getElementById("clientsList").innerHTML = "";
+        document.getElementById("quotesList").innerHTML = "";
+        document.getElementById("projectsList").innerHTML = "";
+        document.getElementById("docsList").innerHTML = "";
+        document.getElementById("pinInput").value = "";
+
+        document.getElementById("appScreen").classList.add("hidden");
+        document.getElementById("lockScreen").classList.remove("hidden");
+        if (reasonMsg) {
+          const err = document.getElementById("pinError");
+          err.textContent = reasonMsg;
+          err.classList.remove("hidden");
+        }
+      }
+
+      function resetIdleTimer() {
+        if (!verifiedPin) return;
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          lockSession("Sesión bloqueada automáticamente tras 15 minutos de inactividad.");
+        }, IDLE_TIMEOUT_MS);
+      }
+
+      ["mousemove", "keydown", "pointerdown", "scroll"].forEach((evt) => {
+        window.addEventListener(evt, resetIdleTimer, { passive: true });
+      });
+
+      document.getElementById("btnLockSession").addEventListener("click", () => {
+        lockSession("Sesión bloqueada manualmente.");
+      });
+
+      // --- DESBLOQUEO POR PIN ---
+      async function unlockPanel() {
+        const err = document.getElementById("pinError");
+        const now = Date.now();
+        if (now < lockUntilTs) {
+          const secs = Math.ceil((lockUntilTs - now) / 1000);
+          err.textContent = `Demasiados intentos fallidos. Espera ${secs} segundos.`;
+          err.classList.remove("hidden");
+          return;
+        }
+
+        const pin = document.getElementById("pinInput").value.trim();
+        if (!pin) return;
+        const btn = document.getElementById("btnUnlock");
+        btn.disabled = true;
+        btn.textContent = "Verificando...";
+        err.classList.add("hidden");
+        try {
+          verifiedPin = pin;
+          const out = await apiPost({ action: "verify_pin" });
+          if (!out || !out.ok) {
+            verifiedPin = "";
+            failedPinAttempts += 1;
+            if (failedPinAttempts >= 5) {
+              lockUntilTs = Date.now() + 30000;
+              failedPinAttempts = 0;
+              err.textContent = "Bloqueo temporal de 30 segundos por múltiples intentos incorrectos.";
+            } else {
+              err.textContent = (out && out.error) ? String(out.error) : "PIN incorrecto.";
+            }
+            err.classList.remove("hidden");
+            return;
+          }
+          failedPinAttempts = 0;
+          document.getElementById("pinInput").value = "";
+          document.getElementById("lockScreen").classList.add("hidden");
+          document.getElementById("appScreen").classList.remove("hidden");
+          resetIdleTimer();
+          loadAllAdminData();
+        } catch (e) {
+          verifiedPin = "";
+          err.textContent = "Error conectando con Apps Script: " + String(e && e.message ? e.message : "Error de red");
+          err.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Desbloquear";
+        }
+      }
+
+      document.getElementById("btnUnlock").addEventListener("click", unlockPanel);
+      document.getElementById("pinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") unlockPanel(); });
+
+      // --- TABS ---
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.remove("hidden");
+        });
+      });
+
+      // --- CATÁLOGO ---
+      const catSel = document.getElementById("catalogSelect");
+      CATALOG.forEach((c, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `${c.name} (${fmtCOP(c.price)})`;
+        catSel.appendChild(opt);
+      });
+
+      document.getElementById("btnAddCatalog").addEventListener("click", () => {
+        const idx = catSel.value;
+        if (idx === "") return;
+        const c = CATALOG[Number(idx)];
+        if (!c) return;
+        items.push({ name: c.name, desc: c.desc, qty: 1, price: c.price });
+        catSel.value = "";
+        renderItems();
+      });
+
+      function calcTotals() {
+        const subtotal = items.reduce((acc, it) => acc + (Math.max(0, Number(it.qty) || 0) * Math.max(0, Number(it.price) || 0)), 0);
+        const descPct = Math.min(100, Math.max(0, Number(document.getElementById("descuentoPct").value) || 0));
+        const descuento = subtotal * (descPct / 100);
+        const total = Math.max(0, subtotal - descuento);
+        const esquema = document.getElementById("esquemaPago").value;
+        let anticipoPct = 0.5;
+        if (esquema === "100_anticipo") anticipoPct = 1;
+        if (esquema === "40_30_30") anticipoPct = 0.4;
+        const anticipo = total * anticipoPct;
+        return { subtotal, descPct, descuento, total, anticipo, esquema };
+      }
+
+      function renderItems() {
+        const tbody = document.getElementById("itemsBody");
+        tbody.innerHTML = "";
+        items.forEach((it, idx) => {
+          const tr = document.createElement("tr");
+          const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
+          tr.innerHTML = `
+            <td>
+              <input type="text" maxlength="140" value="${escapeHtml(it.name)}" placeholder="Nombre del servicio" data-idx="${idx}" data-field="name" style="margin-bottom:5px; font-weight:600;" />
+              <input type="text" maxlength="300" value="${escapeHtml(it.desc)}" placeholder="Descripción o entregables" data-idx="${idx}" data-field="desc" style="font-size:0.8rem; color:#cbd5e1;" />
+            </td>
+            <td class="col-qty"><input type="number" min="1" max="999" value="${Math.max(1, Number(it.qty) || 1)}" data-idx="${idx}" data-field="qty" /></td>
+            <td class="col-price"><input type="number" min="0" step="1000" value="${Math.max(0, Number(it.price) || 0)}" data-idx="${idx}" data-field="price" /></td>
+            <td class="col-sub">${fmtCOP(sub)}</td>
+            <td class="col-del"><button type="button" class="btn btn-danger" data-del="${idx}" aria-label="Eliminar ítem">×</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll("input").forEach(inp => {
+          inp.addEventListener("input", (e) => {
+            const i = Number(e.target.dataset.idx);
+            const f = e.target.dataset.field;
+            if (!items[i]) return;
+            items[i][f] = (f === "qty" || f === "price") ? Math.max(0, Number(e.target.value) || 0) : e.target.value;
+            const rowSub = items[i].qty * items[i].price;
+            e.target.closest("tr").querySelector(".col-sub").textContent = fmtCOP(rowSub);
+            updateSummary();
+          });
+        });
+
+        tbody.querySelectorAll("button[data-del]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.del);
+            if (items.length > 1) {
+              items.splice(idx, 1);
+              renderItems();
+            }
+          });
+        });
+
+        updateSummary();
+      }
+
+      function updateSummary() {
+        const t = calcTotals();
+        document.getElementById("txtSubtotal").textContent = fmtCOP(t.subtotal);
+        document.getElementById("txtDescuento").textContent = "-" + fmtCOP(t.descuento);
+        document.getElementById("txtTotal").textContent = fmtCOP(t.total);
+        document.getElementById("txtAnticipo").textContent = fmtCOP(t.anticipo);
+
+        const cliente = document.getElementById("clienteNombre").value.trim() || "Cliente por definir";
+        const marca = document.getElementById("clienteMarca").value.trim();
+        const proyecto = document.getElementById("proyectoTitulo").value.trim() || "Proyecto Creativo";
+        const entrega = document.getElementById("entregaEstimada").value.trim();
+        const rondas = document.getElementById("rondasCambios").value;
+        const vigencia = document.getElementById("vigenciaDias").value;
+        const verLabel = activeQuoteBase ? `${activeQuoteBase}-v${nextVersionNum}` : "NUEVA-v1";
+
+        const rowsHtml = items.map(it => `
+          <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div><strong>${escapeHtml(it.name)}</strong> <span style="color:#93a19a;">(x${Number(it.qty) || 1})</span></div>
+            <div>${fmtCOP((Number(it.qty) || 0) * (Number(it.price) || 0))}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("previewBox").innerHTML = `
+          <div class="preview-header">
+            <div>
+              <strong>RODEO STUDIOS</strong>
+              <div style="color:#93a19a; font-size:0.75rem;">Acacías, Meta · NIT 1122518930-3</div>
+            </div>
+            <span class="preview-badge">${escapeHtml(verLabel)}</span>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div><span style="color:#93a19a;">Para:</span> <strong>${escapeHtml(cliente)}</strong> ${marca ? `(${escapeHtml(marca)})` : ""}</div>
+            <div><span style="color:#93a19a;">Proyecto:</span> ${escapeHtml(proyecto)}</div>
+            <div><span style="color:#93a19a;">Entrega:</span> ${escapeHtml(entrega)} · ${Number(rondas) || 0} ronda(s) de cambios</div>
+          </div>
+          ${rowsHtml}
+          <div style="margin-top:10px; text-align:right;">
+            <div style="font-size:1.05rem; font-weight:800; color:#6ee7b7;">Total: ${fmtCOP(t.total)}</div>
+            <div style="font-size:0.78rem; color:#93a19a;">Anticipo: ${fmtCOP(t.anticipo)} · Vigencia: ${Number(vigencia) || 7} días</div>
+          </div>
+        `;
+      }
+
+      document.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.preset;
+          if (PRESETS[key]) {
+            items = PRESETS[key].map(x => ({ ...x }));
+            renderItems();
+          }
+        });
+      });
+
+      document.getElementById("btnAddItem").addEventListener("click", () => {
+        items.push({ name: "", desc: "", qty: 1, price: 100000 });
+        renderItems();
+      });
+
+      document.getElementById("btnNewQuote").addEventListener("click", () => {
+        activeQuoteBase = "";
+        nextVersionNum = 1;
+        document.getElementById("versionBadge").textContent = "Nueva · v1";
+        document.getElementById("clienteNombre").value = "";
+        document.getElementById("clienteMarca").value = "";
+        document.getElementById("clienteDoc").value = "";
+        document.getElementById("clienteCorreo").value = "";
+        document.getElementById("clienteTelefono").value = "";
+        document.getElementById("proyectoTitulo").value = "";
+        document.getElementById("resultBox").classList.add("hidden");
+        renderItems();
+      });
+
+      ["clienteNombre", "clienteMarca", "proyectoTitulo", "entregaEstimada", "rondasCambios", "vigenciaDias", "esquemaPago", "descuentoPct"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateSummary);
+        document.getElementById(id).addEventListener("change", updateSummary);
+      });
+
+      function buildWhatsappText(codigoVersion, approvalUrl) {
+        const t = calcTotals();
+        const cliente = document.getElementById("clienteNombre").value.trim() || "Cliente";
+        const proyecto = document.getElementById("proyectoTitulo").value.trim() || "Proyecto Creativo";
+        const entrega = document.getElementById("entregaEstimada").value.trim();
+        const lineas = items.map(it => `• ${it.name} (x${it.qty}): ${fmtCOP(it.qty * it.price)}`).join("\n");
+        let msg =
+          `Hola ${cliente}, te comparto la cotización oficial de *Rodeo Studios*` +
+          (codigoVersion ? ` (*${codigoVersion}*)` : "") +
+          ` para *${proyecto}*:\n\n` +
+          `${lineas}\n\n` +
+          `*Total:* ${fmtCOP(t.total)}\n` +
+          `*Anticipo para reservar:* ${fmtCOP(t.anticipo)}\n` +
+          `*Entrega estimada:* ${entrega}\n`;
+        if (approvalUrl && isSafeHttpUrl(approvalUrl)) {
+          msg += `\nRevisa los detalles y apruébala formalmente aquí:\n${approvalUrl}\n`;
+        }
+        msg += `\nQuedo atento para confirmar fecha.`;
+        return msg;
+      }
+
+      document.getElementById("btnCopyWa").addEventListener("click", async () => {
+        await navigator.clipboard.writeText(buildWhatsappText("", ""));
+        const btn = document.getElementById("btnCopyWa");
+        btn.textContent = "¡Copiado para WhatsApp!";
+        setTimeout(() => (btn.textContent = "Copiar resumen para WhatsApp"), 2200);
+      });
+
+      // --- GUARDAR COTIZACIÓN + PDF + CARPETA CLIENTE ---
+      document.getElementById("btnGenerate").addEventListener("click", async () => {
+        const btn = document.getElementById("btnGenerate");
+        const resultBox = document.getElementById("resultBox");
+        const errorBox = document.getElementById("errorBox");
+        resultBox.classList.add("hidden");
+        errorBox.classList.add("hidden");
+
+        const clienteNombre = document.getElementById("clienteNombre").value.trim();
+        const proyecto = document.getElementById("proyectoTitulo").value.trim();
+        if (!clienteNombre || !proyecto) {
+          errorBox.textContent = "Completa al menos el Nombre del cliente y el Nombre del proyecto.";
+          errorBox.classList.remove("hidden");
+          return;
+        }
+
+        const t = calcTotals();
+        const payload = {
+          action: "save_quote",
+          baseCode: activeQuoteBase,
+          clienteNombre: sanitizeForSheet(clienteNombre, 120),
+          clienteMarca: sanitizeForSheet(document.getElementById("clienteMarca").value, 120),
+          clienteDoc: sanitizeForSheet(document.getElementById("clienteDoc").value, 30),
+          clienteCorreo: sanitizeForSheet(document.getElementById("clienteCorreo").value, 140),
+          clienteTelefono: sanitizeForSheet(document.getElementById("clienteTelefono").value, 30),
+          clienteCiudad: sanitizeForSheet(document.getElementById("clienteCiudad").value, 80),
+          proyecto: sanitizeForSheet(proyecto, 160),
+          fecha: document.getElementById("fechaCotizacion").value,
+          vigenciaDias: Number(document.getElementById("vigenciaDias").value) || 7,
+          entregaEstimada: sanitizeForSheet(document.getElementById("entregaEstimada").value, 100),
+          rondasCambios: Number(document.getElementById("rondasCambios").value) || 0,
+          esquemaPago: document.getElementById("esquemaPago").value,
+          descuentoPct: t.descPct,
+          notasAlcance: sanitizeForSheet(document.getElementById("notasAlcance").value, 2500),
+          items: items.map(it => ({
+            name: sanitizeForSheet(it.name, 140),
+            desc: sanitizeForSheet(it.desc, 300),
+            qty: Math.max(1, Number(it.qty) || 1),
+            price: Math.max(0, Number(it.price) || 0)
+          })),
+          subtotal: t.subtotal,
+          descuento: t.descuento,
+          total: t.total,
+          anticipo: t.anticipo
+        };
+
+        btn.disabled = true;
+        btn.textContent = "Guardando en Drive y generando PDF...";
+
+        try {
+          const data = await apiPost(payload);
+          if (!data || !data.ok) {
+            errorBox.textContent = (data && data.error) ? String(data.error) : "No se pudo guardar la cotización.";
+            errorBox.classList.remove("hidden");
+            return;
+          }
+
+          activeQuoteBase = String(data.baseCode || "");
+          nextVersionNum = (Number(data.version) || 1) + 1;
+          document.getElementById("versionBadge").textContent = `${activeQuoteBase} · sig. v${nextVersionNum}`;
+
+          const waText = buildWhatsappText(data.codigoVersion, data.approvalUrl);
+          WA_TEMPLATE_STORE.set("latestQuoteWa", waText);
+
+          const pdfLink = isSafeHttpUrl(data.pdfUrl)
+            ? `<p style="margin-bottom:8px;">PDF en Drive: <a href="${escapeHtml(data.pdfUrl)}" target="_blank" rel="noopener noreferrer">Abrir PDF oficial</a></p>`
+            : "";
+          const approveLink = isSafeHttpUrl(data.approvalUrl)
+            ? `<p style="margin-bottom:10px;">Enlace de aprobación para el cliente: <a href="${escapeHtml(data.approvalUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.approvalUrl)}</a></p>`
+            : "";
+
+          resultBox.innerHTML = `
+            <p style="margin-bottom:6px;"><strong>¡Cotización ${escapeHtml(data.codigoVersion)} guardada!</strong></p>
+            ${pdfLink}
+            ${approveLink}
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" id="btnCopyResWa" type="button">Copiar mensaje WhatsApp con enlace</button>
+              ${isSafeHttpUrl(data.approvalUrl) ? `<button class="btn btn-secondary btn-sm" id="btnCopyApproveLink" type="button">Copiar enlace aprobación</button>` : ""}
+            </div>
+          `;
+          resultBox.classList.remove("hidden");
+
+          const copyResBtn = document.getElementById("btnCopyResWa");
+          if (copyResBtn) {
+            copyResBtn.addEventListener("click", () => {
+              navigator.clipboard.writeText(WA_TEMPLATE_STORE.get("latestQuoteWa") || "");
+              copyResBtn.textContent = "¡Copiado!";
+            });
+          }
+
+          const copyAppBtn = document.getElementById("btnCopyApproveLink");
+          if (copyAppBtn && isSafeHttpUrl(data.approvalUrl)) {
+            copyAppBtn.addEventListener("click", () => {
+              navigator.clipboard.writeText(String(data.approvalUrl));
+              copyAppBtn.textContent = "¡Enlace copiado!";
+            });
+          }
+
+          loadAllAdminData();
+        } catch (err) {
+          errorBox.textContent = "Error de conexión: " + String(err && err.message ? err.message : "Error de red");
+          errorBox.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Guardar en Drive/Sheets y Generar PDF";
+        }
+      });
+
+      // --- CARGA DE CLIENTES, COTIZACIONES Y DOCUMENTOS ---
+      async function loadAllAdminData() {
+        try {
+          const [cOut, qOut, dOut, pOut] = await Promise.all([
+            apiPost({ action: "list_clients" }),
+            apiPost({ action: "list_quotes" }),
+            apiPost({ action: "list_legal_docs" }),
+            apiPost({ action: "list_projects" })
+          ]);
+          if (cOut && cOut.ok) { savedClients = cOut.clients || []; renderClients(); }
+          if (qOut && qOut.ok) { savedQuotes = qOut.quotes || []; renderQuotes(); }
+          if (dOut && dOut.ok) { savedDocs = dOut.docs || []; renderDocs(); }
+          if (pOut && pOut.ok) {
+            savedProjects = pOut.projects || [];
+            renderProjects();
+            if (selectedProjectId) {
+              const updated = savedProjects.find(x => x.idProyecto === selectedProjectId);
+              if (updated) renderProjectDetail(updated);
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function renderClients() {
+        const q = document.getElementById("clientSearch").value.toLowerCase().trim();
+        const filtered = savedClients.filter(c =>
+          `${c.nombre} ${c.marca} ${c.documento} ${c.ciudad}`.toLowerCase().includes(q)
+        );
+        const box = document.getElementById("clientsList");
+        if (!filtered.length) {
+          box.innerHTML = "<p style='color:var(--muted);'>No hay clientes registrados aún.</p>";
+          return;
+        }
+        box.innerHTML = filtered.map((c, idx) => `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(c.nombre)}</strong> ${c.marca ? `<span class="tag">${escapeHtml(c.marca)}</span>` : ""}
+              <div style="font-size:0.8rem; color:var(--muted);">
+                Doc: ${escapeHtml(c.documento || "—")} · Tel: ${escapeHtml(c.telefono || "—")} · ${escapeHtml(c.ciudad || "")}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${safeLinkHtml(c.folderUrl, "Carpeta Drive")}
+              <button class="btn btn-primary btn-sm" type="button" data-client-idx="${idx}">Usar en cotizador</button>
+            </div>
+          </div>
+        `).join("");
+
+        box.querySelectorAll("button[data-client-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const c = filtered[Number(btn.dataset.clientIdx)];
+            if (!c) return;
+            document.getElementById("clienteNombre").value = c.nombre || "";
+            document.getElementById("clienteMarca").value = c.marca || "";
+            document.getElementById("clienteDoc").value = c.documento || "";
+            document.getElementById("clienteCorreo").value = c.correo || "";
+            document.getElementById("clienteTelefono").value = c.telefono || "";
+            document.getElementById("clienteCiudad").value = c.ciudad || "Acacías, Meta";
+            document.querySelector('[data-tab="tabCotizador"]').click();
+            updateSummary();
+          });
+        });
+      }
+
+      function renderQuotes() {
+        const q = document.getElementById("quoteSearch").value.toLowerCase().trim();
+        const filtered = savedQuotes.filter(x =>
+          `${x.codigoVersion} ${x.clienteNombre} ${x.clienteMarca} ${x.proyecto} ${x.estado}`.toLowerCase().includes(q)
+        );
+        const box = document.getElementById("quotesList");
+        if (!filtered.length) {
+          box.innerHTML = "<p style='color:var(--muted);'>No hay cotizaciones guardadas aún.</p>";
+          return;
+        }
+        box.innerHTML = filtered.map((x, idx) => `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(x.codigoVersion)}</strong> · ${escapeHtml(x.clienteNombre)} ${x.clienteMarca ? `(${escapeHtml(x.clienteMarca)})` : ""}
+              <span class="tag ${x.estado === "Aprobada" ? "" : "warn"}">${escapeHtml(x.estado)}</span>
+              <div style="font-size:0.8rem; color:var(--muted);">
+                ${escapeHtml(x.proyecto)} · Total: <strong>${fmtCOP(x.total)}</strong> · Fecha: ${escapeHtml(x.fecha)}
+                ${x.aprobadaFecha ? ` · Aprobada: ${escapeHtml(x.aprobadaFecha)}` : ""}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${safeLinkHtml(x.pdfUrl, "PDF")}
+              <button class="btn btn-secondary btn-sm" type="button" data-q-action="copy-approve" data-q-idx="${idx}">Link aprobación</button>
+              <button class="btn btn-primary btn-sm" type="button" data-q-action="load-version" data-q-idx="${idx}">Cargar / Nueva versión</button>
+              ${x.estado === "Aprobada" ? `<button class="btn btn-warn btn-sm" type="button" data-q-action="open-project" data-q-idx="${idx}">Abrir Proyecto</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+
+        box.querySelectorAll("button[data-q-action]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const qItem = filtered[Number(btn.dataset.qIdx)];
+            if (!qItem) return;
+            const action = btn.dataset.qAction;
+            if (action === "copy-approve") {
+              if (isSafeHttpUrl(qItem.approvalUrl)) {
+                navigator.clipboard.writeText(String(qItem.approvalUrl));
+                btn.textContent = "¡Copiado!";
+                setTimeout(() => (btn.textContent = "Link aprobación"), 1800);
+              }
+            } else if (action === "load-version") {
+              activeQuoteBase = String(qItem.baseCode || "");
+              const sameBase = savedQuotes.filter(s => s.baseCode === qItem.baseCode);
+              const maxV = sameBase.reduce((m, s) => Math.max(m, Number(s.version) || 1), 1);
+              nextVersionNum = maxV + 1;
+              document.getElementById("versionBadge").textContent = `${activeQuoteBase} · editando v${nextVersionNum}`;
+              document.getElementById("clienteNombre").value = qItem.clienteNombre || "";
+              document.getElementById("clienteMarca").value = qItem.clienteMarca || "";
+              document.getElementById("clienteDoc").value = qItem.clienteDoc || "";
+              document.getElementById("clienteCorreo").value = qItem.clienteCorreo || "";
+              document.getElementById("clienteTelefono").value = qItem.clienteTelefono || "";
+              document.getElementById("clienteCiudad").value = qItem.clienteCiudad || "Acacías, Meta";
+              document.getElementById("proyectoTitulo").value = qItem.proyecto || "";
+              document.getElementById("entregaEstimada").value = qItem.entregaEstimada || "5 a 7 días hábiles";
+              document.getElementById("rondasCambios").value = Number(qItem.rondasCambios) || 2;
+              document.getElementById("esquemaPago").value = qItem.esquemaPago || "50_50";
+              document.getElementById("descuentoPct").value = Number(qItem.descuentoPct) || 0;
+              document.getElementById("notasAlcance").value = qItem.notasAlcance || "";
+              items = (Array.isArray(qItem.items) && qItem.items.length) ? qItem.items.map(it => ({ ...it })) : [{ name: "", desc: "", qty: 1, price: 0 }];
+              document.querySelector('[data-tab="tabCotizador"]').click();
+              renderItems();
+            } else if (action === "open-project") {
+              openProjectByQuote(qItem.codigoVersion);
+            }
+          });
+        });
+      }
+
+      // --- PROYECTOS ---
+      async function openProjectByQuote(codigoVersion) {
+        document.querySelector('[data-tab="tabProyectos"]').click();
+        const detailBox = document.getElementById("projectDetailBox");
+        detailBox.innerHTML = "<p style='color:var(--muted);'>Abriendo o creando proyecto en Drive...</p>";
+        try {
+          const out = await apiPost({ action: "create_or_get_project", codigoVersion: String(codigoVersion || "") });
+          if (!out || !out.ok) {
+            detailBox.innerHTML = `<div class="error-banner">${escapeHtml((out && out.error) || "No se pudo abrir el proyecto")}</div>`;
+            return;
+          }
+          selectedProjectId = String(out.project.idProyecto || "");
+          await loadAllAdminData();
+          renderProjectDetail(out.project);
+        } catch (e) {
+          detailBox.innerHTML = `<div class="error-banner">Error: ${escapeHtml(e && e.message ? e.message : "Error de red")}</div>`;
+        }
+      }
+
+      function renderProjects() {
+        const q = document.getElementById("projectSearch").value.toLowerCase().trim();
+        const st = document.getElementById("projectStatusFilter").value;
+        const filtered = savedProjects.filter(p => {
+          const matchText = `${p.idProyecto} ${p.codigoCotizacion} ${p.clienteNombre} ${p.clienteMarca} ${p.proyecto}`.toLowerCase().includes(q);
+          const matchSt = !st || p.estado === st;
+          return matchText && matchSt;
+        });
+        const box = document.getElementById("projectsList");
+        if (!filtered.length) {
+          box.innerHTML = "<p style='color:var(--muted);'>No hay proyectos registrados. Cuando apruebes una cotización, aquí aparecerá su proyecto automáticamente.</p>";
+          return;
+        }
+        box.innerHTML = filtered.map(p => `
+          <div class="proj-card ${p.idProyecto === selectedProjectId ? "selected" : ""}" data-proj-id="${escapeHtml(p.idProyecto)}">
+            <div style="display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap;">
+              <strong>${escapeHtml(p.idProyecto)}</strong>
+              <span class="tag ${p.estado === "Finalizado" ? "done" : (p.estado === "Pausado" ? "warn" : "")}">${escapeHtml(p.estado)}</span>
+            </div>
+            <div style="font-size:0.86rem; margin-top:4px;"><strong>${escapeHtml(p.clienteNombre)}</strong> ${p.clienteMarca ? `(${escapeHtml(p.clienteMarca)})` : ""}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${escapeHtml(p.proyecto)} · ${escapeHtml(p.codigoCotizacion)}</div>
+            <div style="font-size:0.76rem; color:#6ee7b7; margin-top:4px;">
+              Rondas: ${Number(p.rondasUsadas) || 0}/${Number(p.rondasIncluidas) || 0} (+${Number(p.rondasExtra) || 0} extra) · Total: ${fmtCOP(p.total)}
+            </div>
+          </div>
+        `).join("");
+
+        box.querySelectorAll(".proj-card[data-proj-id]").forEach((card) => {
+          card.addEventListener("click", () => {
+            const id = card.dataset.projId;
+            selectedProjectId = id;
+            renderProjects();
+            const p = savedProjects.find(x => x.idProyecto === id);
+            if (p) renderProjectDetail(p);
+          });
+        });
+      }
+
+      function renderProjectDetail(p) {
+        const box = document.getElementById("projectDetailBox");
+        const safeId = escapeHtml(p.idProyecto);
+        const roundsHtml = (Array.isArray(p.entregas) && p.entregas.length) ? p.entregas.map((d, idx) => `
+          <div class="round-row">
+            <div>
+              <strong>${escapeHtml(d.tipo)}</strong> · <span style="color:var(--muted);">${escapeHtml(d.fecha)}</span>
+              <div>${escapeHtml(d.nota)}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              ${safeLinkHtml(d.pdfUrl, "Acta PDF")}
+              <button class="btn btn-danger btn-sm" type="button" data-proj-act="delete-round" data-round-idx="${idx}" title="Eliminar esta ronda">Eliminar</button>
+            </div>
+          </div>
+        `).join("") : "<p style='color:var(--muted); font-size:0.83rem;'>Aún no hay rondas o entregas registradas.</p>";
+
+        const waExtraRoundMsg =
+          `Hola ${p.clienteNombre}, te informo que para el proyecto *${p.proyecto}* (${p.idProyecto}) ya se utilizaron las ${Number(p.rondasIncluidas) || 0} ronda(s) de ajustes incluidas en la cotización ${p.codigoCotizacion}. ` +
+          `La nueva solicitud corresponde a una *ronda adicional*. Confírmame si deseas aprobarla con costo adicional antes de ejecutarla.`;
+
+        const waClosureMsg =
+          `Hola ${p.clienteNombre}, ¡tu proyecto *${p.proyecto}* (${p.idProyecto}) ha sido finalizado y entregado con éxito! ` +
+          (isSafeHttpUrl(p.folderUrl) ? `Puedes acceder a tu carpeta de entregables aquí: ${p.folderUrl} . ` : "") +
+          `Gracias por confiar en Rodeo Studios.`;
+
+        const waExtraKey = `extra_${p.idProyecto}`;
+        const waCloseKey = `close_${p.idProyecto}`;
+        WA_TEMPLATE_STORE.set(waExtraKey, waExtraRoundMsg);
+        WA_TEMPLATE_STORE.set(waCloseKey, waClosureMsg);
+
+        box.innerHTML = `
+          <div class="card-title">
+            <span>${safeId} · ${escapeHtml(p.codigoCotizacion)}</span>
+            ${safeLinkHtml(p.folderUrl, "Abrir Carpeta Proyecto en Drive")}
+          </div>
+          <div style="margin-bottom:8px;">
+            <strong>${escapeHtml(p.clienteNombre)}</strong> ${p.clienteMarca ? `(${escapeHtml(p.clienteMarca)})` : ""} · <span class="tag">${escapeHtml(p.estado)}</span>
+          </div>
+          <div style="font-size:0.86rem; color:var(--muted);">${escapeHtml(p.proyecto)}</div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box"><small>Total Proyecto</small><strong>${fmtCOP(p.total)}</strong></div>
+            <div class="kpi-box"><small>Anticipo (${escapeHtml(p.abono1Estado)})</small><strong>${fmtCOP(p.abono1Valor)}</strong></div>
+            <div class="kpi-box"><small>Saldo (${escapeHtml(p.abono2Estado)})</small><strong>${fmtCOP(p.abono2Valor)}</strong></div>
+          </div>
+
+          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+            Inicio: <strong>${escapeHtml(p.fechaInicio || "Sin iniciar")}</strong> · Entrega: <strong>${escapeHtml(p.fechaEntrega || "Pendiente")}</strong> ·
+            Rondas incluidas: <strong>${Number(p.rondasIncluidas) || 0}</strong> · Usadas: <strong>${Number(p.rondasUsadas) || 0}</strong> · Extra: <strong>${Number(p.rondasExtra) || 0}</strong>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <button class="btn btn-primary btn-sm" type="button" data-proj-act="start">Iniciar Producción</button>
+            <button class="btn btn-warn btn-sm" type="button" data-proj-act="pause">Pausar Proyecto</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-proj-act="resume">Reanudar</button>
+          </div>
+
+          <hr class="divider" />
+          <div class="card-title">Registrar Entrega o Ronda de Cambios (Genera Acta PDF)</div>
+          <div class="form-grid">
+            <div>
+              <label for="projRoundType">Tipo de registro</label>
+              <select id="projRoundType">
+                <option value="Entrega versión / avance">Entrega versión / avance</option>
+                <option value="Ronda de cambios">Ronda de cambios del cliente</option>
+                <option value="Entrega corregida">Entrega corregida</option>
+              </select>
+            </div>
+            <div>
+              <label for="projDeliverableLink">Enlace archivo / Drive (opcional)</label>
+              <input type="url" id="projDeliverableLink" maxlength="500" placeholder="https://drive.google.com/..." />
+            </div>
+            <div class="full">
+              <label for="projRoundNote">Detalle de lo entregado o cambios solicitados *</label>
+              <input type="text" id="projRoundNote" maxlength="500" placeholder="Ej. Entrega V1 de 4 reels en carpeta Entregables / Cliente pide cambio de música" />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button class="btn btn-primary btn-sm" type="button" data-proj-act="add-round">Registrar Ronda y Generar Acta PDF</button>
+            <button class="btn btn-warn btn-sm" type="button" data-proj-act="copy-wa" data-wa-key="${escapeHtml(waExtraKey)}">Copiar aviso WhatsApp Ronda Extra</button>
+          </div>
+
+          <hr class="divider" />
+          <div class="card-title">Historial de Entregas y Rondas</div>
+          ${roundsHtml}
+
+          <hr class="divider" />
+          <div class="card-title">Control de Pagos (Genera Comprobante PDF en Drive)</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button class="btn btn-secondary btn-sm" type="button" data-proj-act="abono1">
+              ${p.abono1Estado === "Pagado" ? "Marcar Anticipo Pendiente" : "Registrar Pago Anticipo"}
+            </button>
+            <button class="btn btn-secondary btn-sm" type="button" data-proj-act="abono2">
+              ${p.abono2Estado === "Pagado" ? "Marcar Saldo Pendiente" : "Registrar Pago Saldo Final"}
+            </button>
+            ${safeLinkHtml(p.pdfPayUrl, "Ver último Comprobante Pago PDF")}
+          </div>
+
+          <hr class="divider" />
+          <div class="card-title">Notas Internas y Cierre Final</div>
+          <textarea id="projInternalNotes" maxlength="2500" placeholder="Notas internas del proyecto...">${escapeHtml(p.notas || "")}</textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button class="btn btn-secondary btn-sm" type="button" data-proj-act="save-notes">Guardar notas</button>
+            <button class="btn btn-primary btn-sm" type="button" data-proj-act="finish">Finalizar Proyecto y Generar Acta de Cierre PDF</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-proj-act="copy-wa" data-wa-key="${escapeHtml(waCloseKey)}">Copiar mensaje WhatsApp Cierre</button>
+            ${safeLinkHtml(p.pdfActaCierreUrl, "Ver Acta de Cierre PDF")}
+          </div>
+          <div id="projActionFeedback" class="result-banner hidden"></div>
+        `;
+
+        // Delegación segura de eventos para todo el detalle del proyecto
+        box.onclick = async (e) => {
+          const btn = e.target.closest("button[data-proj-act]");
+          if (!btn) return;
+          const act = btn.dataset.projAct;
+
+          if (act === "copy-wa") {
+            const msg = WA_TEMPLATE_STORE.get(btn.dataset.waKey) || "";
+            await navigator.clipboard.writeText(msg);
+            const old = btn.textContent;
+            btn.textContent = "¡Copiado!";
+            setTimeout(() => (btn.textContent = old), 1800);
+          } else if (act === "start") {
+            const nota = prompt("Nota opcional de inicio de producción (ej. Kickoff y recepción de insumos):", "Inicio oficial de producción") || "";
+            runProjectAction(p.idProyecto, { subAction: "start", nota: sanitizeForSheet(nota, 400) });
+          } else if (act === "pause") {
+            const nota = prompt("Motivo de pausa del proyecto (ej. A la espera de logos/insumos del cliente):", "Pausado por espera de insumos del cliente");
+            if (nota !== null) runProjectAction(p.idProyecto, { subAction: "pause", nota: sanitizeForSheet(nota, 400) });
+          } else if (act === "resume") {
+            runProjectAction(p.idProyecto, { subAction: "resume" });
+          } else if (act === "add-round") {
+            const tipo = document.getElementById("projRoundType").value;
+            const link = document.getElementById("projDeliverableLink").value.trim();
+            const nota = document.getElementById("projRoundNote").value.trim();
+            if (!nota) {
+              alert("Escribe el detalle de la entrega o ronda.");
+              return;
+            }
+            if (link && !isSafeHttpUrl(link)) {
+              alert("El enlace debe comenzar por https:// o http://");
+              return;
+            }
+            runProjectAction(p.idProyecto, {
+              subAction: "add_round",
+              tipo: sanitizeForSheet(tipo, 100),
+              link: sanitizeForSheet(link, 500),
+              nota: sanitizeForSheet(nota, 500)
+            });
+          } else if (act === "delete-round") {
+            const roundIndex = Number(btn.dataset.roundIdx);
+            if (!confirm("¿Seguro que deseas eliminar esta ronda del historial?")) return;
+            runProjectAction(p.idProyecto, { subAction: "delete_round", roundIndex });
+          } else if (act === "abono1") {
+            runProjectAction(p.idProyecto, { subAction: "toggle_abono", which: "abono1" });
+          } else if (act === "abono2") {
+            runProjectAction(p.idProyecto, { subAction: "toggle_abono", which: "abono2" });
+          } else if (act === "save-notes") {
+            const notas = document.getElementById("projInternalNotes").value;
+            runProjectAction(p.idProyecto, { subAction: "save_notes", notas: sanitizeForSheet(notas, 2500) });
+          } else if (act === "finish") {
+            const nota = prompt("Resumen final de cierre y entrega:", "Entrega final aprobada a satisfacción del cliente");
+            if (nota !== null) runProjectAction(p.idProyecto, { subAction: "finish", nota: sanitizeForSheet(nota, 500) });
+          }
+        };
+      }
+
+      async function runProjectAction(idProyecto, extra) {
+        const fb = document.getElementById("projActionFeedback");
+        if (fb) {
+          fb.classList.remove("hidden");
+          fb.textContent = "Procesando acción y actualizando Drive/Sheets...";
+        }
+        try {
+          const out = await apiPost({ action: "update_project", idProyecto, ...extra });
+          if (!out || !out.ok) {
+            if (fb) fb.textContent = "Error: " + String((out && out.error) || "No se pudo actualizar");
+            return;
+          }
+          await loadAllAdminData();
+          renderProjectDetail(out.project);
+          const fb2 = document.getElementById("projActionFeedback");
+          if (fb2) {
+            fb2.classList.remove("hidden");
+            fb2.textContent = "Actualizado correctamente.";
+          }
+        } catch (e) {
+          if (fb) fb.textContent = "Error de conexión: " + String(e && e.message ? e.message : "Error de red");
+        }
+      }
+
+      function renderDocs() {
+        const box = document.getElementById("docsList");
+        if (!savedDocs.length) {
+          box.innerHTML = "<p style='color:var(--muted);'>No hay documentos legales creados aún.</p>";
+          return;
+        }
+        box.innerHTML = savedDocs.map((d, idx) => `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(d.codigoVersion)}</strong> · ${escapeHtml(d.titulo)}
+              <span class="tag ${d.estado === "Firmado" ? "" : "warn"}">${escapeHtml(d.estado)}</span>
+              <div style="font-size:0.8rem; color:var(--muted);">
+                Para: ${escapeHtml(d.clienteNombre)} ${d.cotizacionCode ? `· Cot: ${escapeHtml(d.cotizacionCode)}` : ""}
+                ${d.fechaFirma ? ` · Firmado por ${escapeHtml(d.firmanteNombre)} (${escapeHtml(d.firmanteDoc)}) el ${escapeHtml(d.fechaFirma)}` : ""}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${safeLinkHtml(d.pdfUrl, "PDF")}
+              ${safeLinkHtml(d.signUrl, "Abrir firma")}
+              ${isSafeHttpUrl(d.signUrl) ? `<button class="btn btn-primary btn-sm" type="button" data-doc-copy="${idx}">Copiar enlace firma</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+
+        box.querySelectorAll("button[data-doc-copy]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const d = savedDocs[Number(btn.dataset.docCopy)];
+            if (d && isSafeHttpUrl(d.signUrl)) {
+              navigator.clipboard.writeText(String(d.signUrl));
+              btn.textContent = "¡Copiado!";
+              setTimeout(() => (btn.textContent = "Copiar enlace firma"), 1800);
+            }
+          });
+        });
+      }
+
+      document.getElementById("btnCreateDoc").addEventListener("click", async () => {
+        const btn = document.getElementById("btnCreateDoc");
+        const box = document.getElementById("docCreatedBox");
+        box.classList.add("hidden");
+        const clienteNombre = document.getElementById("docClienteNombre").value.trim();
+        if (!clienteNombre) {
+          alert("Escribe el nombre del cliente o firmante.");
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "Generando documento...";
+        try {
+          const out = await apiPost({
+            action: "create_legal_doc",
+            clienteNombre: sanitizeForSheet(clienteNombre, 120),
+            clienteDoc: sanitizeForSheet(document.getElementById("docClienteDoc").value, 30),
+            clienteCorreo: sanitizeForSheet(document.getElementById("docClienteCorreo").value, 140),
+            cotizacionCode: sanitizeForSheet(document.getElementById("docCotizacionCode").value, 40),
+            proyecto: sanitizeForSheet(document.getElementById("docProyecto").value, 160),
+            tipo: document.getElementById("docTipo").value
+          });
+          if (!out || !out.ok) {
+            alert((out && out.error) || "Error creando documento");
+            return;
+          }
+          const waMsg = `Hola ${clienteNombre}, por favor revisa y firma electrónicamente el documento *${out.titulo}* (${out.codigoVersion}) en el siguiente enlace seguro de Rodeo Studios:\n${out.signUrl}`;
+          WA_TEMPLATE_STORE.set("latestDocWa", waMsg);
+
+          box.innerHTML = `
+            <p style="margin-bottom:6px;"><strong>¡Documento ${escapeHtml(out.codigoVersion)} creado!</strong></p>
+            ${isSafeHttpUrl(out.signUrl) ? `<p style="margin-bottom:8px;">Enlace de firma para enviar al cliente: <a href="${escapeHtml(out.signUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(out.signUrl)}</a></p>` : ""}
+            <button class="btn btn-secondary btn-sm" id="btnCopyDocWa" type="button">Copiar mensaje WhatsApp para firma</button>
+          `;
+          box.classList.remove("hidden");
+
+          const copyDocBtn = document.getElementById("btnCopyDocWa");
+          if (copyDocBtn) {
+            copyDocBtn.addEventListener("click", () => {
+              navigator.clipboard.writeText(WA_TEMPLATE_STORE.get("latestDocWa") || "");
+              copyDocBtn.textContent = "¡Copiado!";
+            });
+          }
+
+          loadAllAdminData();
+        } catch (e) {
+          alert("Error de conexión: " + String(e && e.message ? e.message : "Error de red"));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Crear Documento y Generar Enlace de Firma";
+        }
+      });
+
+      document.getElementById("clientSearch").addEventListener("input", renderClients);
+      document.getElementById("quoteSearch").addEventListener("input", renderQuotes);
+      document.getElementById("projectSearch").addEventListener("input", renderProjects);
+      document.getElementById("projectStatusFilter").addEventListener("change", renderProjects);
+      document.getElementById("btnReloadClients").addEventListener("click", loadAllAdminData);
+      document.getElementById("btnReloadQuotes").addEventListener("click", loadAllAdminData);
+      document.getElementById("btnReloadProjects").addEventListener("click", loadAllAdminData);
+      document.getElementById("btnReloadDocs").addEventListener("click", loadAllAdminData);
+
+      document.getElementById("fechaCotizacion").valueAsDate = new Date();
+      renderItems();
+    })();
   </script>
 </body>
 </html>

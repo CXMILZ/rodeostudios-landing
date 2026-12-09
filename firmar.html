@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
   <title>Firma Electrónica de Documento — Rodeo Studios</title>
   <style>
     :root {
@@ -105,6 +108,16 @@
       border-radius: 12px;
       padding: 16px;
       color: #a7f3d0;
+      overflow-wrap: anywhere;
+    }
+    .err-banner {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: #fca5a5;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
     }
     .hidden { display: none; }
   </style>
@@ -116,7 +129,7 @@
     <div id="docCard" class="card hidden">
       <div class="header">
         <div style="display:flex; align-items:center; gap:10px;">
-          <img src="assets/logo-rodeo.png" alt="Rodeo Studios" class="logo-img" onerror="this.style.display='none'" />
+          <img id="brandLogo" src="assets/logo-rodeo.png" alt="Rodeo Studios" class="logo-img" />
           <div>
             <strong id="docTitle">Documento Legal</strong>
             <div style="font-size:0.78rem; color:var(--muted);">Rodeo Studios · Firma Electrónica Simple (Ley 527 de 1999)</div>
@@ -129,182 +142,255 @@
 
       <div id="alreadySignedBox" class="ok-banner hidden"></div>
 
-      <div id="signFormBox">
+      <form id="signFormBox" novalidate>
         <div class="grid-2">
           <div>
-            <label>Nombre completo del firmante</label>
-            <input type="text" id="firmanteNombre" placeholder="Nombre y apellidos" />
+            <label for="firmanteNombre">Nombre completo del firmante *</label>
+            <input type="text" id="firmanteNombre" maxlength="120" autocomplete="name" placeholder="Nombre y apellidos" required />
           </div>
           <div>
-            <label>Documento de identidad / NIT</label>
-            <input type="text" id="firmanteDoc" placeholder="CC / CE / NIT" />
+            <label for="firmanteDoc">Documento de identidad / NIT *</label>
+            <input type="text" id="firmanteDoc" maxlength="30" autocomplete="off" placeholder="CC / CE / NIT" required />
           </div>
           <div>
-            <label>Correo electrónico de notificación</label>
-            <input type="email" id="firmanteCorreo" placeholder="correo@ejemplo.com" />
+            <label for="firmanteCorreo">Correo electrónico de notificación</label>
+            <input type="email" id="firmanteCorreo" maxlength="140" autocomplete="email" placeholder="correo@ejemplo.com" />
           </div>
           <div>
-            <label>Ciudad de firma</label>
-            <input type="text" id="firmanteCiudad" value="Acacías, Meta" />
+            <label for="firmanteCiudad">Ciudad de firma</label>
+            <input type="text" id="firmanteCiudad" maxlength="80" value="Acacías, Meta" />
           </div>
         </div>
 
         <div id="minorFields" class="grid-2 hidden">
           <div>
-            <label>Nombre completo del menor de edad</label>
-            <input type="text" id="menorNombre" placeholder="Nombre del menor" />
+            <label for="menorNombre">Nombre completo del menor de edad *</label>
+            <input type="text" id="menorNombre" maxlength="120" placeholder="Nombre del menor" />
           </div>
           <div>
-            <label>Documento del menor (TI / RC) y parentesco</label>
-            <input type="text" id="menorDoc" placeholder="Ej. TI 1122... — Padre/Madre" />
+            <label for="menorDoc">Documento del menor (TI / RC) y parentesco *</label>
+            <input type="text" id="menorDoc" maxlength="80" placeholder="Ej. TI 1122... — Padre/Madre" />
           </div>
         </div>
 
-        <label class="check-row">
+        <label class="check-row" for="acceptSign">
           <input type="checkbox" id="acceptSign" />
           <span>
             Declaro haber leído íntegramente este documento y acepto firmarlo electrónicamente conforme a la Ley 527 de 1999 de Colombia, dejando constancia de fecha, hora y trazabilidad digital.
           </span>
         </label>
 
-        <button id="btnSign" class="btn" onclick="submitSignature()">Firmar y Aceptar Documento</button>
-      </div>
+        <div id="signErrorBox" class="err-banner hidden" role="alert"></div>
+
+        <button id="btnSign" type="submit" class="btn">Firmar y Aceptar Documento</button>
+      </form>
     </div>
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynleRv1CXxiwHJDUXz29hmFqjY_RFmlxp3Bd22Y90zHMyiN0bIzI2edQGn9Uo2_5hx/exec";
-    const docToken = new URLSearchParams(window.location.search).get("docToken") || "";
-    let currentDocType = "";
-
-    const TEXTOS_LEGALES = {
-      datos: `
-        <h3>AUTORIZACIÓN PARA EL TRATAMIENTO DE DATOS PERSONALES (LEY 1581 DE 2012)</h3>
-        <p>En cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013, autorizo de manera previa, expresa e informada a <strong>Juan Camilo Barrero Mosquera — Rodeo Studios</strong> (correo: somosrodeostudios@gmail.com) para recolectar, almacenar, usar y gestionar mis datos personales con el fin de ejecutar la cotización, prestación de servicios creativos/audiovisuales, facturación, entrega de material y atención de garantías o PQR.</p>
-        <p>Declaro conocer mis derechos como titular a conocer, actualizar, rectificar y suprimir mis datos o revocar esta autorización mediante la Política de Tratamiento de Datos Personales disponible en <strong>rodeo.lat</strong>.</p>
-      `,
-      contrato: `
-        <h3>CONTRATO MODELO DE PRESTACIÓN DE SERVICIOS CREATIVOS Y AUDIOVISUALES</h3>
-        <p><strong>1. Objeto:</strong> Rodeo Studios prestará los servicios descritos en la cotización aprobada vinculada a este documento, bajo autonomía técnica y creativa.</p>
-        <p><strong>2. Pagos y cambios:</strong> Los pagos se regirán por los abonos pactados en la cotización. Se incluyen únicamente las rondas de ajustes especificadas; modificaciones adicionales se cotizan por separado.</p>
-        <p><strong>3. Propiedad Intelectual y entregables:</strong> Una vez pagado el 100% del valor acordado, se ceden al cliente los derechos patrimoniales de uso sobre las piezas finales entregadas. Salvo pacto escrito en contrario, no se incluyen archivos editables, proyectos nativos ni material crudo (RAW).</p>
-      `,
-      materiales: `
-        <h3>AUTORIZACIÓN DE USO DE MATERIALES ENTREGADOS POR EL CLIENTE</h3>
-        <p>El firmante declara ser titular legítimo o contar con las licencias necesarias sobre los logotipos, fotografías, videos, audios, tipografías o insumos entregados a Rodeo Studios para la ejecución del proyecto, exonerando a Rodeo Studios de reclamaciones de terceros por derechos de autor o propiedad industrial.</p>
-      `,
-      imagen_adulto: `
-        <h3>AUTORIZACIÓN DE USO DE IMAGEN, VOZ Y MATERIAL AUDIOVISUAL</h3>
-        <p>Autorizo a Rodeo Studios y al cliente contratante del proyecto para fijar, editar, reproducir y difundir mi imagen, voz y participación audiovisual captada durante la producción, exclusivamente dentro del alcance del proyecto contratado y en el portafolio institucional de Rodeo Studios, sin que ello genere remuneración adicional distinta a la pactada.</p>
-      `,
-      imagen_menor: `
-        <h3>AUTORIZACIÓN REFORZADA DE USO DE IMAGEN Y VOZ DE MENORES DE EDAD</h3>
-        <p>En calidad de representante legal del niño, niña o adolescente identificado en este formulario, y habiendo escuchado previamente su opinión conforme al artículo 12 de la Convención sobre los Derechos del Niño y la Ley 1581 de 2012, autorizo la captación y uso de su imagen y voz únicamente para los fines del proyecto audiovisual acordado, garantizando el respeto a su dignidad, intimidad e interés superior.</p>
-      `,
-      colaborador: `
-        <h3>ACUERDO DE COLABORACIÓN Y PRESTACIÓN DE SERVICIOS INDEPENDIENTES</h3>
-        <p>El colaborador declara actuar de manera independiente, sin subordinación laboral, comprometiéndose a guardar estricta confidencialidad sobre la información del cliente y a ceder a Rodeo Studios los derechos patrimoniales de las piezas o aportes creativos desarrollados dentro del proyecto contra el pago de los honorarios acordados.</p>
-      `
-    };
-
-    async function init() {
-      const load = document.getElementById("loadingBox");
-      if (!docToken) {
-        load.textContent = "Enlace inválido: falta el token del documento.";
-        return;
+    (() => {
+      if (window.top !== window.self) {
+        try { window.top.location = window.self.location; } catch (_) { document.documentElement.style.display = 'none'; }
       }
-      try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?docToken=${encodeURIComponent(docToken)}`);
-        const data = await res.json();
-        if (!data.ok || !data.doc) {
-          load.textContent = "No se encontró este documento o el enlace no es válido.";
+
+      const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynleRv1CXxiwHJDUXz29hmFqjY_RFmlxp3Bd22Y90zHMyiN0bIzI2edQGn9Uo2_5hx/exec";
+      const rawToken = new URLSearchParams(window.location.search).get("docToken") || "";
+      const docToken = /^[a-zA-Z0-9_-]{8,128}$/.test(rawToken) ? rawToken : "";
+
+      // Oculta el token de la barra de direcciones para evitar fugas en historial o capturas
+      if (rawToken && window.history && window.history.replaceState) {
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        } catch (_) {}
+      }
+
+      const brandLogo = document.getElementById("brandLogo");
+      if (brandLogo) {
+        brandLogo.addEventListener("error", () => { brandLogo.style.display = "none"; });
+      }
+
+      const escapeHtml = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const sanitizeForSheet = (v, maxLen = 140) => {
+        const s = String(v ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
+        return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      };
+
+      const showError = (msg) => {
+        const box = document.getElementById("signErrorBox");
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      };
+
+      const clearError = () => {
+        const box = document.getElementById("signErrorBox");
+        box.textContent = "";
+        box.classList.add("hidden");
+      };
+
+      let currentDocType = "";
+      let isSubmitting = false;
+
+      const TEXTOS_LEGALES = {
+        datos: `
+          <h3>AUTORIZACIÓN PARA EL TRATAMIENTO DE DATOS PERSONALES (LEY 1581 DE 2012)</h3>
+          <p>En cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013, autorizo de manera previa, expresa e informada a <strong>Juan Camilo Barrero Mosquera — Rodeo Studios</strong> (correo: somosrodeostudios@gmail.com) para recolectar, almacenar, usar y gestionar mis datos personales con el fin de ejecutar la cotización, prestación de servicios creativos/audiovisuales, facturación, entrega de material y atención de garantías o PQR.</p>
+          <p>Declaro conocer mis derechos como titular a conocer, actualizar, rectificar y suprimir mis datos o revocar esta autorización mediante la Política de Tratamiento de Datos Personales disponible en <strong>rodeo.lat</strong>.</p>
+        `,
+        contrato: `
+          <h3>CONTRATO MODELO DE PRESTACIÓN DE SERVICIOS CREATIVOS Y AUDIOVISUALES</h3>
+          <p><strong>1. Objeto:</strong> Rodeo Studios prestará los servicios descritos en la cotización aprobada vinculada a este documento, bajo autonomía técnica y creativa.</p>
+          <p><strong>2. Pagos y cambios:</strong> Los pagos se regirán por los abonos pactados en la cotización. Se incluyen únicamente las rondas de ajustes especificadas; modificaciones adicionales se cotizan por separado.</p>
+          <p><strong>3. Propiedad Intelectual y entregables:</strong> Una vez pagado el 100% del valor acordado, se ceden al cliente los derechos patrimoniales de uso sobre las piezas finales entregadas. Salvo pacto escrito en contrario, no se incluyen archivos editables, proyectos nativos ni material crudo (RAW).</p>
+        `,
+        materiales: `
+          <h3>AUTORIZACIÓN DE USO DE MATERIALES ENTREGADOS POR EL CLIENTE</h3>
+          <p>El firmante declara ser titular legítimo o contar con las licencias necesarias sobre los logotipos, fotografías, videos, audios, tipografías o insumos entregados a Rodeo Studios para la ejecución del proyecto, exonerando a Rodeo Studios de reclamaciones de terceros por derechos de autor o propiedad industrial.</p>
+        `,
+        imagen_adulto: `
+          <h3>AUTORIZACIÓN DE USO DE IMAGEN, VOZ Y MATERIAL AUDIOVISUAL</h3>
+          <p>Autorizo a Rodeo Studios y al cliente contratante del proyecto para fijar, editar, reproducir y difundir mi imagen, voz y participación audiovisual captada durante la producción, exclusivamente dentro del alcance del proyecto contratado y en el portafolio institucional de Rodeo Studios, sin que ello genere remuneración adicional distinta a la pactada.</p>
+        `,
+        imagen_menor: `
+          <h3>AUTORIZACIÓN REFORZADA DE USO DE IMAGEN Y VOZ DE MENORES DE EDAD</h3>
+          <p>En calidad de representante legal del niño, niña o adolescente identificado en este formulario, y habiendo escuchado previamente su opinión conforme al artículo 12 de la Convención sobre los Derechos del Niño y la Ley 1581 de 2012, autorizo la captación y uso de su imagen y voz únicamente para los fines del proyecto audiovisual acordado, garantizando el respeto a su dignidad, intimidad e interés superior.</p>
+        `,
+        colaborador: `
+          <h3>ACUERDO DE COLABORACIÓN Y PRESTACIÓN DE SERVICIOS INDEPENDIENTES</h3>
+          <p>El colaborador declara actuar de manera independiente, sin subordinación laboral, comprometiéndose a guardar estricta confidencialidad sobre la información del cliente y a ceder a Rodeo Studios los derechos patrimoniales de las piezas o aportes creativos desarrollados dentro del proyecto contra el pago de los honorarios acordados.</p>
+        `
+      };
+
+      async function init() {
+        const load = document.getElementById("loadingBox");
+        if (!docToken) {
+          load.textContent = "Enlace inválido o token de documento con formato incorrecto.";
           return;
         }
-        const d = data.doc;
-        currentDocType = d.tipo || "contrato";
-        load.classList.add("hidden");
-        document.getElementById("docCard").classList.remove("hidden");
+        try {
+          const res = await fetch(`${APPS_SCRIPT_URL}?docToken=${encodeURIComponent(docToken)}`, {
+            referrerPolicy: "no-referrer"
+          });
+          const data = await res.json();
+          if (!data || !data.ok || !data.doc) {
+            load.textContent = "No se encontró este documento o el enlace no es válido.";
+            return;
+          }
+          const d = data.doc;
+          currentDocType = Object.prototype.hasOwnProperty.call(TEXTOS_LEGALES, d.tipo) ? d.tipo : "contrato";
+          load.classList.add("hidden");
+          document.getElementById("docCard").classList.remove("hidden");
 
-        document.getElementById("docTitle").textContent = d.titulo;
-        document.getElementById("docBadge").textContent = `${d.codigoVersion} · ${d.estado}`;
-        document.getElementById("clauseBox").innerHTML = TEXTOS_LEGALES[currentDocType] || TEXTOS_LEGALES.contrato;
+          document.getElementById("docTitle").textContent = String(d.titulo || "Documento Legal");
+          document.getElementById("docBadge").textContent = `${String(d.codigoVersion || "DOC")} · ${String(d.estado || "")}`;
+          document.getElementById("clauseBox").innerHTML = TEXTOS_LEGALES[currentDocType];
 
+          if (currentDocType === "imagen_menor") {
+            document.getElementById("minorFields").classList.remove("hidden");
+          }
+
+          if (d.estado === "Firmado" || d.fechaFirma) {
+            document.getElementById("signFormBox").classList.add("hidden");
+            const okBox = document.getElementById("alreadySignedBox");
+            const fechaSafe = d.fechaFirma ? ` el ${escapeHtml(d.fechaFirma)}` : "";
+            okBox.innerHTML = `<strong>Documento firmado</strong><br/>Este documento ya fue firmado electrónicamente${fechaSafe}.`;
+            okBox.classList.remove("hidden");
+          }
+        } catch (e) {
+          load.textContent = "Error cargando el documento: " + String(e && e.message ? e.message : "Error de red");
+        }
+      }
+
+      document.getElementById("signFormBox").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        clearError();
+
+        const nombre = document.getElementById("firmanteNombre").value.trim().replace(/\s+/g, " ");
+        const doc = document.getElementById("firmanteDoc").value.trim();
+        const correo = document.getElementById("firmanteCorreo").value.trim();
+        const ciudad = document.getElementById("firmanteCiudad").value.trim();
+        const accepted = document.getElementById("acceptSign").checked;
+
+        if (nombre.length < 4 || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s'.-]+$/.test(nombre)) {
+          showError("Escribe tu nombre y apellidos reales (sin símbolos ni números).");
+          return;
+        }
+        if (!/^[a-zA-Z0-9.\-]{5,25}$/.test(doc)) {
+          showError("Escribe un número de documento o NIT válido.");
+          return;
+        }
+        if (correo && !/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(correo)) {
+          showError("El correo electrónico ingresado no es válido.");
+          return;
+        }
         if (currentDocType === "imagen_menor") {
-          document.getElementById("minorFields").classList.remove("hidden");
+          const menorNombre = document.getElementById("menorNombre").value.trim();
+          const menorDoc = document.getElementById("menorDoc").value.trim();
+          if (menorNombre.length < 4 || menorDoc.length < 4) {
+            showError("Indica el nombre completo, documento y parentesco del menor de edad representado.");
+            return;
+          }
+        }
+        if (!accepted) {
+          showError("Debes marcar la casilla de aceptación para firmar electrónicamente.");
+          return;
         }
 
-        if (d.estado === "Firmado" || d.fechaFirma) {
+        const btn = document.getElementById("btnSign");
+        isSubmitting = true;
+        btn.disabled = true;
+        btn.textContent = "Registrando firma electrónica...";
+
+        try {
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            referrerPolicy: "no-referrer",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "sign_legal_doc_by_token",
+              token: docToken,
+              firmanteNombre: sanitizeForSheet(nombre, 120),
+              firmanteDoc: sanitizeForSheet(doc, 30),
+              userAgent: sanitizeForSheet(navigator.userAgent, 260),
+              formData: {
+                correo: sanitizeForSheet(correo, 140),
+                ciudad: sanitizeForSheet(ciudad, 80),
+                menorNombre: sanitizeForSheet(document.getElementById("menorNombre").value, 120),
+                menorDoc: sanitizeForSheet(document.getElementById("menorDoc").value, 80),
+                timestampIso: new Date().toISOString()
+              }
+            })
+          });
+          const out = await res.json();
+          if (!out || !out.ok) {
+            showError((out && out.error) ? String(out.error) : "No se pudo registrar la firma.");
+            isSubmitting = false;
+            btn.disabled = false;
+            btn.textContent = "Firmar y Aceptar Documento";
+            return;
+          }
           document.getElementById("signFormBox").classList.add("hidden");
           const okBox = document.getElementById("alreadySignedBox");
-          okBox.innerHTML = `<strong>Documento firmado</strong><br/>Este documento ya fue firmado electrónicamente${d.fechaFirma ? " el " + d.fechaFirma : ""}.`;
+          okBox.innerHTML =
+            `<strong>¡Documento firmado electrónicamente con éxito!</strong><br/>` +
+            `Constancia registrada a nombre de <strong>${escapeHtml(nombre)}</strong> (${escapeHtml(doc)}) el ${escapeHtml(out.fechaFirma || "")}.`;
           okBox.classList.remove("hidden");
-        }
-      } catch (e) {
-        load.textContent = "Error cargando el documento: " + e.message;
-      }
-    }
-
-    async function submitSignature() {
-      const nombre = document.getElementById("firmanteNombre").value.trim();
-      const doc = document.getElementById("firmanteDoc").value.trim();
-      const correo = document.getElementById("firmanteCorreo").value.trim();
-      const ciudad = document.getElementById("firmanteCiudad").value.trim();
-      const accepted = document.getElementById("acceptSign").checked;
-
-      if (!nombre || !doc) {
-        alert("Escribe tu nombre completo y número de documento.");
-        return;
-      }
-      if (currentDocType === "imagen_menor" && !document.getElementById("menorNombre").value.trim()) {
-        alert("Indica el nombre completo del menor de edad representado.");
-        return;
-      }
-      if (!accepted) {
-        alert("Debes marcar la casilla de aceptación para firmar electrónicamente.");
-        return;
-      }
-
-      const btn = document.getElementById("btnSign");
-      btn.disabled = true;
-      btn.textContent = "Registrando firma electrónica...";
-
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "sign_legal_doc_by_token",
-            token: docToken,
-            firmanteNombre: nombre,
-            firmanteDoc: doc,
-            userAgent: navigator.userAgent,
-            formData: {
-              correo,
-              ciudad,
-              menorNombre: document.getElementById("menorNombre").value.trim(),
-              menorDoc: document.getElementById("menorDoc").value.trim()
-            }
-          })
-        });
-        const out = await res.json();
-        if (!out.ok) {
-          alert(out.error || "No se pudo registrar la firma.");
+        } catch (err) {
+          showError("Error de conexión: " + String(err && err.message ? err.message : "Intenta nuevamente"));
+          isSubmitting = false;
           btn.disabled = false;
           btn.textContent = "Firmar y Aceptar Documento";
-          return;
         }
-        document.getElementById("signFormBox").classList.add("hidden");
-        const okBox = document.getElementById("alreadySignedBox");
-        okBox.innerHTML = `<strong>¡Documento firmado electrónicamente con éxito!</strong><br/>Constancia registrada a nombre de <strong>${nombre}</strong> (${doc}) el ${out.fechaFirma}.`;
-        okBox.classList.remove("hidden");
-      } catch (e) {
-        alert("Error de conexión: " + e.message);
-        btn.disabled = false;
-        btn.textContent = "Firmar y Aceptar Documento";
-      }
-    }
+      });
 
-    init();
+      init();
+    })();
   </script>
 </body>
 </html>

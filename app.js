@@ -1,8 +1,18 @@
 /* ==========================================================================
    RODEO STUDIOS (rodeo.lat) — LÓGICA PRINCIPAL + CEREBRO ASISTENTE COMERCIAL
+   Versión Blindada (Anti-XSS, Anti-Formula Injection, Rate-Limit, CSP Safe)
    ========================================================================== */
 
 (() => {
+  // Protección Anti-Clickjacking (GitHub Pages no permite cabecera X-Frame-Options)
+  if (window.top !== window.self) {
+    try {
+      window.top.location = window.self.location;
+    } catch (_) {
+      document.documentElement.style.display = 'none';
+    }
+  }
+
   const hidePreloaderInstant = () => {
     const preloader = document.getElementById('preloader');
     if (preloader && !preloader.classList.contains('hidden')) {
@@ -23,15 +33,54 @@ document.addEventListener('DOMContentLoaded', () => {
   const LEGAL_WHATSAPP_NUMBER = '573227182944';
   const POLICY_VERSION = 'v2026.11.30';
   const EVIDENCE_STORAGE_KEY = 'rodeo_consent_evidence_v1';
-  const RODEO_DB_API_URL = 'https://script.google.com/macros/s/AKfycbwB_3f5WBEE74m5EvQ1sl1ZHKlSI4rbeLRwFd1OCxIoh7Zk2ztBsQ4oWGcWLnGnmfZq/exec';
+  const FORM_COOLDOWN_KEY = 'rodeo_form_last_submit_v1';
+  const RODEO_DB_API_URL = 'https://script.google.com/macros/s/AKfycbwd_Ljw7MxhxjPHhPDVxOvagHdh_cuCO24VgeJZ3CIwqKl_OYE-EcCuSa7sAzDnA2_U/exec';
+
+  /* Utilidades de seguridad y sanitización */
+  const cleanPlainText = (val, maxLen = 500) => {
+    return String(val ?? '')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+      .trim()
+      .slice(0, maxLen);
+  };
+
+  // Previene Spreadsheet / CSV Formula Injection (=, +, -, @, \t, \r) en Google Sheets
+  const sanitizeForSheet = (val, maxLen = 500) => {
+    const cleaned = cleanPlainText(val, maxLen);
+    if (/^[=+\-@\t\r]/.test(cleaned)) {
+      return `'${cleaned}`;
+    }
+    return cleaned;
+  };
+
+  const isSafeHttpUrl = (rawUrl) => {
+    if (!rawUrl) return true;
+    try {
+      const parsed = new URL(rawUrl);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const isValidIpAddress = (ip) => {
+    const s = String(ip || '').trim();
+    const ipv4 = /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+    const ipv6 = /^[0-9a-fA-F:]{3,45}$/;
+    return ipv4.test(s) || ipv6.test(s);
+  };
 
   const fetchClientIp = async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
+    const timer = setTimeout(() => controller.abort(), 1400);
     try {
-      const res = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
+      const res = await fetch('https://api.ipify.org?format=json', {
+        signal: controller.signal,
+        referrerPolicy: 'no-referrer'
+      });
       const data = await res.json();
-      return (data && data.ip) || 'No disponible';
+      const candidate = data && data.ip;
+      return isValidIpAddress(candidate) ? String(candidate).trim() : 'No disponible';
     } catch (_) {
       return 'No disponible';
     } finally {
@@ -56,31 +105,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const ip = await fetchClientIp();
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    const localeTimezone = `${navigator.language || 'es-CO'} | ${tz} | ${window.screen.width}x${window.screen.height}`;
-    const userAgent = navigator.userAgent || '';
+    const localeTimezone = sanitizeForSheet(
+      `${navigator.language || 'es-CO'} | ${tz} | ${window.screen.width}x${window.screen.height}`,
+      140
+    );
+    const userAgent = sanitizeForSheet(navigator.userAgent || '', 260);
+    const randHex = (window.crypto && window.crypto.getRandomValues)
+      ? Array.from(window.crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, '0')).join('').toUpperCase()
+      : Date.now().toString(36).toUpperCase();
 
     const record = {
-      evidenceId: `EV-${Date.now().toString(36).toUpperCase()}`,
-      formId,
+      evidenceId: `EV-${randHex}`,
+      formId: sanitizeForSheet(formId, 40),
       policyVersion: POLICY_VERSION,
       requiredDataConsent: Boolean(reqEl && reqEl.checked),
       optionalMarketingConsent: Boolean(optEl && optEl.checked),
       timestampIso,
       timestampLocal,
       ip,
-      pageUrl: window.location.href,
+      pageUrl: sanitizeForSheet(window.location.origin + window.location.pathname, 200),
       localeTimezone,
       userAgent,
       contact: {
-        label: contactLabel,
-        value: contactValue
+        label: sanitizeForSheet(contactLabel, 40),
+        value: sanitizeForSheet(contactValue, 120)
       }
     };
 
+    // Guardar en localStorage solo el comprobante mínimo (sin exponer IP ni PII sensible en disco local)
     try {
       const existing = JSON.parse(localStorage.getItem(EVIDENCE_STORAGE_KEY) || '[]');
-      existing.push(record);
-      localStorage.setItem(EVIDENCE_STORAGE_KEY, JSON.stringify(existing.slice(-100)));
+      existing.push({
+        evidenceId: record.evidenceId,
+        formId: record.formId,
+        policyVersion: record.policyVersion,
+        timestampIso: record.timestampIso
+      });
+      localStorage.setItem(EVIDENCE_STORAGE_KEY, JSON.stringify(existing.slice(-50)));
     } catch (_) {
       // Ignorar errores de almacenamiento local
     }
@@ -94,6 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
       await fetch(RODEO_DB_API_URL, {
         method: 'POST',
         mode: 'no-cors',
+        referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
@@ -223,6 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hamburgerBtn.addEventListener('click', () => {
       const isOpen = hamburgerBtn.classList.toggle('open');
       mobileMenu.classList.toggle('open', isOpen);
+      hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
       document.body.style.overflow = isOpen ? 'hidden' : '';
     });
 
@@ -230,6 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
       link.addEventListener('click', () => {
         hamburgerBtn.classList.remove('open');
         mobileMenu.classList.remove('open');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
       });
     });
@@ -343,8 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { name: 'StreamyFood', logo: 'assets/logo-streamyfood.png', work: 'Fotoproducto para el Burger Máster 2026' },
     { name: 'El Vaquero', logo: 'assets/logo-vaquero.png', work: 'Aftermovie' },
     { name: 'Verdecielo', logo: 'assets/logo-verdecielo.png', work: 'Comerciales' },
-    { name: 'Cofrem', logo: 'assets/logo_cofrem.svg', work: "Reels"}
-
+    { name: 'Cofrem', logo: 'assets/logo_cofrem.svg', work: 'Reels' }
   ];
 
   const brandSliders = document.querySelectorAll('[data-brands-slider]');
@@ -397,7 +460,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const portfolioGrid = document.getElementById('portfolioGrid');
   if (portfolioGrid) {
     const PORTFOLIO_ITEMS = [
-      // 6 VIDEOS (SHORTS YOUTUBE)
       {
         type: 'video',
         categories: ['video', 'eventos'],
@@ -452,8 +514,6 @@ document.addEventListener('DOMContentLoaded', () => {
         desc: 'Reel comercial y cobertura de aniversario para marca gastronómica local en Acacías.',
         serviceParam: 'Reel Vertical'
       },
-
-      // 20 FOTOS EN ORDEN EXACTO (1–6 PAP, 7–10 AWOO Y BOILER JUNTAS, 11–20 RESTO)
       {
         type: 'photo',
         categories: ['moda'],
@@ -678,8 +738,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const img = document.createElement('img');
         img.className = 'portfolio-card-media';
-        img.src = item.type === 'video'
-          ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`
+        const validVideoId = /^[a-zA-Z0-9_-]{11}$/.test(item.videoId || '') ? item.videoId : '';
+        img.src = item.type === 'video' && validVideoId
+          ? `https://i.ytimg.com/vi/${validVideoId}/hqdefault.jpg`
           : item.src;
         img.alt = `${item.title} (${item.client}) — Rodeo Studios`;
         img.loading = 'lazy';
@@ -748,11 +809,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       lightboxStage.innerHTML = '';
 
-      if (item.type === 'video') {
+      if (item.type === 'video' && /^[a-zA-Z0-9_-]{11}$/.test(item.videoId || '')) {
         const iframe = document.createElement('iframe');
         iframe.className = 'portfolio-video-frame';
         iframe.src = `https://www.youtube-nocookie.com/embed/${item.videoId}?autoplay=1&rel=0&playsinline=1`;
         iframe.title = item.title;
+        iframe.loading = 'lazy';
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
         iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         iframe.allowFullscreen = true;
         lightboxStage.appendChild(iframe);
@@ -948,7 +1011,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
-        searchTerm = e.target.value || '';
+        searchTerm = (e.target.value || '').slice(0, 80);
         applyTiendaFilters();
       });
     }
@@ -970,7 +1033,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* 7. PRESELECCIÓN AUTOMÁTICA DE SERVICIO EN COTIZAR.HTML */
   const urlParams = new URLSearchParams(window.location.search);
-  const preselectedService = urlParams.get('servicio');
+  const preselectedService = (urlParams.get('servicio') || '').slice(0, 80);
   const serviceSelect = document.getElementById('servicioSelect');
   if (preselectedService && serviceSelect) {
     Array.from(serviceSelect.options).forEach(opt => {
@@ -980,80 +1043,142 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const checkFormCooldown = () => {
+    try {
+      const last = Number(localStorage.getItem(FORM_COOLDOWN_KEY) || 0);
+      return Date.now() - last >= 15000;
+    } catch (_) {
+      return true;
+    }
+  };
+
+  const setFormCooldown = () => {
+    try {
+      localStorage.setItem(FORM_COOLDOWN_KEY, String(Date.now()));
+    } catch (_) {}
+  };
+
   /* 8. FORMULARIO DE COTIZACIÓN -> BD GOOGLE SHEETS + WHATSAPP OFICIAL + EVIDENCIA */
   const quoteForm = document.getElementById('quoteForm');
   if (quoteForm) {
     const quoteError = document.getElementById('quoteConsentError');
+    let isSubmittingQuote = false;
+
     quoteForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const reqCheck = document.getElementById('quoteDatosObligatorio');
-      if (!reqCheck || !reqCheck.checked) {
+      if (isSubmittingQuote) return;
+
+      // Honeypot anti-bots
+      const trap = document.getElementById('quoteWebsite');
+      if (trap && trap.value.trim() !== '') return;
+
+      const showError = (msg) => {
         if (quoteError) {
-          quoteError.textContent = 'Debes marcar la autorización obligatoria de tratamiento de datos personales para enviar tu solicitud.';
+          quoteError.textContent = msg;
           quoteError.classList.add('visible');
         }
+      };
+
+      const reqCheck = document.getElementById('quoteDatosObligatorio');
+      if (!reqCheck || !reqCheck.checked) {
+        showError('Debes marcar la autorización obligatoria de tratamiento de datos personales para enviar tu solicitud.');
         return;
       }
-      if (quoteError) quoteError.classList.remove('visible');
 
-      const nombre = document.getElementById('clienteNombre').value.trim();
-      const marca = document.getElementById('clienteMarca').value.trim() || 'No especificada';
+      if (!checkFormCooldown()) {
+        showError('Por seguridad, espera 15 segundos antes de enviar otra solicitud.');
+        return;
+      }
+
+      const nombre = cleanPlainText(document.getElementById('clienteNombre').value, 120);
+      const marca = cleanPlainText(document.getElementById('clienteMarca').value, 120) || 'No especificada';
       const contactoEl = document.getElementById('clienteContacto');
-      const contacto = (contactoEl && contactoEl.value.trim()) || 'Vía WhatsApp';
-      const servicio = document.getElementById('servicioSelect').value;
-      const fecha = document.getElementById('clienteFecha').value.trim() || 'Por definir';
-      const drive = document.getElementById('clienteDrive').value.trim() || 'Sin enlace adjunto';
+      const contacto = cleanPlainText(contactoEl && contactoEl.value, 120) || 'Vía WhatsApp';
+      const servicio = cleanPlainText(document.getElementById('servicioSelect').value, 100);
+      const fecha = cleanPlainText(document.getElementById('clienteFecha').value, 120) || 'Por definir';
+      const driveRaw = cleanPlainText(document.getElementById('clienteDrive').value, 400);
       const objetivoEl = document.getElementById('clienteObjetivo');
-      const objetivoVal = objetivoEl && objetivoEl.value ? `[Objetivo: ${objetivoEl.value}] ` : '';
-      const rawDetalles = document.getElementById('clienteDetalles').value.trim() || 'Sin detalles adicionales';
+      const objetivoVal = objetivoEl && objetivoEl.value ? `[Objetivo: ${cleanPlainText(objetivoEl.value, 100)}] ` : '';
+      const rawDetalles = cleanPlainText(document.getElementById('clienteDetalles').value, 2000) || 'Sin detalles adicionales';
       const detalles = `${objetivoVal}${rawDetalles}`;
 
-      const evidence = await buildConsentEvidence({
-        formId: 'quoteForm',
-        requiredCheckboxId: 'quoteDatosObligatorio',
-        optionalCheckboxId: 'quoteMarketingOpcional',
-        contactLabel: 'Cliente',
-        contactValue: nombre
-      });
+      if (nombre.length < 2) {
+        showError('Por favor escribe tu nombre completo.');
+        return;
+      }
 
-      await sendToRodeoDb({
-        action: 'cotizacion',
-        evidenceId: evidence.evidenceId,
-        timestampLocal: evidence.timestampLocal,
-        timestampIso: evidence.timestampIso,
-        nombre,
-        marca,
-        contacto,
-        servicio,
-        fecha,
-        drive,
-        detalles,
-        requiredDataConsent: evidence.requiredDataConsent,
-        optionalMarketingConsent: evidence.optionalMarketingConsent,
-        policyVersion: evidence.policyVersion,
-        ip: evidence.ip,
-        pageUrl: evidence.pageUrl,
-        localeTimezone: evidence.localeTimezone,
-        userAgent: evidence.userAgent
-      });
+      if (driveRaw && !isSafeHttpUrl(driveRaw)) {
+        showError('El enlace de Google Drive debe comenzar por https:// o http://.');
+        return;
+      }
 
-      const msg =
-        `Hola Rodeo Studios, quiero solicitar una cotizacion:%0A%0A` +
-        `*Nombre:* ${encodeURIComponent(nombre)}%0A` +
-        `*Marca / Empresa:* ${encodeURIComponent(marca)}%0A` +
-        `*Contacto:* ${encodeURIComponent(contacto)}%0A` +
-        `*Servicio:* ${encodeURIComponent(servicio)}%0A` +
-        `*Fecha estimada:* ${encodeURIComponent(fecha)}%0A` +
-        `*Carpeta Drive:* ${encodeURIComponent(drive)}%0A` +
-        `*Detalles:* ${encodeURIComponent(detalles)}%0A%0A` +
-        `*Evidencia consentimiento:* ${encodeURIComponent(evidence.evidenceId)} | ` +
-        `IP: ${encodeURIComponent(evidence.ip)} | ` +
-        `Datos obligatorios: ${evidence.requiredDataConsent ? 'SI' : 'NO'} | ` +
-        `Comunicaciones comerciales: ${evidence.optionalMarketingConsent ? 'SI' : 'NO'} | ` +
-        `Fecha/Hora: ${encodeURIComponent(evidence.timestampLocal)} | ` +
-        `Version: ${encodeURIComponent(evidence.policyVersion)}`;
+      const drive = driveRaw || 'Sin enlace adjunto';
+      if (quoteError) quoteError.classList.remove('visible');
 
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
+      const submitBtn = quoteForm.querySelector('button[type="submit"]');
+      const prevBtnText = submitBtn ? submitBtn.textContent : '';
+      isSubmittingQuote = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Registrando solicitud...';
+      }
+
+      try {
+        const evidence = await buildConsentEvidence({
+          formId: 'quoteForm',
+          requiredCheckboxId: 'quoteDatosObligatorio',
+          optionalCheckboxId: 'quoteMarketingOpcional',
+          contactLabel: 'Cliente',
+          contactValue: nombre
+        });
+
+        await sendToRodeoDb({
+          action: 'cotizacion',
+          evidenceId: evidence.evidenceId,
+          timestampLocal: evidence.timestampLocal,
+          timestampIso: evidence.timestampIso,
+          nombre: sanitizeForSheet(nombre, 120),
+          marca: sanitizeForSheet(marca, 120),
+          contacto: sanitizeForSheet(contacto, 120),
+          servicio: sanitizeForSheet(servicio, 100),
+          fecha: sanitizeForSheet(fecha, 120),
+          drive: sanitizeForSheet(drive, 400),
+          detalles: sanitizeForSheet(detalles, 2100),
+          requiredDataConsent: evidence.requiredDataConsent,
+          optionalMarketingConsent: evidence.optionalMarketingConsent,
+          policyVersion: evidence.policyVersion,
+          ip: evidence.ip,
+          pageUrl: evidence.pageUrl,
+          localeTimezone: evidence.localeTimezone,
+          userAgent: evidence.userAgent
+        });
+
+        setFormCooldown();
+
+        const msg =
+          `Hola Rodeo Studios, quiero solicitar una cotizacion:%0A%0A` +
+          `*Nombre:* ${encodeURIComponent(nombre)}%0A` +
+          `*Marca / Empresa:* ${encodeURIComponent(marca)}%0A` +
+          `*Contacto:* ${encodeURIComponent(contacto)}%0A` +
+          `*Servicio:* ${encodeURIComponent(servicio)}%0A` +
+          `*Fecha estimada:* ${encodeURIComponent(fecha)}%0A` +
+          `*Carpeta Drive:* ${encodeURIComponent(drive)}%0A` +
+          `*Detalles:* ${encodeURIComponent(detalles)}%0A%0A` +
+          `*Evidencia consentimiento:* ${encodeURIComponent(evidence.evidenceId)} | ` +
+          `IP: ${encodeURIComponent(evidence.ip)} | ` +
+          `Datos obligatorios: ${evidence.requiredDataConsent ? 'SI' : 'NO'} | ` +
+          `Comunicaciones comerciales: ${evidence.optionalMarketingConsent ? 'SI' : 'NO'} | ` +
+          `Fecha/Hora: ${encodeURIComponent(evidence.timestampLocal)} | ` +
+          `Version: ${encodeURIComponent(evidence.policyVersion)}`;
+
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
+      } finally {
+        isSubmittingQuote = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = prevBtnText;
+        }
+      }
     });
   }
 
@@ -1061,63 +1186,108 @@ document.addEventListener('DOMContentLoaded', () => {
   const talentForm = document.getElementById('talentForm');
   if (talentForm) {
     const talentError = document.getElementById('talentConsentError');
+    let isSubmittingTalent = false;
+
     talentForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const reqCheck = document.getElementById('talentDatosObligatorio');
-      if (!reqCheck || !reqCheck.checked) {
+      if (isSubmittingTalent) return;
+
+      const trap = document.getElementById('talentWebsite');
+      if (trap && trap.value.trim() !== '') return;
+
+      const showError = (msg) => {
         if (talentError) {
-          talentError.textContent = 'Debes marcar la autorización obligatoria de tratamiento de datos personales para postular tu portafolio.';
+          talentError.textContent = msg;
           talentError.classList.add('visible');
         }
+      };
+
+      const reqCheck = document.getElementById('talentDatosObligatorio');
+      if (!reqCheck || !reqCheck.checked) {
+        showError('Debes marcar la autorización obligatoria de tratamiento de datos personales para postular tu portafolio.');
         return;
       }
+
+      if (!checkFormCooldown()) {
+        showError('Por seguridad, espera 15 segundos antes de enviar otra postulación.');
+        return;
+      }
+
+      const nombre = cleanPlainText(document.getElementById('talentoNombre').value, 120);
+      const rol = cleanPlainText(document.getElementById('talentoRol').value, 100);
+      const ciudad = cleanPlainText(document.getElementById('talentoCiudad').value, 100);
+      const portafolio = cleanPlainText(document.getElementById('talentoPortafolio').value, 400);
+
+      if (nombre.length < 2 || ciudad.length < 2) {
+        showError('Completa tu nombre y ciudad de residencia.');
+        return;
+      }
+
+      if (!portafolio || !isSafeHttpUrl(portafolio)) {
+        showError('El enlace de portafolio o Drive debe comenzar por https:// o http://.');
+        return;
+      }
+
       if (talentError) talentError.classList.remove('visible');
 
-      const nombre = document.getElementById('talentoNombre').value.trim();
-      const rol = document.getElementById('talentoRol').value;
-      const ciudad = document.getElementById('talentoCiudad').value.trim();
-      const portafolio = document.getElementById('talentoPortafolio').value.trim();
+      const submitBtn = talentForm.querySelector('button[type="submit"]');
+      const prevBtnText = submitBtn ? submitBtn.textContent : '';
+      isSubmittingTalent = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Enviando postulación...';
+      }
 
-      const evidence = await buildConsentEvidence({
-        formId: 'talentForm',
-        requiredCheckboxId: 'talentDatosObligatorio',
-        optionalCheckboxId: 'talentMarketingOpcional',
-        contactLabel: 'Talento',
-        contactValue: nombre
-      });
+      try {
+        const evidence = await buildConsentEvidence({
+          formId: 'talentForm',
+          requiredCheckboxId: 'talentDatosObligatorio',
+          optionalCheckboxId: 'talentMarketingOpcional',
+          contactLabel: 'Talento',
+          contactValue: nombre
+        });
 
-      await sendToRodeoDb({
-        action: 'talento',
-        evidenceId: evidence.evidenceId,
-        timestampLocal: evidence.timestampLocal,
-        timestampIso: evidence.timestampIso,
-        nombre,
-        rol,
-        ciudad,
-        portafolio,
-        requiredDataConsent: evidence.requiredDataConsent,
-        optionalMarketingConsent: evidence.optionalMarketingConsent,
-        policyVersion: evidence.policyVersion,
-        ip: evidence.ip,
-        pageUrl: evidence.pageUrl,
-        localeTimezone: evidence.localeTimezone,
-        userAgent: evidence.userAgent
-      });
+        await sendToRodeoDb({
+          action: 'talento',
+          evidenceId: evidence.evidenceId,
+          timestampLocal: evidence.timestampLocal,
+          timestampIso: evidence.timestampIso,
+          nombre: sanitizeForSheet(nombre, 120),
+          rol: sanitizeForSheet(rol, 100),
+          ciudad: sanitizeForSheet(ciudad, 100),
+          portafolio: sanitizeForSheet(portafolio, 400),
+          requiredDataConsent: evidence.requiredDataConsent,
+          optionalMarketingConsent: evidence.optionalMarketingConsent,
+          policyVersion: evidence.policyVersion,
+          ip: evidence.ip,
+          pageUrl: evidence.pageUrl,
+          localeTimezone: evidence.localeTimezone,
+          userAgent: evidence.userAgent
+        });
 
-      const msg =
-        `Hola Rodeo Studios, me postulo a *Talento Creativo*:%0A%0A` +
-        `*Nombre:* ${encodeURIComponent(nombre)}%0A` +
-        `*Especialidad:* ${encodeURIComponent(rol)}%0A` +
-        `*Ciudad:* ${encodeURIComponent(ciudad)}%0A` +
-        `*Portafolio / Drive:* ${encodeURIComponent(portafolio)}%0A%0A` +
-        `*Evidencia consentimiento:* ${encodeURIComponent(evidence.evidenceId)} | ` +
-        `IP: ${encodeURIComponent(evidence.ip)} | ` +
-        `Datos obligatorios: ${evidence.requiredDataConsent ? 'SI' : 'NO'} | ` +
-        `Comunicaciones comerciales: ${evidence.optionalMarketingConsent ? 'SI' : 'NO'} | ` +
-        `Fecha/Hora: ${encodeURIComponent(evidence.timestampLocal)} | ` +
-        `Version: ${encodeURIComponent(evidence.policyVersion)}`;
+        setFormCooldown();
 
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
+        const msg =
+          `Hola Rodeo Studios, me postulo a *Talento Creativo*:%0A%0A` +
+          `*Nombre:* ${encodeURIComponent(nombre)}%0A` +
+          `*Especialidad:* ${encodeURIComponent(rol)}%0A` +
+          `*Ciudad:* ${encodeURIComponent(ciudad)}%0A` +
+          `*Portafolio / Drive:* ${encodeURIComponent(portafolio)}%0A%0A` +
+          `*Evidencia consentimiento:* ${encodeURIComponent(evidence.evidenceId)} | ` +
+          `IP: ${encodeURIComponent(evidence.ip)} | ` +
+          `Datos obligatorios: ${evidence.requiredDataConsent ? 'SI' : 'NO'} | ` +
+          `Comunicaciones comerciales: ${evidence.optionalMarketingConsent ? 'SI' : 'NO'} | ` +
+          `Fecha/Hora: ${encodeURIComponent(evidence.timestampLocal)} | ` +
+          `Version: ${encodeURIComponent(evidence.policyVersion)}`;
+
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
+      } finally {
+        isSubmittingTalent = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = prevBtnText;
+        }
+      }
     });
   }
 
@@ -1134,6 +1304,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const STRIKE_KEY = 'rodeo_ai_strikes_v1';
   const BLOCK_KEY = 'rodeo_ai_blocked_v1';
+  let lastAiRequestAt = 0;
+  let aiSessionCount = 0;
 
   const sessionMemory = {
     sector: null,
@@ -1145,14 +1317,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!aiMessages) return;
     const div = document.createElement('div');
     div.className = `ai-msg ${type}`;
-    div.textContent = text;
+    div.textContent = cleanPlainText(text, 1500);
 
-    if (actionCta) {
+    if (actionCta && actionCta.url) {
       const btn = document.createElement('a');
       btn.href = actionCta.url;
       btn.target = actionCta.external ? '_blank' : '_self';
       if (actionCta.external) btn.rel = 'noopener noreferrer';
-      btn.textContent = actionCta.label;
+      btn.textContent = cleanPlainText(actionCta.label, 80);
       btn.style.cssText =
         'display:inline-block;margin-top:10px;padding:8px 14px;border-radius:999px;' +
         'background:#10b981;color:#050507;font-weight:700;font-size:0.78rem;text-decoration:none;';
@@ -1176,7 +1348,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const lockAssistant = () => {
-    localStorage.setItem(BLOCK_KEY, 'true');
+    try {
+      localStorage.setItem(BLOCK_KEY, 'true');
+    } catch (_) {}
     if (aiInput) {
       aiInput.disabled = true;
       aiInput.placeholder = 'Chat suspendido por uso indebido.';
@@ -1186,20 +1360,27 @@ document.addEventListener('DOMContentLoaded', () => {
     appendMessage('Asistente bloqueado por reiteración de mensajes fuera de lugar u ofensivos. Para cotizaciones reales escríbenos directo a WhatsApp.', 'blocked');
   };
 
-  if (localStorage.getItem(BLOCK_KEY) === 'true' && aiInput) {
-    aiInput.disabled = true;
-    aiInput.placeholder = 'Chat suspendido.';
-  }
+  try {
+    if (localStorage.getItem(BLOCK_KEY) === 'true' && aiInput) {
+      aiInput.disabled = true;
+      aiInput.placeholder = 'Chat suspendido.';
+    }
+  } catch (_) {}
 
+  // Detección por palabra completa (evita falsos positivos como "computadora" o "disputa")
   const isAbusiveOrOffTopic = (text) => {
-    const lower = text.toLowerCase();
-    const badWords = ['gonorrea', 'hijueputa', 'malparido', 'pirobo', 'estupido', 'idiota', 'imbecil', 'mierda', 'puta', 'verga', 'marica', 'malparida'];
-    const offTopic = ['python', 'javascript', 'html', 'css', 'código', 'codigo', 'tarea', 'ensayo', 'receta', 'ecuacion', 'matematica', 'traduce', 'hackear', 'horoscopo', 'futbol'];
-    return badWords.some(w => lower.includes(w)) || offTopic.some(w => lower.includes(w));
+    const normalized = text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+    const badWordsRegex = /\b(gonorrea|hijueputa|malparido|malparida|pirobo|estupido|estupida|idiota|imbecil|mierda|puta|puto|verga)\b/i;
+    const offTopicRegex = /\b(python|javascript|ecuacion|matematica|horoscopo|hackear|phishing|malware)\b/i;
+    return badWordsRegex.test(normalized) || offTopicRegex.test(normalized);
   };
 
   const buildWhatsappCta = (customTopic) => {
-    const topic = customTopic || sessionMemory.recommendedPack || 'Asesoría creativa Rodeo Studios';
+    const topic = cleanPlainText(customTopic || sessionMemory.recommendedPack || 'Asesoría creativa Rodeo Studios', 140);
     const text = encodeURIComponent(`Hola Rodeo Studios, vengo del asistente web. Me interesa cotizar: ${topic}`);
     return {
       label: 'Cotizar esto en WhatsApp →',
@@ -1309,20 +1490,40 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const handleUserQuestion = async (rawText) => {
-    const text = rawText.trim();
+    const text = cleanPlainText(rawText, 400);
     if (!text) return;
 
-    if (localStorage.getItem(BLOCK_KEY) === 'true') {
+    let isBlocked = false;
+    try {
+      isBlocked = localStorage.getItem(BLOCK_KEY) === 'true';
+    } catch (_) {}
+
+    if (isBlocked) {
       appendMessage('Este chat se encuentra bloqueado.', 'blocked');
       return;
     }
+
+    if (aiSessionCount >= 25) {
+      appendMessage('Has alcanzado el límite de mensajes por sesión. Escríbenos directo a WhatsApp para continuar tu cotización.', 'bot', buildWhatsappCta());
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastAiRequestAt < 2000) {
+      return;
+    }
+    lastAiRequestAt = now;
+    aiSessionCount += 1;
 
     appendMessage(text, 'user');
     sessionMemory.history.push({ role: 'user', text });
 
     if (isAbusiveOrOffTopic(text)) {
-      const strikes = parseInt(localStorage.getItem(STRIKE_KEY) || '0', 10) + 1;
-      localStorage.setItem(STRIKE_KEY, String(strikes));
+      let strikes = 1;
+      try {
+        strikes = parseInt(localStorage.getItem(STRIKE_KEY) || '0', 10) + 1;
+        localStorage.setItem(STRIKE_KEY, String(strikes));
+      } catch (_) {}
 
       if (strikes >= 3) {
         lockAssistant();
@@ -1335,25 +1536,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const typingNode = showTypingIndicator();
 
     if (AI_ENDPOINT_URL) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
       try {
         const res = await fetch(AI_ENDPOINT_URL, {
           method: 'POST',
+          referrerPolicy: 'no-referrer',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             message: text,
-            history: sessionMemory.history.slice(-6)
+            history: sessionMemory.history.slice(-6).map(h => ({
+              role: h.role === 'user' ? 'user' : 'bot',
+              text: cleanPlainText(h.text, 400)
+            }))
           })
         });
         const data = await res.json();
         if (typingNode) typingNode.remove();
-        if (data.blocked) {
+        if (data && data.blocked) {
           lockAssistant();
           return;
         }
-        appendMessage(data.reply, 'bot', buildWhatsappCta(data.topic || null));
-        return;
-      } catch (err) {
-        // Si falla la red, cae suave al motor inteligente local
+        if (data && typeof data.reply === 'string' && data.reply.trim()) {
+          const safeReply = cleanPlainText(data.reply, 1200);
+          const safeTopic = typeof data.topic === 'string' ? cleanPlainText(data.topic, 120) : null;
+          sessionMemory.history.push({ role: 'bot', text: safeReply });
+          appendMessage(safeReply, 'bot', buildWhatsappCta(safeTopic));
+          return;
+        }
+      } catch (_) {
+        // Si falla o excede el tiempo de red, cae suave al motor inteligente local
+      } finally {
+        clearTimeout(timeoutId);
       }
     }
 
@@ -1362,7 +1577,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = getRodeoSmartAdvice(text);
       sessionMemory.history.push({ role: 'bot', text: result.reply });
       appendMessage(result.reply, 'bot', result.cta || null);
-    }, 450);
+    }, 350);
   };
 
   if (aiLauncher && aiPanel) {
@@ -1381,6 +1596,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (aiForm && aiInput) {
+    aiInput.maxLength = 400;
     aiForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const val = aiInput.value;

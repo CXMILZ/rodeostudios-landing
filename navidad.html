@@ -7,8 +7,9 @@
   <meta name="description" content="Registro para dinámica especial de Navidad de Rodeo Studios en Acacías, Meta. Cupos limitados." />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#050507" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
   <link rel="icon" type="image/png" href="assets/logo-rodeo.png" />
   <link rel="stylesheet" href="styles.css" />
   <style>
@@ -117,6 +118,7 @@
       font-size: 0.9rem;
       line-height: 1.6;
       display: none;
+      overflow-wrap: anywhere;
     }
     .xmas-alert.visible {
       display: block;
@@ -282,266 +284,327 @@
   </main>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // PEGA AQUÍ TU URL DE DESPLIEGUE DE APPS SCRIPT (/exec)
-      const NAVIDAD_API_URL = 'https://script.google.com/macros/s/AKfycbyKJr1alrIjtD0Xvp10QThfGDHFCYon6AXYEjyA1LElXXEXzVeNt9UTi6g-1N5zw2w8/exec';
-      const RODEO_WA = '573011466458';
-      const STORAGE_KEY = 'rodeo_navidad_2026_registros_v1';
-      const FECHAS_LABEL = {
-        '2026-12-08': 'Martes 8 de diciembre de 2026',
-        '2026-12-10': 'Jueves 10 de diciembre de 2026',
-        '2026-12-11': 'Viernes 11 de diciembre de 2026',
-        '2026-12-12': 'Sábado 12 de diciembre de 2026'
-      };
+    (() => {
+      if (window.top !== window.self) {
+        try { window.top.location = window.self.location; } catch (_) { document.documentElement.style.display = 'none'; }
+      }
 
-      const form = document.getElementById('navidadForm');
-      const submitBtn = document.getElementById('xmasSubmitBtn');
-      const badge = document.getElementById('cuposBadge');
-      const alertBox = document.getElementById('xmasAlert');
+      document.addEventListener('DOMContentLoaded', () => {
+        const NAVIDAD_API_URL = 'https://script.google.com/macros/s/AKfycbyKJr1alrIjtD0Xvp10QThfGDHFCYon6AXYEjyA1LElXXEXzVeNt9UTi6g-1N5zw2w8/exec';
+        const RODEO_WA = '573011466458';
+        const STORAGE_KEY = 'rodeo_navidad_2026_registros_v1';
+        const COOLDOWN_KEY = 'rodeo_navidad_cooldown_v1';
+        const PAGE_OPENED_AT = Date.now();
+        const FECHAS_LABEL = {
+          '2026-12-08': 'Martes 8 de diciembre de 2026',
+          '2026-12-10': 'Jueves 10 de diciembre de 2026',
+          '2026-12-11': 'Viernes 11 de diciembre de 2026',
+          '2026-12-12': 'Sábado 12 de diciembre de 2026'
+        };
 
-      const escapeHtml = (v) => String(v ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        const form = document.getElementById('navidadForm');
+        const submitBtn = document.getElementById('xmasSubmitBtn');
+        const badge = document.getElementById('cuposBadge');
+        const alertBox = document.getElementById('xmasAlert');
+        let isSubmitting = false;
 
-      const hasApiUrl = () => NAVIDAD_API_URL && !NAVIDAD_API_URL.includes('PEGA_AQUI_TU_URL_EXEC');
+        const escapeHtml = (v) => String(v ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
 
-      const loadLocal = () => {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (_) { return []; }
-      };
+        const sanitizeForSheet = (v, maxLen = 500) => {
+          const s = String(v ?? '')
+            .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+            .trim()
+            .slice(0, maxLen);
+          return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+        };
 
-      const saveLocal = (rec) => {
-        try {
-          const arr = loadLocal();
-          arr.push(rec);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
-        } catch (_) {}
-      };
+        const sha256Hex = async (text) => {
+          try {
+            if (window.crypto && window.crypto.subtle) {
+              const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+              return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+          } catch (_) {}
+          return '';
+        };
 
-      const updateCupoBadge = (maxCupos, restantes) => {
-        const rem = Math.max(0, Number(restantes));
-        if (rem <= 0) {
-          badge.textContent = 'Cupos agotados (0 de ' + maxCupos + ')';
-          badge.classList.add('agotado');
-          submitBtn.disabled = true;
-          submitBtn.textContent = 'Cupos completos';
-        } else {
-          badge.textContent = rem + ' de ' + maxCupos + ' cupos disponibles';
-          badge.classList.remove('agotado');
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Confirmar participación y abrir WhatsApp';
-        }
-      };
+        const hasApiUrl = () => NAVIDAD_API_URL && !NAVIDAD_API_URL.includes('PEGA_AQUI_TU_URL_EXEC');
 
-      const refreshCupos = async () => {
-        const fallbackMax = 3;
-        const localCount = loadLocal().filter((r) => r.estado !== 'anulado').length;
-        updateCupoBadge(fallbackMax, Math.max(0, fallbackMax - localCount));
+        const loadLocal = () => {
+          try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (_) { return []; }
+        };
 
-        if (!hasApiUrl()) return;
-        try {
-          const res = await fetch(NAVIDAD_API_URL + '?action=navidad_cupos');
-          const data = await res.json();
-          if (data && data.ok) {
-            updateCupoBadge(data.maxCupos || 3, data.restantes);
+        // Guardar únicamente resumen no sensible + hash del documento (sin exponer cédula ni teléfono en localStorage)
+        const saveLocalSummary = (rec) => {
+          try {
+            const arr = loadLocal();
+            arr.push(rec);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(-20)));
+          } catch (_) {}
+        };
+
+        const updateCupoBadge = (maxCupos, restantes) => {
+          const rem = Math.max(0, Number(restantes));
+          if (rem <= 0) {
+            badge.textContent = 'Cupos agotados (0 de ' + maxCupos + ')';
+            badge.classList.add('agotado');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Cupos completos';
+          } else {
+            badge.textContent = rem + ' de ' + maxCupos + ' cupos disponibles';
+            badge.classList.remove('agotado');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Confirmar participación y abrir WhatsApp';
           }
-        } catch (_) {}
-      };
+        };
 
-      const looksLikeGibberish = (text) => {
-        const clean = String(text || '').trim();
-        if (!clean) return true;
-        if (/(.)\1{4,}/i.test(clean)) return true;
-        if (/([a-z]{2,})\1{2,}/i.test(clean)) return true;
-        const tokens = clean.toLowerCase().split(/\s+/).filter(Boolean);
-        for (const tok of tokens) {
-          const letters = tok.replace(/[^a-záéíóúñ]/gi, '');
-          if (letters.length >= 6 && !/[aeiouáéíóú]/i.test(letters)) return true;
-          if (letters.length >= 7) {
-            const vowels = (letters.match(/[aeiouáéíóú]/gi) || []).length;
-            if (vowels / letters.length < 0.2) return true;
-          }
-        }
-        return false;
-      };
+        const refreshCupos = async () => {
+          const fallbackMax = 3;
+          const localCount = loadLocal().filter((r) => r.estado !== 'anulado').length;
+          updateCupoBadge(fallbackMax, Math.max(0, fallbackMax - localCount));
 
-      const clearErrors = () => {
-        ['errNombre', 'errDocumento', 'errTelefono', 'errCorreo', 'errFecha', 'errPropuesta', 'errConsents'].forEach((id) => {
-          document.getElementById(id).textContent = '';
-        });
-        ['xmasNombre', 'xmasDocumento', 'xmasTelefono', 'xmasCorreo', 'xmasFecha', 'xmasPropuesta'].forEach((id) => {
-          document.getElementById(id).classList.remove('xmas-input-invalid');
-        });
-        alertBox.className = 'xmas-alert';
-        alertBox.textContent = '';
-      };
-
-      const setFieldError = (inputId, errId, msg) => {
-        const el = document.getElementById(inputId);
-        if (el) el.classList.add('xmas-input-invalid');
-        document.getElementById(errId).textContent = msg;
-      };
-
-      const validateForm = () => {
-        clearErrors();
-        let valid = true;
-
-        const nombre = document.getElementById('xmasNombre').value.trim().replace(/\s+/g, ' ');
-        const words = nombre.split(' ').filter((w) => w.replace(/[^a-záéíóúñ]/gi, '').length >= 2);
-        if (nombre.length < 5 || words.length < 2 || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s'.-]+$/.test(nombre) || looksLikeGibberish(nombre)) {
-          setFieldError('xmasNombre', 'errNombre', 'Ingresa tu nombre y apellido reales (mínimo dos palabras, sin símbolos ni texto aleatorio).');
-          valid = false;
-        }
-
-        const tipoDoc = document.getElementById('xmasTipoDoc').value;
-        const numDoc = document.getElementById('xmasDocumento').value.trim();
-        if (!/^\d{5,15}$/.test(numDoc) || /^(\d)\1{4,}$/.test(numDoc)) {
-          setFieldError('xmasDocumento', 'errDocumento', 'Digita solo el número de documento (' + tipoDoc + '), entre 5 y 15 dígitos, sin puntos ni espacios.');
-          valid = false;
-        }
-
-        const telRaw = document.getElementById('xmasTelefono').value.trim();
-        const telDigits = telRaw.replace(/\D/g, '');
-        if (telDigits.length < 7 || telDigits.length > 15 || !/^[\d\s+\-()]+$/.test(telRaw) || /^(\d)\1{6,}$/.test(telDigits)) {
-          setFieldError('xmasTelefono', 'errTelefono', 'Ingresa un número de teléfono o WhatsApp válido.');
-          valid = false;
-        }
-
-        const correo = document.getElementById('xmasCorreo').value.trim();
-        const localPart = correo.split('@')[0] || '';
-        if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(correo) || looksLikeGibberish(localPart)) {
-          setFieldError('xmasCorreo', 'errCorreo', 'Ingresa un correo electrónico válido.');
-          valid = false;
-        }
-
-        const fecha = document.getElementById('xmasFecha').value;
-        if (!FECHAS_LABEL[fecha]) {
-          setFieldError('xmasFecha', 'errFecha', 'Selecciona una de las fechas habilitadas.');
-          valid = false;
-        }
-
-        const propuesta = document.getElementById('xmasPropuesta').value.trim();
-        const propWords = propuesta.split(/\s+/).filter((w) => w.replace(/[^a-záéíóúñ0-9]/gi, '').length >= 2);
-        if (propuesta.length < 20 || propWords.length < 4 || looksLikeGibberish(propuesta)) {
-          setFieldError('xmasPropuesta', 'errPropuesta', 'Describe con claridad tu idea o necesidad (mínimo 20 caracteres y al menos 4 palabras reales).');
-          valid = false;
-        }
-
-        const datosOk = document.getElementById('xmasConsentDatos').checked;
-        const termsOk = document.getElementById('xmasConsentTerminos').checked;
-        const imgOk = document.getElementById('xmasConsentImagen').checked;
-        if (!datosOk || !termsOk || !imgOk) {
-          document.getElementById('errConsents').textContent = 'Debes aceptar las tres autorizaciones obligatorias (tratamiento de datos, términos y condiciones, y uso de imagen).';
-          valid = false;
-        }
-
-        return valid ? { nombre, tipoDoc, numDoc, telDigits, correo, fecha, propuesta, datosOk, termsOk, imgOk } : null;
-      };
-
-      const getIp = async () => {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 1400);
-        try {
-          const r = await fetch('https://api.ipify.org?format=json', { signal: ctrl.signal });
-          const j = await r.json();
-          return (j && j.ip) || 'No disponible';
-        } catch (_) {
-          return 'No disponible';
-        } finally {
-          clearTimeout(t);
-        }
-      };
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (document.getElementById('xmasTrap').value.trim() !== '') return;
-
-        const data = validateForm();
-        if (!data) {
-          alertBox.className = 'xmas-alert error visible';
-          alertBox.textContent = 'Revisa los campos marcados antes de enviar tu registro.';
-          return;
-        }
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Registrando...';
-
-        try {
-          const ip = await getIp();
-          const rand = (window.crypto && window.crypto.getRandomValues)
-            ? Array.from(window.crypto.getRandomValues(new Uint8Array(3)), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase()
-            : Math.random().toString(36).substring(2, 8).toUpperCase();
-          const codigo = 'NAV-2026-' + rand;
-
-          const payload = {
-            action: 'navidad',
-            codigo: codigo,
-            fechaAgenda: data.fecha,
-            nombreCompleto: data.nombre,
-            tipoDocumento: data.tipoDoc,
-            numeroDocumento: data.numDoc,
-            telefono: data.telDigits,
-            correo: data.correo,
-            propuesta: data.propuesta,
-            consentimientoDatos: data.datosOk,
-            aceptaTerminos: data.termsOk,
-            consentimientoImagen: data.imgOk,
-            ip: ip,
-            userAgent: navigator.userAgent || '',
-            estado: 'Confirmado'
-          };
-
-          if (hasApiUrl()) {
-            const resp = await fetch(NAVIDAD_API_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(payload)
+          if (!hasApiUrl()) return;
+          try {
+            const res = await fetch(NAVIDAD_API_URL + '?action=navidad_cupos', {
+              referrerPolicy: 'no-referrer'
             });
-            const result = await resp.json();
-            if (result && result.ok === false) {
-              alertBox.className = 'xmas-alert error visible';
-              alertBox.textContent = result.message || 'No fue posible completar el registro.';
-              await refreshCupos();
-              return;
+            const data = await res.json();
+            if (data && data.ok) {
+              updateCupoBadge(data.maxCupos || 3, data.restantes);
+            }
+          } catch (_) {}
+        };
+
+        const looksLikeGibberish = (text) => {
+          const clean = String(text || '').trim();
+          if (!clean) return true;
+          if (/(.)\1{4,}/i.test(clean)) return true;
+          if (/([a-z]{2,})\1{2,}/i.test(clean)) return true;
+          const tokens = clean.toLowerCase().split(/\s+/).filter(Boolean);
+          for (const tok of tokens) {
+            const letters = tok.replace(/[^a-záéíóúñ]/gi, '');
+            if (letters.length >= 6 && !/[aeiouáéíóú]/i.test(letters)) return true;
+            if (letters.length >= 7) {
+              const vowels = (letters.match(/[aeiouáéíóú]/gi) || []).length;
+              if (vowels / letters.length < 0.2) return true;
             }
           }
+          return false;
+        };
 
-          saveLocal(payload);
-          await refreshCupos();
+        const clearErrors = () => {
+          ['errNombre', 'errDocumento', 'errTelefono', 'errCorreo', 'errFecha', 'errPropuesta', 'errConsents'].forEach((id) => {
+            document.getElementById(id).textContent = '';
+          });
+          ['xmasNombre', 'xmasDocumento', 'xmasTelefono', 'xmasCorreo', 'xmasFecha', 'xmasPropuesta'].forEach((id) => {
+            document.getElementById(id).classList.remove('xmas-input-invalid');
+          });
+          alertBox.className = 'xmas-alert';
+          alertBox.textContent = '';
+        };
 
-          const fechaLegible = FECHAS_LABEL[data.fecha];
-          alertBox.className = 'xmas-alert success visible';
-          alertBox.innerHTML =
-            '<strong>¡Registro completado! Código: ' + escapeHtml(codigo) + '</strong><br />' +
-            'Fecha seleccionada: ' + escapeHtml(fechaLegible) + '<br />' +
-            'Se abrirá WhatsApp al <strong>301 146 6458</strong> para confirmar los detalles de tu cupo.';
+        const setFieldError = (inputId, errId, msg) => {
+          const el = document.getElementById(inputId);
+          if (el) el.classList.add('xmas-input-invalid');
+          document.getElementById(errId).textContent = msg;
+        };
 
-          const waMsg =
-            'Hola Rodeo Studios, confirmo mi registro para la dinámica de Navidad:%0A%0A' +
-            '*Código:* ' + encodeURIComponent(codigo) + '%0A' +
-            '*Nombre:* ' + encodeURIComponent(data.nombre) + '%0A' +
-            '*Documento:* ' + encodeURIComponent(data.tipoDoc + ' ' + data.numDoc) + '%0A' +
-            '*WhatsApp:* ' + encodeURIComponent(data.telDigits) + '%0A' +
-            '*Correo:* ' + encodeURIComponent(data.correo) + '%0A' +
-            '*Fecha preferida:* ' + encodeURIComponent(fechaLegible) + '%0A' +
-            '*Idea / propuesta:* ' + encodeURIComponent(data.propuesta) + '%0A' +
-            '*Autorización imagen:* ' + encodeURIComponent(data.imgOk ? 'Sí' : 'No');
+        const validateForm = () => {
+          clearErrors();
+          let valid = true;
 
-          window.open('https://wa.me/' + RODEO_WA + '?text=' + waMsg, '_blank', 'noopener,noreferrer');
-          form.reset();
-        } catch (_) {
-          alertBox.className = 'xmas-alert error visible';
-          alertBox.textContent = 'Hubo un problema de conexión al registrar. Intenta de nuevo o escríbenos al WhatsApp 301 146 6458.';
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Confirmar participación y abrir WhatsApp';
-        }
+          const nombre = document.getElementById('xmasNombre').value.trim().replace(/\s+/g, ' ');
+          const words = nombre.split(' ').filter((w) => w.replace(/[^a-záéíóúñ]/gi, '').length >= 2);
+          if (nombre.length < 5 || words.length < 2 || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s'.-]+$/.test(nombre) || looksLikeGibberish(nombre)) {
+            setFieldError('xmasNombre', 'errNombre', 'Ingresa tu nombre y apellido reales (mínimo dos palabras, sin símbolos ni texto aleatorio).');
+            valid = false;
+          }
+
+          const tipoDoc = document.getElementById('xmasTipoDoc').value;
+          const numDoc = document.getElementById('xmasDocumento').value.trim();
+          if (!/^\d{5,15}$/.test(numDoc) || /^(\d)\1{4,}$/.test(numDoc)) {
+            setFieldError('xmasDocumento', 'errDocumento', 'Digita solo el número de documento (' + tipoDoc + '), entre 5 y 15 dígitos, sin puntos ni espacios.');
+            valid = false;
+          }
+
+          const telRaw = document.getElementById('xmasTelefono').value.trim();
+          const telDigits = telRaw.replace(/\D/g, '');
+          if (telDigits.length < 7 || telDigits.length > 15 || !/^[\d\s+\-()]+$/.test(telRaw) || /^(\d)\1{6,}$/.test(telDigits)) {
+            setFieldError('xmasTelefono', 'errTelefono', 'Ingresa un número de teléfono o WhatsApp válido.');
+            valid = false;
+          }
+
+          const correo = document.getElementById('xmasCorreo').value.trim();
+          const localPart = correo.split('@')[0] || '';
+          if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(correo) || looksLikeGibberish(localPart)) {
+            setFieldError('xmasCorreo', 'errCorreo', 'Ingresa un correo electrónico válido.');
+            valid = false;
+          }
+
+          const fecha = document.getElementById('xmasFecha').value;
+          if (!FECHAS_LABEL[fecha]) {
+            setFieldError('xmasFecha', 'errFecha', 'Selecciona una de las fechas habilitadas.');
+            valid = false;
+          }
+
+          const propuesta = document.getElementById('xmasPropuesta').value.trim();
+          const propWords = propuesta.split(/\s+/).filter((w) => w.replace(/[^a-záéíóúñ0-9]/gi, '').length >= 2);
+          if (propuesta.length < 20 || propWords.length < 4 || looksLikeGibberish(propuesta)) {
+            setFieldError('xmasPropuesta', 'errPropuesta', 'Describe con claridad tu idea o necesidad (mínimo 20 caracteres y al menos 4 palabras reales).');
+            valid = false;
+          }
+
+          const datosOk = document.getElementById('xmasConsentDatos').checked;
+          const termsOk = document.getElementById('xmasConsentTerminos').checked;
+          const imgOk = document.getElementById('xmasConsentImagen').checked;
+          if (!datosOk || !termsOk || !imgOk) {
+            document.getElementById('errConsents').textContent = 'Debes aceptar las tres autorizaciones obligatorias (tratamiento de datos, términos y condiciones, y uso de imagen).';
+            valid = false;
+          }
+
+          return valid ? { nombre, tipoDoc, numDoc, telDigits, correo, fecha, propuesta, datosOk, termsOk, imgOk } : null;
+        };
+
+        const isValidIp = (ip) => {
+          const s = String(ip || '').trim();
+          return /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/.test(s) || /^[0-9a-fA-F:]{3,45}$/.test(s);
+        };
+
+        const getIp = async () => {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 1400);
+          try {
+            const r = await fetch('https://api.ipify.org?format=json', {
+              signal: ctrl.signal,
+              referrerPolicy: 'no-referrer'
+            });
+            const j = await r.json();
+            return (j && isValidIp(j.ip)) ? String(j.ip).trim() : 'No disponible';
+          } catch (_) {
+            return 'No disponible';
+          } finally {
+            clearTimeout(t);
+          }
+        };
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (isSubmitting) return;
+          if (document.getElementById('xmasTrap').value.trim() !== '') return;
+
+          // Bloqueo anti-bot por envío instantáneo (< 2.5s desde apertura)
+          if (Date.now() - PAGE_OPENED_AT < 2500) return;
+
+          try {
+            const lastSubmit = Number(localStorage.getItem(COOLDOWN_KEY) || 0);
+            if (Date.now() - lastSubmit < 30000) {
+              alertBox.className = 'xmas-alert error visible';
+              alertBox.textContent = 'Por seguridad, espera 30 segundos antes de enviar otro registro.';
+              return;
+            }
+          } catch (_) {}
+
+          const data = validateForm();
+          if (!data) {
+            alertBox.className = 'xmas-alert error visible';
+            alertBox.textContent = 'Revisa los campos marcados antes de enviar tu registro.';
+            return;
+          }
+
+          const docHash = await sha256Hex(`${data.tipoDoc}:${data.numDoc}`);
+          if (docHash && loadLocal().some((r) => r.docHash === docHash && r.estado !== 'anulado')) {
+            alertBox.className = 'xmas-alert error visible';
+            alertBox.textContent = 'Ya existe un registro realizado desde este dispositivo con ese documento.';
+            return;
+          }
+
+          isSubmitting = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Registrando...';
+
+          try {
+            const ip = await getIp();
+            const rand = (window.crypto && window.crypto.getRandomValues)
+              ? Array.from(window.crypto.getRandomValues(new Uint8Array(3)), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase()
+              : Math.random().toString(36).substring(2, 8).toUpperCase();
+            const codigo = 'NAV-2026-' + rand;
+
+            const payload = {
+              action: 'navidad',
+              codigo: codigo,
+              fechaAgenda: data.fecha,
+              nombreCompleto: sanitizeForSheet(data.nombre, 100),
+              tipoDocumento: sanitizeForSheet(data.tipoDoc, 20),
+              numeroDocumento: sanitizeForSheet(data.numDoc, 20),
+              telefono: sanitizeForSheet(data.telDigits, 20),
+              correo: sanitizeForSheet(data.correo, 120),
+              propuesta: sanitizeForSheet(data.propuesta, 500),
+              consentimientoDatos: data.datosOk,
+              aceptaTerminos: data.termsOk,
+              consentimientoImagen: data.imgOk,
+              ip: ip,
+              userAgent: sanitizeForSheet(navigator.userAgent || '', 260),
+              estado: 'Confirmado'
+            };
+
+            if (hasApiUrl()) {
+              const resp = await fetch(NAVIDAD_API_URL, {
+                method: 'POST',
+                referrerPolicy: 'no-referrer',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+              });
+              const result = await resp.json();
+              if (result && result.ok === false) {
+                alertBox.className = 'xmas-alert error visible';
+                alertBox.textContent = String(result.message || 'No fue posible completar el registro.');
+                await refreshCupos();
+                return;
+              }
+            }
+
+            try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch (_) {}
+            saveLocalSummary({ codigo, docHash, estado: 'Confirmado', timestampIso: new Date().toISOString() });
+            await refreshCupos();
+
+            const fechaLegible = FECHAS_LABEL[data.fecha];
+            alertBox.className = 'xmas-alert success visible';
+            alertBox.innerHTML =
+              '<strong>¡Registro completado! Código: ' + escapeHtml(codigo) + '</strong><br />' +
+              'Fecha seleccionada: ' + escapeHtml(fechaLegible) + '<br />' +
+              'Se abrirá WhatsApp al <strong>301 146 6458</strong> para confirmar los detalles de tu cupo.';
+
+            const waMsg =
+              'Hola Rodeo Studios, confirmo mi registro para la dinámica de Navidad:%0A%0A' +
+              '*Código:* ' + encodeURIComponent(codigo) + '%0A' +
+              '*Nombre:* ' + encodeURIComponent(data.nombre) + '%0A' +
+              '*Documento:* ' + encodeURIComponent(data.tipoDoc + ' ' + data.numDoc) + '%0A' +
+              '*WhatsApp:* ' + encodeURIComponent(data.telDigits) + '%0A' +
+              '*Correo:* ' + encodeURIComponent(data.correo) + '%0A' +
+              '*Fecha preferida:* ' + encodeURIComponent(fechaLegible) + '%0A' +
+              '*Idea / propuesta:* ' + encodeURIComponent(data.propuesta) + '%0A' +
+              '*Autorización imagen:* ' + encodeURIComponent(data.imgOk ? 'Sí' : 'No');
+
+            window.open('https://wa.me/' + RODEO_WA + '?text=' + waMsg, '_blank', 'noopener,noreferrer');
+            form.reset();
+          } catch (_) {
+            alertBox.className = 'xmas-alert error visible';
+            alertBox.textContent = 'Hubo un problema de conexión al registrar. Intenta de nuevo o escríbenos al WhatsApp 301 146 6458.';
+          } finally {
+            isSubmitting = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Confirmar participación y abrir WhatsApp';
+          }
+        });
+
+        refreshCupos();
       });
-
-      refreshCupos();
-    });
+    })();
   </script>
 </body>
 </html>

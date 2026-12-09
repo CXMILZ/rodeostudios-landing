@@ -14,6 +14,9 @@
   <meta name="geo.placename" content="Acacías, Meta, Colombia" />
   <meta name="geo.position" content="3.9869;-73.7579" />
   <meta name="ICBM" content="3.9869, -73.7579" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://rodeo-ai-brain.somosrodeostudios.workers.dev https://api.ipify.org; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
   <link rel="canonical" href="https://rodeo.lat/produccion-audiovisual-acacias.html" />
 
   <!-- Open Graph / WhatsApp / Facebook -->
@@ -388,7 +391,7 @@
       <button type="button" class="ai-chip">¿Cómo cotizo un evento?</button>
     </div>
     <form id="aiForm" class="ai-input-row">
-      <input id="aiInput" type="text" placeholder="Escribe tu consulta..." autocomplete="off" />
+      <input id="aiInput" type="text" maxlength="400" placeholder="Escribe tu consulta..." autocomplete="off" />
       <button type="submit">Enviar</button>
     </form>
   </aside>
@@ -438,6 +441,6 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

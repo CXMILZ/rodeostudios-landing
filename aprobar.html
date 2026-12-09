@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
   <title>Aprobación de Cotización — Rodeo Studios</title>
   <style>
     :root {
@@ -210,9 +213,17 @@
       color: #a7f3d0;
       overflow-wrap: anywhere;
     }
+    .err-banner {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: #fca5a5;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
     .hidden { display: none; }
 
-    /* Ajuste compacto en celulares muy angostos */
     @media (max-width: 480px) {
       th, td { padding: 8px 6px; font-size: 0.8rem; }
       th { font-size: 0.72rem; }
@@ -226,7 +237,7 @@
     <div id="quoteCard" class="card hidden">
       <div class="header">
         <div class="header-brand">
-          <img src="assets/logo-rodeo.png" alt="Rodeo Studios" class="logo-img" onerror="this.style.display='none'" />
+          <img id="brandLogo" src="assets/logo-rodeo.png" alt="Rodeo Studios" class="logo-img" />
           <div>
             <strong>RODEO STUDIOS</strong>
             <div style="font-size:0.78rem; color:var(--muted);">Aprobación formal de propuesta comercial</div>
@@ -269,127 +280,195 @@
 
       <div id="alreadyApprovedBox" class="ok-banner hidden"></div>
 
-      <div id="approveFormBox">
-        <label for="signerName">Nombre completo de quien aprueba</label>
-        <input type="text" id="signerName" placeholder="Nombre y apellidos" />
+      <form id="approveFormBox" novalidate>
+        <label for="signerName">Nombre completo de quien aprueba *</label>
+        <input type="text" id="signerName" maxlength="120" autocomplete="name" placeholder="Nombre y apellidos" required />
 
-        <label for="signerDoc">Cédula de Ciudadanía o NIT</label>
-        <input type="text" id="signerDoc" placeholder="Número de documento" />
+        <label for="signerDoc">Cédula de Ciudadanía o NIT *</label>
+        <input type="text" id="signerDoc" maxlength="30" autocomplete="off" placeholder="Número de documento" required />
 
-        <label class="check-row">
+        <label class="check-row" for="acceptTerms">
           <input type="checkbox" id="acceptTerms" />
           <span>
-            Confirmo que he leído y acepto los <a href="terminos.html" target="_blank">Términos y Condiciones Generales de Rodeo Studios</a>, el alcance técnico, los tiempos de entrega y el esquema de pagos de esta cotización.
+            Confirmo que he leído y acepto los <a href="terminos.html" target="_blank" rel="noopener noreferrer">Términos y Condiciones Generales de Rodeo Studios</a>, el alcance técnico, los tiempos de entrega y el esquema de pagos de esta cotización.
           </span>
         </label>
 
-        <button id="btnApprove" class="btn" onclick="submitApproval()">Aprobar Cotización Formalmente</button>
-      </div>
+        <div id="approveErrorBox" class="err-banner hidden" role="alert"></div>
+
+        <button id="btnApprove" type="submit" class="btn">Aprobar Cotización Formalmente</button>
+      </form>
     </div>
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynleRv1CXxiwHJDUXz29hmFqjY_RFmlxp3Bd22Y90zHMyiN0bIzI2edQGn9Uo2_5hx/exec";
-    const quoteToken = new URLSearchParams(window.location.search).get("quoteToken") || "";
-
-    function fmtCOP(n) {
-      return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(Math.round(n || 0));
-    }
-
-    async function init() {
-      const load = document.getElementById("loadingBox");
-      if (!quoteToken) {
-        load.textContent = "Enlace inválido: falta el código de cotización.";
-        return;
+    (() => {
+      if (window.top !== window.self) {
+        try { window.top.location = window.self.location; } catch (_) { document.documentElement.style.display = 'none'; }
       }
-      try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?quoteToken=${encodeURIComponent(quoteToken)}`);
-        const data = await res.json();
-        if (!data.ok || !data.quote) {
-          load.textContent = "No se encontró esta cotización o el enlace ya no está disponible.";
+
+      const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynleRv1CXxiwHJDUXz29hmFqjY_RFmlxp3Bd22Y90zHMyiN0bIzI2edQGn9Uo2_5hx/exec";
+      const rawToken = new URLSearchParams(window.location.search).get("quoteToken") || "";
+      const quoteToken = /^[a-zA-Z0-9_-]{8,128}$/.test(rawToken) ? rawToken : "";
+
+      if (rawToken && window.history && window.history.replaceState) {
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        } catch (_) {}
+      }
+
+      const brandLogo = document.getElementById("brandLogo");
+      if (brandLogo) {
+        brandLogo.addEventListener("error", () => { brandLogo.style.display = "none"; });
+      }
+
+      const escapeHtml = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const sanitizeForSheet = (v, maxLen = 140) => {
+        const s = String(v ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
+        return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      };
+
+      const showError = (msg) => {
+        const box = document.getElementById("approveErrorBox");
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      };
+
+      const clearError = () => {
+        const box = document.getElementById("approveErrorBox");
+        box.textContent = "";
+        box.classList.add("hidden");
+      };
+
+      let isSubmitting = false;
+
+      function fmtCOP(n) {
+        return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0));
+      }
+
+      async function init() {
+        const load = document.getElementById("loadingBox");
+        if (!quoteToken) {
+          load.textContent = "Enlace inválido o código de cotización con formato incorrecto.";
           return;
         }
-        const q = data.quote;
-        load.classList.add("hidden");
-        document.getElementById("quoteCard").classList.remove("hidden");
+        try {
+          const res = await fetch(`${APPS_SCRIPT_URL}?quoteToken=${encodeURIComponent(quoteToken)}`, {
+            referrerPolicy: "no-referrer"
+          });
+          const data = await res.json();
+          if (!data || !data.ok || !data.quote) {
+            load.textContent = "No se encontró esta cotización o el enlace ya no está disponible.";
+            return;
+          }
+          const q = data.quote;
+          load.classList.add("hidden");
+          document.getElementById("quoteCard").classList.remove("hidden");
 
-        document.getElementById("qBadge").textContent = `${q.codigoVersion} · ${q.estado}`;
-        document.getElementById("qClient").textContent = q.clienteMarca ? `${q.clienteNombre} (${q.clienteMarca})` : q.clienteNombre;
-        document.getElementById("qCity").textContent = `Ciudad: ${q.ciudad || "Colombia"} · Vigencia: ${q.vigenciaDias} días`;
-        document.getElementById("qProject").textContent = q.proyecto || "Proyecto creativo";
-        document.getElementById("qDelivery").textContent = `Entrega estimada: ${q.entregaEstimada} · ${q.rondasCambios} ronda(s) de cambios`;
-        document.getElementById("qTotal").textContent = fmtCOP(q.total);
+          document.getElementById("qBadge").textContent = `${String(q.codigoVersion || "COT")} · ${String(q.estado || "")}`;
+          document.getElementById("qClient").textContent = q.clienteMarca ? `${q.clienteNombre} (${q.clienteMarca})` : String(q.clienteNombre || "");
+          document.getElementById("qCity").textContent = `Ciudad: ${q.ciudad || "Colombia"} · Vigencia: ${Number(q.vigenciaDias) || 7} días`;
+          document.getElementById("qProject").textContent = String(q.proyecto || "Proyecto creativo");
+          document.getElementById("qDelivery").textContent = `Entrega estimada: ${q.entregaEstimada || ""} · ${Number(q.rondasCambios) || 0} ronda(s) de cambios`;
+          document.getElementById("qTotal").textContent = fmtCOP(q.total);
 
-        document.getElementById("signerName").value = q.clienteNombre || "";
-        document.getElementById("signerDoc").value = q.clienteDoc || "";
+          document.getElementById("signerName").value = String(q.clienteNombre || "");
+          document.getElementById("signerDoc").value = String(q.clienteDoc || "");
 
-        document.getElementById("qItems").innerHTML = (q.items || []).map(it => `
-          <tr>
-            <td><strong>${it.name || ""}</strong><div style="font-size:0.78rem; color:#9aa8a1;">${it.desc || ""}</div></td>
-            <td class="center">${it.qty || 1}</td>
-            <td class="right">${fmtCOP(it.price)}</td>
-            <td class="right"><strong>${fmtCOP((it.qty || 1) * (it.price || 0))}</strong></td>
-          </tr>
-        `).join("");
+          document.getElementById("qItems").innerHTML = (Array.isArray(q.items) ? q.items : []).map(it => {
+            const qty = Math.max(0, Number(it.qty) || 1);
+            const price = Math.max(0, Number(it.price) || 0);
+            return `
+              <tr>
+                <td><strong>${escapeHtml(it.name || "")}</strong><div style="font-size:0.78rem; color:#9aa8a1;">${escapeHtml(it.desc || "")}</div></td>
+                <td class="center">${qty}</td>
+                <td class="right">${fmtCOP(price)}</td>
+                <td class="right"><strong>${fmtCOP(qty * price)}</strong></td>
+              </tr>
+            `;
+          }).join("");
 
-        if (q.estado === "Aprobada" || q.aprobadaFecha) {
+          if (q.estado === "Aprobada" || q.aprobadaFecha) {
+            document.getElementById("approveFormBox").classList.add("hidden");
+            const okBox = document.getElementById("alreadyApprovedBox");
+            const fechaSafe = q.aprobadaFecha ? ` el ${escapeHtml(q.aprobadaFecha)}` : "";
+            okBox.innerHTML = `<strong>Cotización aprobada</strong><br/>Esta cotización (${escapeHtml(q.codigoVersion || "")}) ya cuenta con aceptación registrada${fechaSafe}.`;
+            okBox.classList.remove("hidden");
+          }
+        } catch (e) {
+          load.textContent = "Error cargando la cotización: " + String(e && e.message ? e.message : "Error de red");
+        }
+      }
+
+      document.getElementById("approveFormBox").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        clearError();
+
+        const nombre = document.getElementById("signerName").value.trim().replace(/\s+/g, " ");
+        const doc = document.getElementById("signerDoc").value.trim();
+        const accepted = document.getElementById("acceptTerms").checked;
+
+        if (nombre.length < 4 || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s'.-]+$/.test(nombre)) {
+          showError("Por favor escribe tu nombre y apellidos reales.");
+          return;
+        }
+        if (!/^[a-zA-Z0-9.\-]{5,25}$/.test(doc)) {
+          showError("Por favor escribe un número de documento o NIT válido.");
+          return;
+        }
+        if (!accepted) {
+          showError("Debes marcar la casilla de aceptación de los Términos y Condiciones.");
+          return;
+        }
+
+        const btn = document.getElementById("btnApprove");
+        isSubmitting = true;
+        btn.disabled = true;
+        btn.textContent = "Registrando aprobación...";
+
+        try {
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            referrerPolicy: "no-referrer",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "approve_quote_by_token",
+              token: quoteToken,
+              nombreAceptante: sanitizeForSheet(nombre, 120),
+              documentoAceptante: sanitizeForSheet(doc, 30)
+            })
+          });
+          const out = await res.json();
+          if (!out || !out.ok) {
+            showError((out && out.error) ? String(out.error) : "No se pudo registrar la aprobación.");
+            isSubmitting = false;
+            btn.disabled = false;
+            btn.textContent = "Aprobar Cotización Formalmente";
+            return;
+          }
           document.getElementById("approveFormBox").classList.add("hidden");
           const okBox = document.getElementById("alreadyApprovedBox");
-          okBox.innerHTML = `<strong>Cotización aprobada</strong><br/>Esta cotización (${q.codigoVersion}) ya cuenta con aceptación registrada${q.aprobadaFecha ? " el " + q.aprobadaFecha : ""}.`;
+          okBox.innerHTML =
+            `<strong>¡Cotización ${escapeHtml(out.codigoVersion || "")} aprobada con éxito!</strong><br/>` +
+            `Registrado a nombre de <strong>${escapeHtml(nombre)}</strong> (${escapeHtml(doc)}) el ${escapeHtml(out.fechaAprobacion || "")}.`;
           okBox.classList.remove("hidden");
-        }
-      } catch (e) {
-        load.textContent = "Error cargando la cotización: " + e.message;
-      }
-    }
-
-    async function submitApproval() {
-      const nombre = document.getElementById("signerName").value.trim();
-      const doc = document.getElementById("signerDoc").value.trim();
-      const accepted = document.getElementById("acceptTerms").checked;
-      if (!nombre || !doc) {
-        alert("Por favor escribe tu nombre completo y documento/NIT.");
-        return;
-      }
-      if (!accepted) {
-        alert("Debes marcar la casilla de aceptación de los Términos y Condiciones.");
-        return;
-      }
-
-      const btn = document.getElementById("btnApprove");
-      btn.disabled = true;
-      btn.textContent = "Registrando aprobación...";
-
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "approve_quote_by_token",
-            token: quoteToken,
-            nombreAceptante: nombre,
-            documentoAceptante: doc
-          })
-        });
-        const out = await res.json();
-        if (!out.ok) {
-          alert(out.error || "No se pudo registrar la aprobación.");
+        } catch (err) {
+          showError("Error de conexión: " + String(err && err.message ? err.message : "Intenta nuevamente"));
+          isSubmitting = false;
           btn.disabled = false;
           btn.textContent = "Aprobar Cotización Formalmente";
-          return;
         }
-        document.getElementById("approveFormBox").classList.add("hidden");
-        const okBox = document.getElementById("alreadyApprovedBox");
-        okBox.innerHTML = `<strong>¡Cotización ${out.codigoVersion} aprobada con éxito!</strong><br/>Registrado a nombre de <strong>${nombre}</strong> (${doc}) el ${out.fechaAprobacion}.`;
-        okBox.classList.remove("hidden");
-      } catch (e) {
-        alert("Error de conexión: " + e.message);
-        btn.disabled = false;
-        btn.textContent = "Aprobar Cotización Formalmente";
-      }
-    }
+      });
 
-    init();
+      init();
+    })();
   </script>
 </body>
 </html>

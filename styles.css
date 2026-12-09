@@ -41,6 +41,11 @@ body {
   position: relative;
 }
 
+iframe {
+  border: 0;
+  max-width: 100%;
+}
+
 .ambient-canvas {
   display: none;
 }
@@ -1401,6 +1406,7 @@ body.is-home .site-header:not(.scrolled) .desktop-nav a {
 .quote-tray-text {
   font-size: 0.88rem;
   color: var(--text-main);
+  overflow-wrap: anywhere;
 }
 
 .quote-tray-sub {
@@ -1408,6 +1414,7 @@ body.is-home .site-header:not(.scrolled) .desktop-nav a {
   font-size: 0.78rem;
   color: var(--text-secondary);
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 
 .quote-tray-actions {
@@ -1525,6 +1532,7 @@ body.is-home .site-header:not(.scrolled) .desktop-nav a {
   color: #fca5a5;
   border: 1px solid rgba(239, 68, 68, 0.35);
   font-size: 0.86rem;
+  overflow-wrap: anywhere;
 }
 
 .form-error-msg.visible {
@@ -1680,6 +1688,7 @@ body.is-home .site-header:not(.scrolled) .desktop-nav a {
   line-height: 1.62;
   color: var(--text-secondary);
   display: none;
+  overflow-wrap: anywhere;
 }
 
 .faq-item.open .faq-answer {
@@ -1823,6 +1832,8 @@ body.is-home .site-header:not(.scrolled) .desktop-nav a {
   padding: 11px 14px;
   border-radius: 16px;
   max-width: 88%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ai-msg.bot {
