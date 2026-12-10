@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/logo-rodeo-dark.png" />
   <title>Cotizador y Proyectos Rodeo Studios — Milo</title>
   <style>
     :root {
@@ -232,6 +236,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
@@ -299,6 +304,7 @@
       margin-bottom: 16px;
       font-size: 0.85rem;
       animation: drivePop 0.25s ease-out;
+      overflow-wrap: anywhere;
     }
     .close-banner-btn {
       position: absolute;
@@ -357,6 +363,7 @@
       margin-top: 6px;
       font-size: 0.8rem;
       flex-wrap: wrap;
+      overflow-wrap: anywhere;
     }
 
     /* Historial / Editar Cotizaciones */
@@ -371,6 +378,7 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+      overflow-wrap: anywhere;
     }
     .history-item.ver-newer {
       border-color: rgba(16, 185, 129, 0.55);
@@ -439,6 +447,7 @@
       padding: 12px;
       margin-bottom: 9px;
       cursor: pointer;
+      overflow-wrap: anywhere;
     }
     .proj-card-mini.selected {
       border-color: var(--emerald);
@@ -459,6 +468,7 @@
       border-radius: 10px;
       padding: 9px 11px;
       font-size: 0.8rem;
+      overflow-wrap: anywhere;
     }
     .round-log-item {
       background: var(--surface-2);
@@ -467,6 +477,7 @@
       border-radius: 8px;
       margin-bottom: 8px;
       font-size: 0.82rem;
+      overflow-wrap: anywhere;
     }
     .round-log-item.extra { border-left-color: var(--amber); }
 
@@ -665,7 +676,7 @@
     </div>
     <h1>Panel de Cotizaciones y Proyectos</h1>
     <p>Ingresa tu clave de acceso para gestionar cotizaciones, clientes y producción.</p>
-    <input type="password" id="pinInput" placeholder="Clave de acceso" style="margin-bottom: 12px;" onkeydown="if(event.key==='Enter') unlockPanel()" />
+    <input type="password" id="pinInput" autocomplete="current-password" placeholder="Clave de acceso" style="margin-bottom: 12px;" onkeydown="if(event.key==='Enter') unlockPanel()" />
     <button id="btnUnlock" class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="unlockPanel()">Entrar</button>
     <p id="pinError" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px;"></p>
   </div>
@@ -683,6 +694,7 @@
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <button class="btn btn-secondary" onclick="exportCurrentPdf()">Imprimir / PDF Actual</button>
         <button id="btnSaveAll" class="btn btn-primary" onclick="sendToBackend()">Guardar Cotización en BD y Drive</button>
+        <button class="btn btn-secondary" onclick="lockSession('Sesión bloqueada manualmente.')" title="Bloquear panel y limpiar memoria">🔒 Bloquear</button>
       </div>
     </div>
 
@@ -748,7 +760,7 @@
           <div class="form-grid">
             <div>
               <label>Código base de cotización</label>
-              <input type="text" id="quoteCode" value="COT-2026-001" oninput="renderAll()" />
+              <input type="text" id="quoteCode" maxlength="40" value="COT-2026-001" oninput="renderAll()" />
             </div>
             <div>
               <label>Versión</label>
@@ -771,7 +783,7 @@
             </div>
             <div>
               <label>Vigencia (días calendario)</label>
-              <input type="number" id="validityDays" value="7" min="1" oninput="renderAll()" />
+              <input type="number" id="validityDays" value="7" min="1" max="365" oninput="renderAll()" />
             </div>
           </div>
         </div>
@@ -792,27 +804,27 @@
           <div class="form-grid">
             <div>
               <label>Nombre del cliente</label>
-              <input type="text" id="clientName" placeholder="Nombre o NN" oninput="renderAll()" />
+              <input type="text" id="clientName" maxlength="120" placeholder="Nombre o NN" oninput="renderAll()" />
             </div>
             <div>
               <label>Marca o empresa</label>
-              <input type="text" id="clientBrand" placeholder="Marca / negocio" oninput="renderAll()" />
+              <input type="text" id="clientBrand" maxlength="120" placeholder="Marca / negocio" oninput="renderAll()" />
             </div>
             <div>
               <label>Documento / NIT</label>
-              <input type="text" id="clientDoc" placeholder="CC, NIT o NN" oninput="renderAll()" />
+              <input type="text" id="clientDoc" maxlength="40" placeholder="CC, NIT o NN" oninput="renderAll()" />
             </div>
             <div>
               <label>WhatsApp / Teléfono</label>
-              <input type="text" id="clientPhone" placeholder="3XX XXX XXXX" oninput="renderAll()" />
+              <input type="text" id="clientPhone" maxlength="40" placeholder="3XX XXX XXXX" oninput="renderAll()" />
             </div>
             <div>
               <label>Correo electrónico</label>
-              <input type="email" id="clientEmail" placeholder="correo@ejemplo.com" oninput="renderAll()" />
+              <input type="email" id="clientEmail" maxlength="140" placeholder="correo@ejemplo.com" oninput="renderAll()" />
             </div>
             <div>
               <label>Ciudad</label>
-              <input type="text" id="projectCity" value="Acacías, Meta" oninput="renderAll()" />
+              <input type="text" id="projectCity" maxlength="90" value="Acacías, Meta" oninput="renderAll()" />
             </div>
           </div>
         </div>
@@ -822,15 +834,15 @@
           <div class="form-grid">
             <div>
               <label>Nombre del proyecto</label>
-              <input type="text" id="projectName" placeholder="Ej. Aftermovie y Foto" oninput="renderAll()" />
+              <input type="text" id="projectName" maxlength="160" placeholder="Ej. Aftermovie y Foto" oninput="renderAll()" />
             </div>
             <div>
               <label>Tiempo estimado de entrega</label>
-              <input type="text" id="deliveryTime" value="3 a 5 días hábiles" oninput="renderAll()" />
+              <input type="text" id="deliveryTime" maxlength="100" value="3 a 5 días hábiles" oninput="renderAll()" />
             </div>
             <div style="grid-column: span 2;">
               <label>Rondas de cambios incluidas</label>
-              <input type="number" id="changeRounds" value="2" min="0" oninput="renderAll()" />
+              <input type="number" id="changeRounds" value="2" min="0" max="50" oninput="renderAll()" />
             </div>
           </div>
         </div>
@@ -879,7 +891,7 @@
               </div>
               <div>
                 <label>Referencia de comprobante</label>
-                <input type="text" id="paymentRef" placeholder="Ej. Comprobante #8492" oninput="renderAll()" />
+                <input type="text" id="paymentRef" maxlength="100" placeholder="Ej. Comprobante #8492" oninput="renderAll()" />
               </div>
             </div>
 
@@ -1101,7 +1113,13 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjI7kSwyBRDIZy2P3eYZnZtpDvJtyeM_03LmllFGbt0dWaK5T1AIH3P1ZqmIDJOd8d/exec";
+    // Protección Anti-Clickjacking (impide embeber este panel en iframes externos)
+    if (window.top !== window.self) {
+      try { window.top.location = window.self.location; } catch (_) { document.documentElement.style.display = 'none'; }
+    }
+
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWUTKhjqvvHHXX0hjK0rjPSswPERe5hTIhVqJ8xytX88qeSn9NG1pI9VvzbMrgwsu9/exec";
+    const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // Bloqueo automático tras 15 minutos sin actividad
 
     const CATALOGO_RODEO = [
       { label: "Fotografía de 15 años", name: "Fotografía de 15 años", desc: "Cobertura fotográfica de celebración de 15 años y edición de selección final", floor: 250000, price: 420000 },
@@ -1140,6 +1158,70 @@
     ];
     let activeDoc = "quote";
 
+    // Seguridad: almacén en memoria para textos dinámicos y control de sesión
+    const WA_STORE = new Map();
+    let failedPinAttempts = 0;
+    let lockUntilTs = 0;
+    let idleTimer = null;
+
+    function sanitizeForSheet(str, maxLen = 500) {
+      const cleaned = String(str ?? "")
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+        .trim()
+        .slice(0, maxLen);
+      return /^[=+\-@\t\r]/.test(cleaned) ? `'${cleaned}` : cleaned;
+    }
+
+    function isSafeHttpUrl(rawUrl) {
+      if (!rawUrl) return false;
+      try {
+        const u = new URL(String(rawUrl));
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function copyFromStore(key, btnEl) {
+      const txt = WA_STORE.get(key) || "";
+      if (!txt) return;
+      copyText(txt, btnEl);
+    }
+
+    function lockSession(reasonMsg = "") {
+      verifiedPin = "";
+      savedClients = [];
+      savedQuotes = [];
+      savedDocs = [];
+      savedProjects = [];
+      selectedProjectId = "";
+      WA_STORE.clear();
+      if (idleTimer) clearTimeout(idleTimer);
+
+      document.getElementById("historyList").innerHTML = "";
+      document.getElementById("projectsListContainer").innerHTML = "";
+      document.getElementById("projectDetailContainer").innerHTML = "";
+      document.getElementById("pinInput").value = "";
+
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+      if (reasonMsg) {
+        document.getElementById("pinError").textContent = reasonMsg;
+      }
+    }
+
+    function resetIdleTimer() {
+      if (!verifiedPin) return;
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        lockSession("Sesión bloqueada automáticamente tras 15 minutos de inactividad.");
+      }, IDLE_TIMEOUT_MS);
+    }
+
+    ["mousemove", "keydown", "pointerdown", "scroll"].forEach((evt) => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+
     function getBaseOrigin() {
       return window.location.origin.startsWith("http")
         ? window.location.origin
@@ -1156,6 +1238,7 @@
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
+          referrerPolicy: "no-referrer",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload),
           signal: controller.signal
@@ -1392,15 +1475,17 @@
         (p.abono2Estado !== "CONFIRMADO" ? Number(p.abono2Monto || 0) : 0);
 
       const docsStatusHtml = relatedDocs.length
-        ? relatedDocs.map(d => {
-            const signUrl = `${baseOrigin}/firmar.html?docToken=${d.token}`;
+        ? relatedDocs.map((d, idx) => {
+            const signUrl = `${baseOrigin}/firmar.html?docToken=${encodeURIComponent(d.token || "")}`;
+            const signKey = `doc_link_${p.idProyecto}_${idx}`;
+            WA_STORE.set(signKey, signUrl);
             const isSigned = d.estado === "Firmado";
             return `
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:5px; font-size:0.77rem;">
                 <span>${isSigned ? "✅" : "⏳"} ${escapeHtml(d.titulo)}</span>
                 ${isSigned
-                  ? (d.pdfUrl ? `<a href="${d.pdfUrl}" target="_blank" style="color:#6ee7b7;">Ver PDF ↗</a>` : `<span style="color:#6ee7b7;">Firmado</span>`)
-                  : `<button class="btn btn-secondary btn-xs" onclick="copyText('${signUrl}', this)">Copiar link</button>`
+                  ? (isSafeHttpUrl(d.pdfUrl) ? `<a href="${escapeHtml(d.pdfUrl)}" target="_blank" rel="noopener noreferrer" style="color:#6ee7b7;">Ver PDF ↗</a>` : `<span style="color:#6ee7b7;">Firmado</span>`)
+                  : `<button class="btn btn-secondary btn-xs" onclick="copyFromStore('${signKey}', this)">Copiar link</button>`
                 }
               </div>
             `;
@@ -1438,6 +1523,11 @@
         `Para ejecutar esta ronda adicional de ajustes (valor: ${fmtCOP(suggestedExtraCost)}), el excedente se sumará al saldo final del proyecto (nuevo total: ${fmtCOP(p.valorTotalActual + suggestedExtraCost)}). ` +
         `Confírmame por este medio para proceder de una vez.`;
 
+      const closureKey = `wa_close_${p.idProyecto}`;
+      const extraKey = `wa_extra_${p.idProyecto}`;
+      WA_STORE.set(closureKey, waClosureMsg);
+      WA_STORE.set(extraKey, waExtraRoundMsg);
+
       box.innerHTML = `
         <h2>
           <span>${escapeHtml(p.codigoVersion)} — ${escapeHtml(p.proyecto)}</span>
@@ -1447,7 +1537,7 @@
         <div style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
           Cliente: <strong style="color:var(--text);">${escapeHtml(p.clienteNombre)}${p.clienteMarca ? " (" + escapeHtml(p.clienteMarca) + ")" : ""}</strong> ·
           Entrega estimada: <strong style="color:var(--text);">${escapeHtml(p.entregaEstimada)}</strong>
-          ${p.folderUrl ? ` · <a href="${p.folderUrl}" target="_blank" style="color:#6ee7b7; font-weight:700;">Abrir carpeta Drive ↗</a>` : ""}
+          ${isSafeHttpUrl(p.folderUrl) ? ` · <a href="${escapeHtml(p.folderUrl)}" target="_blank" rel="noopener noreferrer" style="color:#6ee7b7; font-weight:700;">Abrir carpeta Drive ↗</a>` : ""}
         </div>
 
         <!-- 1. SEMÁFORO PRE-INICIO Y DOCUMENTOS -->
@@ -1464,11 +1554,11 @@
           <div class="sem-item">
             <strong style="color:#6ee7b7;">Checklist Operativo</strong>
             <label style="display:flex; align-items:center; gap:7px; margin-top:6px; cursor:pointer; color:var(--text);">
-              <input type="checkbox" style="width:auto;" ${p.checkInsumos ? "checked" : ""} onchange="runProjectAction('${p.idProyecto}', 'update_meta', { checkInsumos: this.checked })" />
+              <input type="checkbox" style="width:auto;" ${p.checkInsumos ? "checked" : ""} onchange="runProjectAction('${escapeHtml(p.idProyecto)}', 'update_meta', { checkInsumos: this.checked })" />
               Insumos / brief del cliente recibidos
             </label>
             <label style="display:flex; align-items:center; gap:7px; margin-top:4px; cursor:pointer; color:var(--text);">
-              <input type="checkbox" style="width:auto;" ${p.checkPermisos ? "checked" : ""} onchange="runProjectAction('${p.idProyecto}', 'update_meta', { checkPermisos: this.checked })" />
+              <input type="checkbox" style="width:auto;" ${p.checkPermisos ? "checked" : ""} onchange="runProjectAction('${escapeHtml(p.idProyecto)}', 'update_meta', { checkPermisos: this.checked })" />
               Permisos / autorizaciones verificados
             </label>
           </div>
@@ -1495,19 +1585,19 @@
 
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             ${p.estado === "Listo para iniciar"
-              ? `<button class="btn btn-primary" onclick="handleStartProject('${p.idProyecto}')">▶ Iniciar Proyecto Ahora</button>`
+              ? `<button class="btn btn-primary" onclick="handleStartProject('${escapeHtml(p.idProyecto)}')">▶ Iniciar Proyecto Ahora</button>`
               : ""}
             ${["En ejecución", "En revisión / Cambios"].includes(p.estado)
-              ? `<button class="btn btn-amber" onclick="handlePauseProject('${p.idProyecto}')">⏸ Pausar (Esperando cliente)</button>`
+              ? `<button class="btn btn-amber" onclick="handlePauseProject('${escapeHtml(p.idProyecto)}')">⏸ Pausar (Esperando cliente)</button>`
               : ""}
             ${p.estado === "Pausado / Esperando cliente"
-              ? `<button class="btn btn-primary" onclick="runProjectAction('${p.idProyecto}', 'resume', {})">▶ Reanudar Proyecto</button>`
+              ? `<button class="btn btn-primary" onclick="runProjectAction('${escapeHtml(p.idProyecto)}', 'resume', {})">▶ Reanudar Proyecto</button>`
               : ""}
             ${p.estado !== "Terminado / Entregado"
-              ? `<button class="btn btn-secondary" onclick="handleFinishProject('${p.idProyecto}')">🏁 Finalizar Proyecto y Generar Acta</button>`
+              ? `<button class="btn btn-secondary" onclick="handleFinishProject('${escapeHtml(p.idProyecto)}')">🏁 Finalizar Proyecto y Generar Acta</button>`
               : ""}
-            ${p.pdfActaCierreUrl
-              ? `<a href="${p.pdfActaCierreUrl}" target="_blank" class="btn btn-primary">📄 Abrir Acta de Cierre PDF ↗</a>`
+            ${isSafeHttpUrl(p.pdfActaCierreUrl)
+              ? `<a href="${escapeHtml(p.pdfActaCierreUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">📄 Abrir Acta de Cierre PDF ↗</a>`
               : ""}
           </div>
         </div>
@@ -1525,14 +1615,14 @@
 
           <div style="margin-top:10px; border-top:1px solid var(--border-subtle); padding-top:10px;">
             <label>Registrar solicitud de cambios del cliente</label>
-            <textarea id="roundDetailInput" rows="2" placeholder="Ej. Ajustar color en escena 2, recortar 4 segundos al inicio y cambiar texto final..."></textarea>
+            <textarea id="roundDetailInput" maxlength="1000" rows="2" placeholder="Ej. Ajustar color en escena 2, recortar 4 segundos al inicio y cambiar texto final..."></textarea>
 
             ${rondasDisp > 0 ? `
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-                <button class="btn btn-primary" onclick="submitRound('${p.idProyecto}', 'included', 0)">
+                <button class="btn btn-primary" onclick="submitRound('${escapeHtml(p.idProyecto)}', 'included', 0)">
                   + Registrar Ronda Incluida (Quedarán ${rondasDisp - 1})
                 </button>
-                <button class="btn btn-secondary" onclick="submitRound('${p.idProyecto}', 'warranty', 0)">
+                <button class="btn btn-secondary" onclick="submitRound('${escapeHtml(p.idProyecto)}', 'warranty', 0)">
                   Corrección Técnica / Garantía ($0)
                 </button>
               </div>
@@ -1546,14 +1636,14 @@
                     <label>Valor ronda adicional ($ COP — sugerido 15%)</label>
                     <input type="number" id="extraRoundCostInput" value="${suggestedExtraCost}" min="0" />
                   </div>
-                  <button class="btn btn-amber" onclick="submitRound('${p.idProyecto}', 'extra_paid', Number(document.getElementById('extraRoundCostInput').value || 0))">
+                  <button class="btn btn-amber" onclick="submitRound('${escapeHtml(p.idProyecto)}', 'extra_paid', Number(document.getElementById('extraRoundCostInput').value || 0))">
                     + Cobrar Ronda Extra y Actualizar PDF Pagos
                   </button>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button class="btn btn-secondary btn-xs" onclick="submitRound('${p.idProyecto}', 'extra_courtesy', 0)">+ Ronda de Cortesía ($0)</button>
-                  <button class="btn btn-secondary btn-xs" onclick="submitRound('${p.idProyecto}', 'warranty', 0)">+ Garantía Técnica ($0)</button>
-                  <button class="btn btn-secondary btn-xs" onclick="copyText(\`${waExtraRoundMsg.replace(/`/g, "'")}\`, this)">Copiar aviso de cobro extra para WhatsApp</button>
+                  <button class="btn btn-secondary btn-xs" onclick="submitRound('${escapeHtml(p.idProyecto)}', 'extra_courtesy', 0)">+ Ronda de Cortesía ($0)</button>
+                  <button class="btn btn-secondary btn-xs" onclick="submitRound('${escapeHtml(p.idProyecto)}', 'warranty', 0)">+ Garantía Técnica ($0)</button>
+                  <button class="btn btn-secondary btn-xs" onclick="copyFromStore('${extraKey}', this)">Copiar aviso de cobro extra para WhatsApp</button>
                 </div>
               </div>
             `}
@@ -1571,9 +1661,9 @@
             <div class="sem-item">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong>Primer Abono: ${fmtCOP(p.abono1Monto)}</strong>
-                <span class="status-pill ${p.abono1Estado === "CONFIRMADO" ? "pill-ok" : "pill-pending"}">${p.abono1Estado}</span>
+                <span class="status-pill ${p.abono1Estado === "CONFIRMADO" ? "pill-ok" : "pill-pending"}">${escapeHtml(p.abono1Estado)}</span>
               </div>
-              <button class="btn btn-secondary btn-xs" style="margin-top:6px;" onclick="toggleProjectAbono('${p.idProyecto}', 1, '${p.abono1Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}')">
+              <button class="btn btn-secondary btn-xs" style="margin-top:6px;" onclick="toggleProjectAbono('${escapeHtml(p.idProyecto)}', 1, '${p.abono1Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}')">
                 Marcar como ${p.abono1Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}
               </button>
             </div>
@@ -1581,9 +1671,9 @@
             <div class="sem-item">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong>Segundo Abono: ${fmtCOP(p.abono2Monto)}</strong>
-                <span class="status-pill ${p.abono2Estado === "CONFIRMADO" ? "pill-ok" : "pill-pending"}">${p.abono2Estado}</span>
+                <span class="status-pill ${p.abono2Estado === "CONFIRMADO" ? "pill-ok" : "pill-pending"}">${escapeHtml(p.abono2Estado)}</span>
               </div>
-              <button class="btn btn-secondary btn-xs" style="margin-top:6px;" onclick="toggleProjectAbono('${p.idProyecto}', 2, '${p.abono2Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}')">
+              <button class="btn btn-secondary btn-xs" style="margin-top:6px;" onclick="toggleProjectAbono('${escapeHtml(p.idProyecto)}', 2, '${p.abono2Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}')">
                 Marcar como ${p.abono2Estado === "CONFIRMADO" ? "PENDIENTE" : "CONFIRMADO"}
               </button>
             </div>
@@ -1591,16 +1681,16 @@
 
           <div style="margin-bottom:8px;">
             <label>Enlace final de entregables en Drive (para el cliente)</label>
-            <input type="text" id="projDeliverableLink" value="${escapeHtml(p.enlaceEntregables || "")}" placeholder="https://drive.google.com/..." />
+            <input type="text" id="projDeliverableLink" maxlength="500" value="${escapeHtml(p.enlaceEntregables || "")}" placeholder="https://drive.google.com/..." />
           </div>
           <div style="margin-bottom:10px;">
             <label>Notas internas de producción</label>
-            <textarea id="projInternalNotes" rows="2" placeholder="Observaciones técnicas, equipo usado, acuerdos...">${escapeHtml(p.notasInternas || "")}</textarea>
+            <textarea id="projInternalNotes" maxlength="2500" rows="2" placeholder="Observaciones técnicas, equipo usado, acuerdos...">${escapeHtml(p.notasInternas || "")}</textarea>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-secondary" onclick="saveProjectNotes('${p.idProyecto}')">Guardar enlace y notas</button>
-            <button class="btn btn-primary" onclick="copyText(\`${waClosureMsg.replace(/`/g, "'")}\`, this)">Copiar resumen de entrega para WhatsApp</button>
-            ${p.pdfPayUrl ? `<a href="${p.pdfPayUrl}" target="_blank" class="btn btn-secondary">Ver PDF Pagos Actualizado ↗</a>` : ""}
+            <button class="btn btn-secondary" onclick="saveProjectNotes('${escapeHtml(p.idProyecto)}')">Guardar enlace y notas</button>
+            <button class="btn btn-primary" onclick="copyFromStore('${closureKey}', this)">Copiar resumen de entrega para WhatsApp</button>
+            ${isSafeHttpUrl(p.pdfPayUrl) ? `<a href="${escapeHtml(p.pdfPayUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Ver PDF Pagos Actualizado ↗</a>` : ""}
           </div>
         </div>
       `;
@@ -1659,7 +1749,7 @@
     async function handlePauseProject(idProyecto) {
       const motivo = prompt("Motivo de la pausa (ej. Esperando logos o aprobación del primer corte):", "Esperando material o aprobación del cliente");
       if (motivo === null) return;
-      await runProjectAction(idProyecto, "pause", { motivoPausa: motivo });
+      await runProjectAction(idProyecto, "pause", { motivoPausa: sanitizeForSheet(motivo, 400) });
     }
 
     async function submitRound(idProyecto, roundType, extraCost) {
@@ -1670,7 +1760,7 @@
       }
       const res = await runProjectAction(idProyecto, "add_round", {
         roundType,
-        detail,
+        detail: sanitizeForSheet(detail, 1000),
         extraCost,
         regeneratePdf: extraCost > 0
       });
@@ -1686,16 +1776,20 @@
       await runProjectAction(idProyecto, "toggle_abono", {
         which,
         newStatus,
-        referenciaPago: ref
+        referenciaPago: sanitizeForSheet(ref, 120)
       });
     }
 
     async function saveProjectNotes(idProyecto) {
       const enlaceEntregables = document.getElementById("projDeliverableLink")?.value.trim() || "";
       const notasInternas = document.getElementById("projInternalNotes")?.value.trim() || "";
+      if (enlaceEntregables && !isSafeHttpUrl(enlaceEntregables)) {
+        alert("El enlace de entregables debe empezar por https:// o http://");
+        return;
+      }
       const res = await runProjectAction(idProyecto, "update_meta", {
-        enlaceEntregables,
-        notasInternas
+        enlaceEntregables: sanitizeForSheet(enlaceEntregables, 500),
+        notasInternas: sanitizeForSheet(notasInternas, 2500)
       });
       if (res && res.ok) alert("Enlace y notas guardados.");
     }
@@ -1706,8 +1800,8 @@
       const enlaceEntregables = document.getElementById("projDeliverableLink")?.value.trim() || "";
       const notasInternas = document.getElementById("projInternalNotes")?.value.trim() || "";
       const res = await runProjectAction(idProyecto, "finish", {
-        enlaceEntregables,
-        notasInternas
+        enlaceEntregables: sanitizeForSheet(enlaceEntregables, 500),
+        notasInternas: sanitizeForSheet(notasInternas, 2500)
       });
       if (res && res.ok) {
         alert(`Proyecto finalizado (${res.tiempoEjecucionTexto}). Se generó el Acta de Resumen de Cierre en Drive.`);
@@ -1718,8 +1812,15 @@
        LOGIN, CLIENTES Y COTIZADOR
        ========================================================= */
     async function unlockPanel() {
-      const val = document.getElementById("pinInput").value.trim();
       const errEl = document.getElementById("pinError");
+      const now = Date.now();
+      if (now < lockUntilTs) {
+        const secs = Math.ceil((lockUntilTs - now) / 1000);
+        errEl.textContent = `Demasiados intentos fallidos. Espera ${secs} segundos.`;
+        return;
+      }
+
+      const val = document.getElementById("pinInput").value.trim();
       const btn = document.getElementById("btnUnlock");
       if (!val) {
         errEl.textContent = "Escribe tu clave.";
@@ -1733,13 +1834,22 @@
       try {
         const boot = await callApi({ action: "admin_bootstrap", pin: val });
         if (!boot.ok) {
-          errEl.textContent = boot.error || "Clave incorrecta.";
+          failedPinAttempts += 1;
+          if (failedPinAttempts >= 5) {
+            lockUntilTs = Date.now() + 30000;
+            failedPinAttempts = 0;
+            errEl.textContent = "Bloqueo temporal de 30 segundos por múltiples intentos incorrectos.";
+          } else {
+            errEl.textContent = boot.error || "Clave incorrecta.";
+          }
           btn.disabled = false;
           btn.textContent = "Entrar";
           return;
         }
 
+        failedPinAttempts = 0;
         verifiedPin = val;
+        document.getElementById("pinInput").value = "";
         savedClients = boot.clientes || [];
         savedQuotes = boot.cotizaciones || [];
         savedDocs = boot.documentosLegales || [];
@@ -1754,6 +1864,7 @@
 
         document.getElementById("lockScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
+        resetIdleTimer();
         renderItemsForm();
         renderAll();
       } catch (e) {
@@ -1800,26 +1911,33 @@
       btn.disabled = true;
       btn.textContent = "Guardando...";
       try {
+        const cleanNombre = sanitizeForSheet(nombre, 120);
+        const cleanMarca = sanitizeForSheet(document.getElementById("clientBrand").value, 120);
+        const cleanDoc = sanitizeForSheet(document.getElementById("clientDoc").value, 40);
+        const cleanTel = sanitizeForSheet(document.getElementById("clientPhone").value, 40);
+        const cleanCorreo = sanitizeForSheet(document.getElementById("clientEmail").value, 140);
+        const cleanCiudad = sanitizeForSheet(document.getElementById("projectCity").value, 90);
+
         const res = await callApi({
           action: "save_client",
           pin: verifiedPin,
-          nombre,
-          marca: document.getElementById("clientBrand").value.trim(),
-          documento: document.getElementById("clientDoc").value.trim(),
-          telefono: document.getElementById("clientPhone").value.trim(),
-          correo: document.getElementById("clientEmail").value.trim(),
-          ciudad: document.getElementById("projectCity").value.trim()
+          nombre: cleanNombre,
+          marca: cleanMarca,
+          documento: cleanDoc,
+          telefono: cleanTel,
+          correo: cleanCorreo,
+          ciudad: cleanCiudad
         });
         if (res && res.ok) {
           selectedClientId = res.idCliente;
           savedClients.push({
             id: res.idCliente,
-            nombre,
-            marca: document.getElementById("clientBrand").value.trim(),
-            documento: document.getElementById("clientDoc").value.trim(),
-            telefono: document.getElementById("clientPhone").value.trim(),
-            correo: document.getElementById("clientEmail").value.trim(),
-            ciudad: document.getElementById("projectCity").value.trim()
+            nombre: cleanNombre,
+            marca: cleanMarca,
+            documento: cleanDoc,
+            telefono: cleanTel,
+            correo: cleanCorreo,
+            ciudad: cleanCiudad
           });
           populateClientsDropdown();
           document.getElementById("savedClientsSelect").value = res.idCliente;
@@ -1900,7 +2018,7 @@
           <div class="picker-grid">
             <div>
               <label>Indexador / Buscar servicio</label>
-              <input type="text" value="${escapeHtml(itemFilters[i] || "")}" placeholder="Ej. Aftermovie, drones, 15 años..." oninput="updateItemFilter(${i}, this.value)" />
+              <input type="text" maxlength="80" value="${escapeHtml(itemFilters[i] || "")}" placeholder="Ej. Aftermovie, drones, 15 años..." oninput="updateItemFilter(${i}, this.value)" />
             </div>
             <div>
               <label>Resultados (${matches.length}) — elegir para cargar</label>
@@ -1913,11 +2031,11 @@
           <div class="item-top">
             <div>
               <label>Servicio / Producto #${i + 1}</label>
-              <input type="text" value="${escapeHtml(it.name)}" placeholder="Nombre del servicio o producto" oninput="updateItem(${i}, 'name', this.value)" />
+              <input type="text" maxlength="140" value="${escapeHtml(it.name)}" placeholder="Nombre del servicio o producto" oninput="updateItem(${i}, 'name', this.value)" />
             </div>
             <div>
               <label>Cant.</label>
-              <input type="number" min="1" value="${it.qty}" oninput="updateItem(${i}, 'qty', this.value)" />
+              <input type="number" min="1" max="999" value="${it.qty}" oninput="updateItem(${i}, 'qty', this.value)" />
             </div>
             <div>
               <label>Precio piso</label>
@@ -1932,7 +2050,7 @@
           </div>
           <div>
             <label>Alcance / entregables</label>
-            <input type="text" value="${escapeHtml(it.desc)}" placeholder="Detalle breve de lo que incluye" oninput="updateItem(${i}, 'desc', this.value)" />
+            <input type="text" maxlength="350" value="${escapeHtml(it.desc)}" placeholder="Detalle breve de lo que incluye" oninput="updateItem(${i}, 'desc', this.value)" />
           </div>
         `;
         box.appendChild(div);
@@ -2120,19 +2238,19 @@
       const payload = {
         action: "save_quote_pro",
         pin: verifiedPin,
-        codigoBase: document.getElementById("quoteCode").value.trim(),
+        codigoBase: sanitizeForSheet(document.getElementById("quoteCode").value, 40),
         version: document.getElementById("quoteVersion").value,
         estado: document.getElementById("quoteStatus").value,
         supersedeCodigoVersion: supersedingQuoteCodeVersion,
         idCliente: selectedClientId,
-        clienteNombre: clientName,
-        clienteMarca: document.getElementById("clientBrand").value.trim(),
-        clienteDoc: document.getElementById("clientDoc").value.trim(),
-        clienteTel: document.getElementById("clientPhone").value.trim(),
-        clienteCorreo: document.getElementById("clientEmail").value.trim(),
-        ciudad: document.getElementById("projectCity").value.trim(),
-        proyecto: projectName,
-        entregaEstimada: document.getElementById("deliveryTime").value.trim(),
+        clienteNombre: sanitizeForSheet(clientName, 120),
+        clienteMarca: sanitizeForSheet(document.getElementById("clientBrand").value, 120),
+        clienteDoc: sanitizeForSheet(document.getElementById("clientDoc").value, 40),
+        clienteTel: sanitizeForSheet(document.getElementById("clientPhone").value, 40),
+        clienteCorreo: sanitizeForSheet(document.getElementById("clientEmail").value, 140),
+        ciudad: sanitizeForSheet(document.getElementById("projectCity").value, 90),
+        proyecto: sanitizeForSheet(projectName, 160),
+        entregaEstimada: sanitizeForSheet(document.getElementById("deliveryTime").value, 100),
         rondasCambios: Number(document.getElementById("changeRounds").value || 2),
         vigenciaDias: Number(document.getElementById("validityDays").value || 7),
         prioridadModo: document.getElementById("priorityMode").value,
@@ -2140,7 +2258,7 @@
         esquemaPago: document.getElementById("paymentScheme").value,
         abono1Estado: document.getElementById("abono1Status").value,
         abono2Estado: document.getElementById("abono2Status").value,
-        referenciaPago: document.getElementById("paymentRef").value.trim(),
+        referenciaPago: sanitizeForSheet(document.getElementById("paymentRef").value, 100),
         reglasDocs: {
           datos: document.getElementById("ruleDatos").checked,
           contrato: document.getElementById("ruleContrato").checked,
@@ -2149,7 +2267,13 @@
           imagen_menor: document.getElementById("ruleImagenMenor").checked,
           colaborador: document.getElementById("ruleColaborador").checked
         },
-        items,
+        items: items.map(it => ({
+          name: sanitizeForSheet(it.name, 140),
+          desc: sanitizeForSheet(it.desc, 350),
+          qty: Number(it.qty || 1),
+          floor: Number(it.floor || 0),
+          price: Number(it.price || 0)
+        })),
         totals
       };
 
@@ -2164,12 +2288,15 @@
         await refreshAllData();
 
         const baseOrigin = getBaseOrigin();
-        const approveLink = `${baseOrigin}/aprobar.html?quoteToken=${data.tokenAprobacion}`;
+        const approveLink = `${baseOrigin}/aprobar.html?quoteToken=${encodeURIComponent(data.tokenAprobacion || "")}`;
+        WA_STORE.set("latestApproveLink", approveLink);
 
-        const docsListWithLinks = (data.documentos || []).map(d => ({
-          titulo: d.titulo,
-          link: `${baseOrigin}/firmar.html?docToken=${d.token}`
-        }));
+        const docsListWithLinks = (data.documentos || []).map((d, idx) => {
+          const link = `${baseOrigin}/firmar.html?docToken=${encodeURIComponent(d.token || "")}`;
+          const key = `latest_doc_link_${idx}`;
+          WA_STORE.set(key, link);
+          return { titulo: d.titulo, link, key };
+        });
 
         const docsBullets = docsListWithLinks.length
           ? docsListWithLinks.map((d, i) => `${i + 1}. *${d.titulo}:*\n${d.link}`).join("\n\n")
@@ -2186,14 +2313,14 @@
         let docsHtml = docsListWithLinks.map(d => `
           <div class="token-pill">
             <span><strong>${escapeHtml(d.titulo)}</strong></span>
-            <button class="btn btn-secondary btn-xs" onclick="copyText('${d.link}', this)">Copiar enlace</button>
+            <button class="btn btn-secondary btn-xs" onclick="copyFromStore('${d.key}', this)">Copiar enlace</button>
           </div>
         `).join("");
 
         let pdfsHtml = (data.archivosPdf || []).map(p => `
           <div class="token-pill">
             <span><strong>${escapeHtml(p.nombre)}</strong></span>
-            ${p.url ? `<a href="${p.url}" target="_blank">Abrir PDF en Drive ↗</a>` : `<span>En carpeta</span>`}
+            ${isSafeHttpUrl(p.url) ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">Abrir PDF en Drive ↗</a>` : `<span>En carpeta</span>`}
           </div>
         `).join("");
 
@@ -2201,7 +2328,7 @@
           <button class="close-banner-btn" onclick="closeSaveBanner()" title="Cerrar aviso">✕</button>
           <div class="drive-banner">Guardado en BD y Google Drive</div>
           <div><strong>${escapeHtml(data.codigoVersion)}</strong> registrada correctamente
-          ${data.folderUrl ? ` · <a href="${data.folderUrl}" target="_blank">Abrir carpeta en Drive ↗</a>` : ""}</div>
+          ${isSafeHttpUrl(data.folderUrl) ? ` · <a href="${escapeHtml(data.folderUrl)}" target="_blank" rel="noopener noreferrer">Abrir carpeta en Drive ↗</a>` : ""}</div>
 
           <div class="msg-template-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2213,8 +2340,8 @@
 
           ${pdfsHtml}
           <div class="token-pill">
-            <span><strong>Enlace de aprobación:</strong> ${approveLink}</span>
-            <button class="btn btn-secondary btn-xs" onclick="copyText('${approveLink}', this)">Copiar</button>
+            <span><strong>Enlace de aprobación:</strong> ${escapeHtml(approveLink)}</span>
+            <button class="btn btn-secondary btn-xs" onclick="copyFromStore('latestApproveLink', this)">Copiar</button>
           </div>
           ${docsHtml}
         `;
@@ -2235,7 +2362,9 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/`/g, "&#96;");
     }
   </script>
 </body>
