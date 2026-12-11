@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portafolio Audiovisual y Fotografía | Rodeo Studios Acacías</title>
-  <meta name="description" content="Explora proyectos reales de Rodeo Studios en Acacías y el Meta: aftermovies, reels comerciales, fotografía de eventos y producto, branding y tomas aéreas con drone." />
+  <meta name="description" content="Explora proyectos reales de Rodeo Studios en Acacías y el Meta: aftermovies, reels comerciales, fotografía de eventos, gastronomía, moda, party, flyers y tomas aéreas con drone." />
   <meta name="keywords" content="portafolio Rodeo Studios, muestras producción audiovisual Acacías, portafolio fotografía eventos Meta, portafolio branding y diseño gráfico, videos con drone Meta" />
   <meta name="author" content="Rodeo Studios — Juan Camilo Barrero Mosquera" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -16,7 +16,7 @@
   <meta name="ICBM" content="3.9869, -73.7579" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://rodeo-ai-brain.somosrodeostudios.workers.dev https://api.ipify.org; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://raw.githubusercontent.com; media-src 'self' https://raw.githubusercontent.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://script.google.com https://script.googleusercontent.com https://rodeo-ai-brain.somosrodeostudios.workers.dev https://api.ipify.org; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
   <link rel="canonical" href="https://rodeo.lat/portafolio.html" />
 
   <!-- Open Graph / WhatsApp / Facebook -->
@@ -119,20 +119,18 @@
         Portafolio de producción audiovisual, fotografía y diseño
       </h1>
       <p class="section-lead" style="margin-bottom: 28px;">
-        Muestras reales de cobertura de eventos, aftermovies, piezas comerciales, fotografía de marca y sesiones editoriales producidas en Acacías, Villavicencio y el Meta. Toca cualquier pieza para verla en pantalla completa o reproducir el reel.
+        Selecciona una categoría para explorar nuestras fotografías por especialidad, flyers promocionales y producciones en video realizadas en Acacías, Villavicencio y el Meta.
       </p>
 
-      <!-- FILTROS DE PORTAFOLIO -->
-      <div class="filter-bar portfolio-filter-bar" role="tablist" aria-label="Filtrar portafolio por categoría">
-        <button type="button" class="filter-pill portfolio-pill active" data-portfolio-filter="all">Todo (26)</button>
-        <button type="button" class="filter-pill portfolio-pill" data-portfolio-filter="video">Video &amp; Reels (6)</button>
-        <button type="button" class="filter-pill portfolio-pill" data-portfolio-filter="eventos">Aftermovies &amp; Eventos</button>
-        <button type="button" class="filter-pill portfolio-pill" data-portfolio-filter="moda">Moda &amp; Retratos</button>
-        <button type="button" class="filter-pill portfolio-pill" data-portfolio-filter="producto">Gastronomía &amp; Producto</button>
-        <span id="portfolioCount" class="tienda-result-count">26 piezas</span>
+      <!-- BARRA DE CATEGORÍAS DINÁMICAS (SUBCARPETAS DE FOTOGRAFÍA + FLYERS + VIDEOS) -->
+      <div class="portfolio-controls-stack">
+        <div id="portfolioCategoryBar" class="filter-bar portfolio-filter-bar" role="tablist" aria-label="Categorías del portafolio"></div>
+        <div class="portfolio-status-row">
+          <span id="portfolioCount" class="tienda-result-count">Cargando portafolio...</span>
+        </div>
       </div>
 
-      <!-- GRILLA VISUAL DE 6 VIDEOS + 20 FOTOS -->
+      <!-- GRILLA DINÁMICA DE PORTAFOLIO -->
       <div id="portfolioGrid" class="portfolio-grid" aria-live="polite"></div>
     </section>
 
@@ -144,7 +142,6 @@
           Para conservar la máxima resolución 4K sin comprimir ni ralentizar tu navegación, alojamos nuestro archivo maestro extendido en Google Drive con carpetas organizadas por proyecto.
         </p>
         <div class="hero-actions" style="justify-content: flex-start;">
-          <!-- REEMPLAZA EL HREF CON TU ENLACE DE GOOGLE DRIVE -->
           <a id="drivePortfolioMainBtn" href="https://drive.google.com/drive/folders/1J_Pl-fS_uBBr9_DGTpBuyEzLblZecALJ" target="_blank" rel="noopener noreferrer" class="btn-primary">
             Abrir Portafolio en Google Drive ↗
           </a>
@@ -178,7 +175,7 @@
           <p>Manuales de marca, logotipos, flyers promocionales, señalética comercial y diseño estratégico para negocios.</p>
           <a href="https://drive.google.com/drive/folders/1NXJ4HDh9al5rDFd2UH6YELuSF8tL8K6_" target="_blank" rel="noopener noreferrer" class="btn-ghost">Ver carpeta de Diseño ↗</a>
         </article>
-        </div>
+      </div>
     </section>
 
     <section class="section-wrap reveal" style="padding-top: 20px;">
@@ -232,22 +229,28 @@
     </section>
   </main>
 
-  <!-- VISOR MODAL / LIGHTBOX DEL PORTAFOLIO -->
+  <!-- VISOR MODAL / LIGHTBOX DESLIZABLE DEL PORTAFOLIO -->
   <div id="portfolioLightbox" class="portfolio-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lightboxTitle">
     <div class="portfolio-lightbox-backdrop" data-lightbox-close></div>
-    <div class="portfolio-lightbox-dialog">
+    <div id="lightboxDialog" class="portfolio-lightbox-dialog">
       <div class="portfolio-lightbox-top">
         <div>
           <span id="lightboxBadge" class="portfolio-lightbox-badge">Producción</span>
           <h2 id="lightboxTitle" class="portfolio-lightbox-title">Título</h2>
         </div>
-        <button id="lightboxCloseBtn" type="button" class="portfolio-lightbox-close" aria-label="Cerrar vista ampliada">×</button>
+        <div class="portfolio-lightbox-top-right">
+          <span id="lightboxCounter" class="portfolio-lightbox-counter"></span>
+          <button id="lightboxCloseBtn" type="button" class="portfolio-lightbox-close" aria-label="Cerrar vista ampliada">×</button>
+        </div>
       </div>
 
       <div id="lightboxStage" class="portfolio-lightbox-stage"></div>
 
       <div class="portfolio-lightbox-footer">
-        <p id="lightboxDesc" class="portfolio-lightbox-desc"></p>
+        <div class="portfolio-lightbox-meta-row">
+          <p id="lightboxDesc" class="portfolio-lightbox-desc"></p>
+          <span id="lightboxSwipeHint" class="portfolio-swipe-hint">Desliza para ver más</span>
+        </div>
         <div class="portfolio-lightbox-actions">
           <div class="portfolio-lightbox-nav">
             <button id="lightboxPrevBtn" type="button" class="btn-ghost" aria-label="Anterior">← Anterior</button>

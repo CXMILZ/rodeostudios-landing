@@ -132,7 +132,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    // Guardar en localStorage solo el comprobante mínimo (sin exponer IP ni PII sensible en disco local)
     try {
       const existing = JSON.parse(localStorage.getItem(EVIDENCE_STORAGE_KEY) || '[]');
       existing.push({
@@ -142,9 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
         timestampIso: record.timestampIso
       });
       localStorage.setItem(EVIDENCE_STORAGE_KEY, JSON.stringify(existing.slice(-50)));
-    } catch (_) {
-      // Ignorar errores de almacenamiento local
-    }
+    } catch (_) {}
 
     return record;
   };
@@ -159,9 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-    } catch (_) {
-      // No bloquear apertura de WhatsApp si hay fallo puntual de red
-    }
+    } catch (_) {}
   };
 
   /* 1. PRELOADER INSTANTÁNEO */
@@ -456,303 +451,428 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 5E. PORTAFOLIO CURADO (6 SHORTS + 20 FOTOS EN ORDEN EXACTO + LIGHTBOX) */
+  /* 5E. PORTAFOLIO DINÁMICO:
+     Estructura esperada en el repositorio:
+       Portafolio/
+         Fotografía/
+           Eventos/          (fotos .jpg/.png/.webp)
+           Gastronomía/      (fotos)
+           Moda y Retratos/  (fotos)
+           Party/            (fotos)
+         Flyers/             (fotos de flyers directamente adentro)
+         Video/
+           videos.txt        (enlaces de YouTube, 1 por línea, sin subcategorías)
+     ========================================================================== */
   const portfolioGrid = document.getElementById('portfolioGrid');
   if (portfolioGrid) {
-    const PORTFOLIO_ITEMS = [
-      {
-        type: 'video',
-        categories: ['video', 'eventos'],
-        videoId: 't3x9dENgbqg',
-        client: 'Boiler',
-        title: 'Aftermovie Boiler',
-        desc: 'Aftermovie oficial con ritmo nocturno, iluminación de club y montaje dinámico producido por Rodeo Studios.',
-        serviceParam: 'Aftermovie'
-      },
-      {
-        type: 'video',
-        categories: ['video', 'eventos'],
-        videoId: '2ykmKJYAQY8',
-        client: 'Evento Social',
-        title: 'Pool Party Aftermovie',
-        desc: 'Cobertura audiovisual de Pool Party con tomas dinámica y diseño sonoro.',
-        serviceParam: 'Aftermovie'
-      },
-      {
-        type: 'video',
-        categories: ['video'],
-        videoId: '1hmSt3ti0y8',
-        client: 'Verdecielo',
-        title: 'Proyecto Inmobiliario Verdecielo',
-        desc: 'Pieza audiovisual comercial para el sector inmobiliario enfocada en locación, entorno y proyección de marca.',
-        serviceParam: 'Video Comercial'
-      },
-      {
-        type: 'video',
-        categories: ['video'],
-        videoId: '20TmHIega9Y',
-        client: 'Mirador Llanero',
-        title: 'Proyecto Inmobiliario Mirador Llanero',
-        desc: 'Video comercial vertical para bienes raíces diseñado para pauta digital y presentación de proyecto.',
-        serviceParam: 'Video Comercial'
-      },
-      {
-        type: 'video',
-        categories: ['video', 'eventos'],
-        videoId: 'L5iIEoKiY7k',
-        client: 'Awoo Acacías',
-        title: 'Inauguración Awoo Acacías',
-        desc: 'Aftermovie de inauguración nocturna en Acacías, Meta, capturando ambiente, luces y energía del público.',
-        serviceParam: 'Aftermovie'
-      },
-      {
-        type: 'video',
-        categories: ['video', 'producto'],
-        videoId: 'B3Hq0tZIhQ4',
-        client: 'La Molienda Acacías',
-        title: '5.º Aniversario La Molienda Acacías',
-        desc: 'Reel comercial y cobertura de aniversario para marca gastronómica local en Acacías.',
-        serviceParam: 'Reel Vertical'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/pap1.jpg',
-        client: 'PAP Boutique',
-        title: 'Colección PAP — Toma 01',
-        desc: 'Fotografía comercial de moda e identidad visual desarrollada para PAP en Acacías.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/pap2.jpg',
-        client: 'PAP Boutique',
-        title: 'Colección PAP — Toma 02',
-        desc: 'Dirección de pose, iluminación editorial y color limpio para catálogo de boutique.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/pap3.jpg',
-        client: 'PAP Boutique',
-        title: 'Colección PAP — Toma 03',
-        desc: 'Producción fotográfica para lanzamiento de prendas y comunicación en redes sociales.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/pap4.jpg',
-        client: 'PAP Boutique',
-        title: 'Colección PAP — Toma 04',
-        desc: 'Retrato comercial de marca con estética editorial para boutique local.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/pap5.jpg',
-        client: 'PAP Boutique',
-        title: 'Colección PAP — Toma 05',
-        desc: 'Fotografía de lookbook optimizada para catálogos digitales e Instagram.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/pap6.jpg',
-        client: 'PAP Boutique',
-        title: 'Colección PAP — Toma 06',
-        desc: 'Cierre de serie editorial para PAP con acabado cromático profesional.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['eventos'],
-        src: 'assets/portafolio/awoo1.jpg',
-        client: 'Awoo Acacías',
-        title: 'Noche en Awoo — Fotografía 01',
-        desc: 'Fotografía documental de vida nocturna y eventos en Awoo Acacías.',
-        serviceParam: 'Eventos'
-      },
-      {
-        type: 'photo',
-        categories: ['eventos'],
-        src: 'assets/portafolio/awoo2.jpg',
-        client: 'Awoo Acacías',
-        title: 'Noche en Awoo — Fotografía 02',
-        desc: 'Captura de luces, cabina y ambiente en vivo para Awoo.',
-        serviceParam: 'Eventos'
-      },
-      {
-        type: 'photo',
-        categories: ['eventos'],
-        src: 'assets/portafolio/boiler1.jpg',
-        client: 'Boiler',
-        title: 'Sesión Boiler — Fotografía 01',
-        desc: 'Cobertura fotográfica de evento musical y escena electrónica en Boiler.',
-        serviceParam: 'Eventos'
-      },
-      {
-        type: 'photo',
-        categories: ['eventos'],
-        src: 'assets/portafolio/boiler2.jpg',
-        client: 'Boiler',
-        title: 'Sesión Boiler — Fotografía 02',
-        desc: 'Fotografía de atmósfera, iluminación escénica y público en Boiler.',
-        serviceParam: 'Eventos'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/modelo1.jpg',
-        client: 'Retrato Editorial',
-        title: 'Sesión Retrato — Toma 01',
-        desc: 'Sesión fotográfica individual con dirección de arte e iluminación natural.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/modelo2.jpg',
-        client: 'Retrato Editorial',
-        title: 'Sesión Retrato — Toma 02',
-        desc: 'Book personal y retrato editorial producido en exteriores.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/modelo3.jpg',
-        client: 'Retrato Editorial',
-        title: 'Sesión Retrato — Toma 03',
-        desc: 'Composición de retrato con profundidad de campo y gradación de color.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/modelo4.jpg',
-        client: 'Retrato Editorial',
-        title: 'Sesión Retrato — Toma 04',
-        desc: 'Fotografía editorial enfocada en expresión, estilo y marca personal.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['moda'],
-        src: 'assets/portafolio/modelo5.jpg',
-        client: 'Retrato Editorial',
-        title: 'Sesión Retrato — Toma 05',
-        desc: 'Serie de retrato profesional lista para portafolio y redes.',
-        serviceParam: 'Sesiones de Fotos'
-      },
-      {
-        type: 'photo',
-        categories: ['eventos'],
-        src: 'assets/portafolio/divershow1.jpg',
-        client: 'DiverShow',
-        title: 'Cobertura DiverShow',
-        desc: 'Fotografía de entretenimiento, experiencias y eventos en vivo para DiverShow.',
-        serviceParam: 'Eventos'
-      },
-      {
-        type: 'photo',
-        categories: ['eventos'],
-        src: 'assets/portafolio/puebla1.jpg',
-        client: 'Puebla',
-        title: 'Evento Puebla',
-        desc: 'Registro fotográfico de evento y experiencia de marca para Puebla.',
-        serviceParam: 'Eventos'
-      },
-      {
-        type: 'photo',
-        categories: ['producto'],
-        src: 'assets/portafolio/streamy1.jpg',
-        client: 'StreamyFood',
-        title: 'Fotoproducto StreamyFood — 01',
-        desc: 'Fotografía gastronómica de estudio producida para campaña Burger Máster 2026.',
-        serviceParam: 'Fotoproducto'
-      },
-      {
-        type: 'photo',
-        categories: ['producto'],
-        src: 'assets/portafolio/streamy2.jpg',
-        client: 'StreamyFood',
-        title: 'Fotoproducto StreamyFood — 02',
-        desc: 'Iluminación de producto enfocada en texturas y antojo visual para menú y pauta.',
-        serviceParam: 'Fotoproducto'
-      },
-      {
-        type: 'photo',
-        categories: ['producto'],
-        src: 'assets/portafolio/streamy3.jpg',
-        client: 'StreamyFood',
-        title: 'Fotoproducto StreamyFood — 03',
-        desc: 'Serie gastronómica comercial de alto impacto para StreamyFood.',
-        serviceParam: 'Fotoproducto'
-      }
+    // Repositorios candidatos en GitHub (pon el nombre exacto de tu repo de primero si es distinto)
+    const PORTFOLIO_GITHUB_REPOS = [
+      'cxmilz/rodeo.lat',
+      'cxmilz/rodeo',
+      'cxmilz/rodeo-studios',
+      'cxmilz/rodeostudios'
     ];
+    const PORTFOLIO_CACHE_KEY = 'rodeo_portfolio_dynamic_cache_v2';
+    const PORTFOLIO_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutos
 
-    const portfolioPills = document.querySelectorAll('.portfolio-pill');
+    const categoryBar = document.getElementById('portfolioCategoryBar');
     const portfolioCount = document.getElementById('portfolioCount');
+
     const lightbox = document.getElementById('portfolioLightbox');
+    const lightboxDialog = document.getElementById('lightboxDialog');
     const lightboxBadge = document.getElementById('lightboxBadge');
     const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxCounter = document.getElementById('lightboxCounter');
     const lightboxStage = document.getElementById('lightboxStage');
     const lightboxDesc = document.getElementById('lightboxDesc');
+    const lightboxSwipeHint = document.getElementById('lightboxSwipeHint');
     const lightboxQuoteLink = document.getElementById('lightboxQuoteLink');
     const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
     const lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
     const lightboxNextBtn = document.getElementById('lightboxNextBtn');
 
-    let currentFilter = 'all';
-    let filteredIndices = PORTFOLIO_ITEMS.map((_, idx) => idx);
-    let activeFilteredPos = 0;
-
-    const getCategoryLabel = (item) => {
-      if (item.type === 'video') return 'Video • Short';
-      if (item.categories.includes('eventos')) return 'Foto • Evento';
-      if (item.categories.includes('moda')) return 'Foto • Editorial';
-      if (item.categories.includes('producto')) return 'Foto • Producto';
-      return 'Fotografía';
+    const portfolioState = {
+      repo: null,
+      categories: [], // [{ id, kind: 'photo-sub' | 'flyers' | 'video', label, path, serviceParam, loaded, items: [] }]
+      activeCategoryId: '',
+      visibleItems: [],
+      lightboxIndex: 0
     };
 
-    const renderPortfolio = () => {
+    const normalizeKey = (str) => {
+      return String(str || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    };
+
+    const formatCategoryLabel = (folderName) => {
+      return String(folderName || '')
+        .replace(/^\d+[-_\s]*/, '')
+        .replace(/[-_]+/g, ' ')
+        .trim();
+    };
+
+    const encodeRepoPath = (repoPath) => {
+      return String(repoPath || '')
+        .split('/')
+        .map((seg) => encodeURIComponent(seg))
+        .join('/');
+    };
+
+    const inferServiceParam = (categoryLabel, kind) => {
+      if (kind === 'video') return 'Reel Vertical';
+      if (kind === 'flyers') return 'Flyers';
+
+      const norm = normalizeKey(categoryLabel);
+      if (/(evento|fiesta|concierto|boda|15|quince)/.test(norm)) return 'Eventos';
+      if (/(party|rumba|discoteca|noche|club)/.test(norm)) return 'Aftermovie';
+      if (/(gastronomia|comida|producto|restaurante|cafe|burger)/.test(norm)) return 'Fotoproducto';
+      if (/(moda|retrato|editorial|book|modelo|ropa)/.test(norm)) return 'Sesiones de Fotos';
+      if (/(drone|dron|aereo|inmobiliaria|turismo)/.test(norm)) return 'Drones';
+      return 'Fotografía y Video';
+    };
+
+    const formatFileTitle = (fileName, categoryLabel, fallbackIndex) => {
+      const withoutExt = String(fileName || '').replace(/\.[^.]+$/, '');
+      if (/^(img|dsc|mg|pxl|vid|mov|screenshot|captura|photo|foto)[-_]?\d+$/i.test(withoutExt)) {
+        return `${categoryLabel} • #${String(fallbackIndex + 1).padStart(2, '0')}`;
+      }
+      const clean = withoutExt
+        .replace(/^\d+[-_\s]*/, '')
+        .replace(/[-_]+/g, ' ')
+        .trim();
+      return clean
+        ? clean.charAt(0).toUpperCase() + clean.slice(1)
+        : `${categoryLabel} • #${String(fallbackIndex + 1).padStart(2, '0')}`;
+    };
+
+    const extractYoutubeId = (rawUrl) => {
+      const str = String(rawUrl || '').trim();
+      if (!str) return '';
+      const patterns = [
+        /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/watch\?v=|youtube\.com\/watch\?.+&v=)([a-zA-Z0-9_-]{11})/,
+        /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/v\/)([a-zA-Z0-9_-]{11})/
+      ];
+      for (const regex of patterns) {
+        const match = str.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return '';
+    };
+
+    const parseVideosTxt = (rawText, categoryLabel, serviceParam) => {
+      const lines = String(rawText || '').split(/\r?\n/);
+      const videos = [];
+      lines.forEach((line) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//')) return;
+
+        const parts = trimmed.split('|');
+        const urlPart = (parts[0] || '').trim();
+        const customTitle = (parts[1] || '').trim();
+        const videoId = extractYoutubeId(urlPart);
+        if (!videoId) return;
+
+        const index = videos.length;
+        videos.push({
+          type: 'video',
+          source: 'youtube',
+          videoId,
+          thumbUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+          categoryLabel,
+          title: customTitle || `Producción Audiovisual #${String(index + 1).padStart(2, '0')}`,
+          desc: 'Producción audiovisual realizada por Rodeo Studios en Acacías, Meta.',
+          serviceParam
+        });
+      });
+      return videos;
+    };
+
+    const readPortfolioCache = () => {
+      try {
+        const raw = sessionStorage.getItem(PORTFOLIO_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || Date.now() - parsed.savedAt > PORTFOLIO_CACHE_TTL_MS) {
+          sessionStorage.removeItem(PORTFOLIO_CACHE_KEY);
+          return null;
+        }
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const writePortfolioCache = () => {
+      try {
+        sessionStorage.setItem(PORTFOLIO_CACHE_KEY, JSON.stringify({
+          savedAt: Date.now(),
+          repo: portfolioState.repo,
+          categories: portfolioState.categories
+        }));
+      } catch (_) {}
+    };
+
+    const fetchGithubContents = async (repo, folderPath = '') => {
+      const cleanPath = String(folderPath || '').replace(/^\/+|\/+$/g, '');
+      const url = cleanPath
+        ? `https://api.github.com/repos/${repo}/contents/${encodeRepoPath(cleanPath)}`
+        : `https://api.github.com/repos/${repo}/contents`;
+
+      const res = await fetch(url, {
+        headers: { Accept: 'application/vnd.github.v3+json' }
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return res.json();
+    };
+
+    const resolvePortfolioStructure = async () => {
+      for (const repo of PORTFOLIO_GITHUB_REPOS) {
+        try {
+          // 1. Buscar la carpeta "Portafolio" (o "portafolio") en la raíz del repo
+          const rootEntries = await fetchGithubContents(repo, '');
+          if (!Array.isArray(rootEntries)) continue;
+
+          const portfolioRootDir = rootEntries.find(
+            (entry) => entry && entry.type === 'dir' && normalizeKey(entry.name) === 'portafolio'
+          );
+          if (!portfolioRootDir) continue;
+
+          // 2. Leer las carpetas principales dentro de Portafolio/: Fotografía, Video, Flyers
+          const mainFolders = await fetchGithubContents(repo, portfolioRootDir.path);
+          if (!Array.isArray(mainFolders)) continue;
+
+          const photoRootDir = mainFolders.find(
+            (entry) => entry && entry.type === 'dir' && /^fotografia(s)?$/.test(normalizeKey(entry.name))
+          );
+          const flyersDir = mainFolders.find(
+            (entry) => entry && entry.type === 'dir' && /^flyer(s)?$/.test(normalizeKey(entry.name))
+          );
+          const videoDir = mainFolders.find(
+            (entry) => entry && entry.type === 'dir' && /^video(s)?$/.test(normalizeKey(entry.name))
+          );
+
+          const categories = [];
+
+          // 3. Subcarpetas dentro de Portafolio/Fotografía/ -> Eventos, Gastronomía, Moda y Retratos, Party...
+          if (photoRootDir) {
+            const photoSubEntries = await fetchGithubContents(repo, photoRootDir.path);
+            if (Array.isArray(photoSubEntries)) {
+              const photoSubDirs = photoSubEntries
+                .filter((entry) => entry && entry.type === 'dir' && !entry.name.startsWith('.'))
+                .sort((a, b) => a.name.localeCompare(b.name, 'es', { numeric: true, sensitivity: 'base' }));
+
+              photoSubDirs.forEach((dir) => {
+                const label = formatCategoryLabel(dir.name);
+                categories.push({
+                  id: `photo:${dir.path}`,
+                  kind: 'photo-sub',
+                  label,
+                  path: dir.path,
+                  serviceParam: inferServiceParam(label, 'photo-sub'),
+                  loaded: false,
+                  items: []
+                });
+              });
+            }
+          }
+
+          // 4. Carpeta Portafolio/Flyers/ (fotos de flyers directamente adentro)
+          if (flyersDir) {
+            categories.push({
+              id: `flyers:${flyersDir.path}`,
+              kind: 'flyers',
+              label: 'Flyers',
+              path: flyersDir.path,
+              serviceParam: 'Flyers',
+              loaded: false,
+              items: []
+            });
+          }
+
+          // 5. Carpeta Portafolio/Video/ (unificada, lee videos.txt sin subcategorías)
+          if (videoDir) {
+            categories.push({
+              id: `video:${videoDir.path}`,
+              kind: 'video',
+              label: 'Videos',
+              path: videoDir.path,
+              serviceParam: 'Reel Vertical',
+              loaded: false,
+              items: []
+            });
+          }
+
+          portfolioState.repo = repo;
+          portfolioState.categories = categories;
+          return true;
+        } catch (_) {
+          // Probar siguiente repositorio candidato
+        }
+      }
+      return false;
+    };
+
+    const loadCategoryItems = async (category) => {
+      if (!category || category.loaded || !portfolioState.repo) return;
+
+      const entries = await fetchGithubContents(portfolioState.repo, category.path);
+      if (!Array.isArray(entries)) {
+        category.loaded = true;
+        return;
+      }
+
+      const sortedFiles = entries
+        .filter((f) => f && f.type === 'file' && !f.name.startsWith('.'))
+        .sort((a, b) => a.name.localeCompare(b.name, 'es', { numeric: true, sensitivity: 'base' }));
+
+      if (category.kind === 'video') {
+        const videosTxtFile = sortedFiles.find((f) => f.name.toLowerCase() === 'videos.txt');
+        const directVideoFiles = sortedFiles.filter((f) => /\.(mp4|webm|mov)$/i.test(f.name));
+
+        let youtubeVideos = [];
+        if (videosTxtFile) {
+          try {
+            const localTxtUrl = encodeRepoPath(videosTxtFile.path);
+            let txtRes = await fetch(localTxtUrl);
+            if (!txtRes.ok && videosTxtFile.download_url) {
+              txtRes = await fetch(videosTxtFile.download_url);
+            }
+            if (txtRes.ok) {
+              const rawTxt = await txtRes.text();
+              youtubeVideos = parseVideosTxt(rawTxt, category.label, category.serviceParam);
+            }
+          } catch (_) {}
+        }
+
+        const fileVideos = directVideoFiles.map((file, idx) => {
+          const localVideoUrl = encodeRepoPath(file.path);
+          return {
+            type: 'video',
+            source: 'file',
+            src: localVideoUrl,
+            fallbackSrc: file.download_url || localVideoUrl,
+            categoryLabel: category.label,
+            title: formatFileTitle(file.name, category.label, youtubeVideos.length + idx),
+            desc: 'Producción audiovisual realizada por Rodeo Studios en Acacías, Meta.',
+            serviceParam: category.serviceParam
+          };
+        });
+
+        category.items = [...youtubeVideos, ...fileVideos];
+      } else {
+        // Categorías de Fotografía (Eventos, Gastronomía, Moda y Retratos, Party) o Flyers
+        const imageFiles = sortedFiles.filter((f) => /\.(jpe?g|png|webp|avif|gif)$/i.test(f.name));
+
+        category.items = imageFiles.map((file, idx) => {
+          const localRelativeUrl = encodeRepoPath(file.path);
+          return {
+            type: 'photo',
+            src: localRelativeUrl,
+            fallbackSrc: file.download_url || localRelativeUrl,
+            categoryLabel: category.label,
+            title: formatFileTitle(file.name, category.label, idx),
+            desc: category.kind === 'flyers'
+              ? 'Diseño gráfico y pieza promocional producida por Rodeo Studios.'
+              : `Fotografía profesional de ${category.label} producida por Rodeo Studios.`,
+            serviceParam: category.serviceParam
+          };
+        });
+      }
+
+      category.loaded = true;
+      writePortfolioCache();
+    };
+
+    const renderCategoryPills = () => {
+      if (!categoryBar) return;
+      categoryBar.innerHTML = '';
+
+      portfolioState.categories.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `filter-pill portfolio-pill${cat.id === portfolioState.activeCategoryId ? ' active' : ''}`;
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(cat.id === portfolioState.activeCategoryId));
+        btn.textContent = cat.label;
+
+        btn.addEventListener('click', () => {
+          if (cat.id === portfolioState.activeCategoryId) return;
+          selectCategory(cat.id);
+        });
+
+        categoryBar.appendChild(btn);
+      });
+    };
+
+    const renderActiveGrid = () => {
+      const activeCat = portfolioState.categories.find((c) => c.id === portfolioState.activeCategoryId);
+      if (!activeCat) return;
+
+      const items = activeCat.items || [];
+      portfolioState.visibleItems = items;
       portfolioGrid.innerHTML = '';
-      filteredIndices = [];
 
-      PORTFOLIO_ITEMS.forEach((item, index) => {
-        const matches = currentFilter === 'all' || item.categories.includes(currentFilter);
-        if (!matches) return;
+      if (portfolioCount) {
+        const unit = activeCat.kind === 'video'
+          ? (items.length === 1 ? 'video' : 'videos')
+          : activeCat.kind === 'flyers'
+            ? (items.length === 1 ? 'flyer' : 'flyers')
+            : (items.length === 1 ? 'fotografía' : 'fotografías');
+        portfolioCount.textContent = `${activeCat.label} • ${items.length} ${unit}`;
+      }
 
-        const filteredPos = filteredIndices.length;
-        filteredIndices.push(index);
+      if (items.length === 0) {
+        const emptyBox = document.createElement('div');
+        emptyBox.className = 'portfolio-state-box';
+        emptyBox.innerHTML = activeCat.kind === 'video'
+          ? 'Aún no hay enlaces publicados en <code>Portafolio/Video/videos.txt</code>.'
+          : `Aún no hay imágenes publicadas en <code>${cleanPlainText(activeCat.path, 80)}/</code>.`;
+        portfolioGrid.appendChild(emptyBox);
+        return;
+      }
 
+      items.forEach((item, idx) => {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'portfolio-card';
-        card.setAttribute('aria-label', `${item.title} — ${item.client}`);
+        card.setAttribute('aria-label', `${item.title} — ${item.categoryLabel}`);
 
-        const img = document.createElement('img');
-        img.className = 'portfolio-card-media';
-        const validVideoId = /^[a-zA-Z0-9_-]{11}$/.test(item.videoId || '') ? item.videoId : '';
-        img.src = item.type === 'video' && validVideoId
-          ? `https://i.ytimg.com/vi/${validVideoId}/hqdefault.jpg`
-          : item.src;
-        img.alt = `${item.title} (${item.client}) — Rodeo Studios`;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        card.appendChild(img);
+        if (item.type === 'video' && item.source === 'file') {
+          const vidPreview = document.createElement('video');
+          vidPreview.className = 'portfolio-card-media';
+          vidPreview.src = item.src;
+          vidPreview.muted = true;
+          vidPreview.preload = 'metadata';
+          card.appendChild(vidPreview);
+        } else {
+          const img = document.createElement('img');
+          img.className = 'portfolio-card-media';
+          img.src = item.type === 'video' ? item.thumbUrl : item.src;
+          img.alt = `${item.title} (${item.categoryLabel}) — Rodeo Studios`;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          if (item.fallbackSrc && item.fallbackSrc !== item.src) {
+            img.addEventListener('error', () => {
+              if (img.src !== item.fallbackSrc) img.src = item.fallbackSrc;
+            }, { once: true });
+          }
+          card.appendChild(img);
+        }
 
         const top = document.createElement('div');
         top.className = 'portfolio-card-top';
 
         const badge = document.createElement('span');
         badge.className = `portfolio-badge${item.type === 'video' ? ' is-video' : ''}`;
-        badge.textContent = getCategoryLabel(item);
+        badge.textContent = item.type === 'video' ? 'Video' : item.categoryLabel;
         top.appendChild(badge);
         card.appendChild(top);
 
@@ -769,7 +889,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const client = document.createElement('span');
         client.className = 'portfolio-card-client';
-        client.textContent = item.client;
+        client.textContent = item.categoryLabel;
 
         const title = document.createElement('h3');
         title.className = 'portfolio-card-title';
@@ -779,29 +899,63 @@ document.addEventListener('DOMContentLoaded', () => {
         info.appendChild(title);
         card.appendChild(info);
 
-        card.addEventListener('click', () => openLightbox(filteredPos));
+        card.addEventListener('click', () => openLightbox(idx));
         portfolioGrid.appendChild(card);
       });
+    };
 
-      if (portfolioCount) {
-        const total = filteredIndices.length;
-        portfolioCount.textContent = `${total} ${total === 1 ? 'pieza' : 'piezas'}`;
+    const selectCategory = async (categoryId) => {
+      portfolioState.activeCategoryId = categoryId;
+      renderCategoryPills();
+
+      const cat = portfolioState.categories.find((c) => c.id === categoryId);
+      if (!cat) return;
+
+      if (!cat.loaded) {
+        if (portfolioCount) portfolioCount.textContent = `Cargando ${cat.label}...`;
+        portfolioGrid.innerHTML = `<div class="portfolio-state-box">Cargando ${cleanPlainText(cat.label, 60)}...</div>`;
+        try {
+          await loadCategoryItems(cat);
+        } catch (_) {
+          portfolioGrid.innerHTML = `<div class="portfolio-state-box">No se pudo cargar ${cleanPlainText(cat.label, 60)} en este momento.</div>`;
+          return;
+        }
       }
+
+      renderActiveGrid();
     };
 
     const renderLightboxItem = () => {
-      if (!lightbox || !lightboxStage || filteredIndices.length === 0) return;
-      const item = PORTFOLIO_ITEMS[filteredIndices[activeFilteredPos]];
-      if (!item) return;
+      const list = portfolioState.visibleItems || [];
+      if (!lightbox || !lightboxStage || list.length === 0) return;
+
+      const total = list.length;
+      const safeIdx = ((portfolioState.lightboxIndex % total) + total) % total;
+      portfolioState.lightboxIndex = safeIdx;
+      const item = list[safeIdx];
 
       if (lightboxBadge) {
-        lightboxBadge.textContent = `${item.client} • ${getCategoryLabel(item)}`;
+        lightboxBadge.textContent = item.type === 'video'
+          ? 'Video • Rodeo Studios'
+          : `${item.categoryLabel} • Rodeo Studios`;
       }
       if (lightboxTitle) {
         lightboxTitle.textContent = item.title;
       }
+      if (lightboxCounter) {
+        lightboxCounter.textContent = total > 1 ? `${safeIdx + 1} / ${total}` : '';
+      }
       if (lightboxDesc) {
         lightboxDesc.textContent = item.desc;
+      }
+      if (lightboxSwipeHint) {
+        lightboxSwipeHint.textContent = total > 1 ? 'Desliza o usa las flechas' : 'Vista previa';
+      }
+      if (lightboxPrevBtn) {
+        lightboxPrevBtn.style.display = total > 1 ? 'inline-flex' : 'none';
+      }
+      if (lightboxNextBtn) {
+        lightboxNextBtn.style.display = total > 1 ? 'inline-flex' : 'none';
       }
       if (lightboxQuoteLink) {
         lightboxQuoteLink.href = `cotizar.html?servicio=${encodeURIComponent(item.serviceParam)}`;
@@ -809,7 +963,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       lightboxStage.innerHTML = '';
 
-      if (item.type === 'video' && /^[a-zA-Z0-9_-]{11}$/.test(item.videoId || '')) {
+      if (item.type === 'video' && item.source === 'youtube' && /^[a-zA-Z0-9_-]{11}$/.test(item.videoId || '')) {
         const iframe = document.createElement('iframe');
         iframe.className = 'portfolio-video-frame';
         iframe.src = `https://www.youtube-nocookie.com/embed/${item.videoId}?autoplay=1&rel=0&playsinline=1`;
@@ -819,17 +973,31 @@ document.addEventListener('DOMContentLoaded', () => {
         iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         iframe.allowFullscreen = true;
         lightboxStage.appendChild(iframe);
+      } else if (item.type === 'video' && item.source === 'file') {
+        const video = document.createElement('video');
+        video.className = 'portfolio-video-frame';
+        video.src = item.src;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        lightboxStage.appendChild(video);
       } else {
         const fullImg = document.createElement('img');
         fullImg.src = item.src;
-        fullImg.alt = `${item.title} — ${item.client}`;
+        fullImg.alt = `${item.title} — ${item.categoryLabel}`;
+        fullImg.draggable = false;
+        if (item.fallbackSrc && item.fallbackSrc !== item.src) {
+          fullImg.addEventListener('error', () => {
+            if (fullImg.src !== item.fallbackSrc) fullImg.src = item.fallbackSrc;
+          }, { once: true });
+        }
         lightboxStage.appendChild(fullImg);
       }
     };
 
-    const openLightbox = (filteredPos) => {
+    const openLightbox = (index) => {
       if (!lightbox) return;
-      activeFilteredPos = filteredPos;
+      portfolioState.lightboxIndex = index;
       renderLightboxItem();
       lightbox.classList.add('open');
       lightbox.setAttribute('aria-hidden', 'false');
@@ -845,19 +1013,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const stepLightbox = (delta) => {
-      if (filteredIndices.length === 0) return;
-      activeFilteredPos = (activeFilteredPos + delta + filteredIndices.length) % filteredIndices.length;
+      const total = (portfolioState.visibleItems || []).length;
+      if (total <= 1) return;
+      portfolioState.lightboxIndex = (portfolioState.lightboxIndex + delta + total) % total;
       renderLightboxItem();
     };
-
-    portfolioPills.forEach((pill) => {
-      pill.addEventListener('click', () => {
-        portfolioPills.forEach((p) => p.classList.remove('active'));
-        pill.classList.add('active');
-        currentFilter = pill.getAttribute('data-portfolio-filter') || 'all';
-        renderPortfolio();
-      });
-    });
 
     if (lightboxCloseBtn) {
       lightboxCloseBtn.addEventListener('click', closeLightbox);
@@ -882,7 +1042,53 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.key === 'ArrowRight') stepLightbox(1);
     });
 
-    renderPortfolio();
+    // Deslizar (Swipe) en móvil/tablet dentro del Lightbox
+    if (lightboxDialog) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      lightboxDialog.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length === 0) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      lightboxDialog.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || e.changedTouches.length === 0) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) {
+            stepLightbox(1);
+          } else {
+            stepLightbox(-1);
+          }
+        }
+      }, { passive: true });
+    }
+
+    // Inicializar portafolio dinámico desde GitHub + Caché
+    (async () => {
+      portfolioGrid.innerHTML = '<div class="portfolio-state-box">Cargando categorías del portafolio...</div>';
+
+      const cached = readPortfolioCache();
+      if (cached && Array.isArray(cached.categories) && cached.categories.length > 0) {
+        portfolioState.repo = cached.repo;
+        portfolioState.categories = cached.categories;
+        await selectCategory(portfolioState.categories[0].id);
+        return;
+      }
+
+      const found = await resolvePortfolioStructure();
+      if (!found || portfolioState.categories.length === 0) {
+        if (portfolioCount) portfolioCount.textContent = 'Sin carpetas detectadas';
+        portfolioGrid.innerHTML =
+          '<div class="portfolio-state-box">Crea la carpeta <code>Portafolio/</code> en la raíz del repositorio con <code>Fotografía/</code> (subcarpetas: Eventos, Gastronomía, Moda y Retratos, Party), <code>Flyers/</code> y <code>Video/videos.txt</code>.</div>';
+        return;
+      }
+
+      await selectCategory(portfolioState.categories[0].id);
+    })();
   }
 
   /* 6. FILTROS, BUSCADOR Y SELECCIÓN MÚLTIPLE EN TIENDA */
@@ -1068,7 +1274,6 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       if (isSubmittingQuote) return;
 
-      // Honeypot anti-bots
       const trap = document.getElementById('quoteWebsite');
       if (trap && trap.value.trim() !== '') return;
 
@@ -1367,7 +1572,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } catch (_) {}
 
-  // Detección por palabra completa (evita falsos positivos como "computadora" o "disputa")
   const isAbusiveOrOffTopic = (text) => {
     const normalized = text
       .toLowerCase()

@@ -815,14 +815,44 @@ body.is-home .site-header:not(.scrolled) .desktop-nav a {
 }
 
 /* ==========================================================================
-   GALERÍA DE PORTAFOLIO (6 SHORTS + 20 FOTOS + LIGHTBOX MODAL)
+   GALERÍA DE PORTAFOLIO DINÁMICO + LIGHTBOX MODAL DESLIZABLE
    ========================================================================== */
-.portfolio-filter-bar {
-  margin-bottom: 28px;
+.portfolio-controls-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 28px 0 28px;
 }
 
-.portfolio-filter-bar .tienda-result-count {
-  margin-left: auto;
+.portfolio-filter-bar {
+  margin: 0;
+}
+
+.portfolio-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+.portfolio-state-box {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 22px;
+  border-radius: 22px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+}
+
+.portfolio-state-box code {
+  color: var(--emerald-mint);
+  background: rgba(16, 185, 129, 0.1);
+  padding: 2px 7px;
+  border-radius: 6px;
 }
 
 .portfolio-grid {
@@ -1013,6 +1043,7 @@ body.is-home .site-header:not(.scrolled) .desktop-nav a {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  touch-action: pan-y;
 }
 
 .portfolio-lightbox-top {
@@ -1020,6 +1051,27 @@ body.is-home .site-header:not(.scrolled) .desktop-nav a {
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
+}
+
+.portfolio-lightbox-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.portfolio-lightbox-counter {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--emerald-mint);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.portfolio-lightbox-counter:empty {
+  display: none;
 }
 
 .portfolio-lightbox-badge {
@@ -1084,10 +1136,24 @@ body.is-home .site-header:not(.scrolled) .desktop-nav a {
   gap: 14px;
 }
 
+.portfolio-lightbox-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .portfolio-lightbox-desc {
   font-size: 0.9rem;
   line-height: 1.52;
   color: var(--text-secondary);
+}
+
+.portfolio-swipe-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .portfolio-lightbox-actions {
