@@ -451,7 +451,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 5E. PORTAFOLIO DINÁMICO:
+  /* 5E. PORTAFOLIO DINÁMICO (SIN NOMBRES NI NUMERACIÓN EN PIEZAS):
      Estructura esperada en el repositorio:
        Portafolio/
          Fotografía/
@@ -465,11 +465,12 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================================== */
   const portfolioGrid = document.getElementById('portfolioGrid');
   if (portfolioGrid) {
-    // Repositorios candidatos en GitHub (pon el nombre exacto de tu repo de primero si es distinto)
+    // Repositorios candidatos en GitHub
     const PORTFOLIO_GITHUB_REPOS = [
+      'CXMLZ/rodeostudios-landing',
       'cxmilz/rodeostudios-landing'
     ];
-    const PORTFOLIO_CACHE_KEY = 'rodeo_portfolio_dynamic_cache_v2';
+    const PORTFOLIO_CACHE_KEY = 'rodeo_portfolio_dynamic_cache_v4';
     const PORTFOLIO_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutos
 
     const categoryBar = document.getElementById('portfolioCategoryBar');
@@ -531,20 +532,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return 'Fotografía y Video';
     };
 
-    const formatFileTitle = (fileName, categoryLabel, fallbackIndex) => {
-      const withoutExt = String(fileName || '').replace(/\.[^.]+$/, '');
-      if (/^(img|dsc|mg|pxl|vid|mov|screenshot|captura|photo|foto)[-_]?\d+$/i.test(withoutExt)) {
-        return `${categoryLabel} • #${String(fallbackIndex + 1).padStart(2, '0')}`;
-      }
-      const clean = withoutExt
-        .replace(/^\d+[-_\s]*/, '')
-        .replace(/[-_]+/g, ' ')
-        .trim();
-      return clean
-        ? clean.charAt(0).toUpperCase() + clean.slice(1)
-        : `${categoryLabel} • #${String(fallbackIndex + 1).padStart(2, '0')}`;
-    };
-
     const extractYoutubeId = (rawUrl) => {
       const str = String(rawUrl || '').trim();
       if (!str) return '';
@@ -571,18 +558,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const parts = trimmed.split('|');
         const urlPart = (parts[0] || '').trim();
-        const customTitle = (parts[1] || '').trim();
         const videoId = extractYoutubeId(urlPart);
         if (!videoId) return;
 
-        const index = videos.length;
         videos.push({
           type: 'video',
           source: 'youtube',
           videoId,
           thumbUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
           categoryLabel,
-          title: customTitle || `Producción Audiovisual #${String(index + 1).padStart(2, '0')}`,
           desc: 'Producción audiovisual realizada por Rodeo Studios en Acacías, Meta.',
           serviceParam
         });
@@ -731,7 +715,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .sort((a, b) => a.name.localeCompare(b.name, 'es', { numeric: true, sensitivity: 'base' }));
 
       if (category.kind === 'video') {
-        const videosTxtFile = sortedFiles.find((f) => f.name.toLowerCase() === 'videos.txt');
+        const videosTxtFile = sortedFiles.find((f) => /^videos?\.txt$/i.test(f.name));
         const directVideoFiles = sortedFiles.filter((f) => /\.(mp4|webm|mov)$/i.test(f.name));
 
         let youtubeVideos = [];
@@ -749,7 +733,7 @@ document.addEventListener('DOMContentLoaded', () => {
           } catch (_) {}
         }
 
-        const fileVideos = directVideoFiles.map((file, idx) => {
+        const fileVideos = directVideoFiles.map((file) => {
           const localVideoUrl = encodeRepoPath(file.path);
           return {
             type: 'video',
@@ -757,7 +741,6 @@ document.addEventListener('DOMContentLoaded', () => {
             src: localVideoUrl,
             fallbackSrc: file.download_url || localVideoUrl,
             categoryLabel: category.label,
-            title: formatFileTitle(file.name, category.label, youtubeVideos.length + idx),
             desc: 'Producción audiovisual realizada por Rodeo Studios en Acacías, Meta.',
             serviceParam: category.serviceParam
           };
@@ -768,14 +751,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Categorías de Fotografía (Eventos, Gastronomía, Moda y Retratos, Party) o Flyers
         const imageFiles = sortedFiles.filter((f) => /\.(jpe?g|png|webp|avif|gif)$/i.test(f.name));
 
-        category.items = imageFiles.map((file, idx) => {
+        category.items = imageFiles.map((file) => {
           const localRelativeUrl = encodeRepoPath(file.path);
           return {
             type: 'photo',
             src: localRelativeUrl,
             fallbackSrc: file.download_url || localRelativeUrl,
             categoryLabel: category.label,
-            title: formatFileTitle(file.name, category.label, idx),
             desc: category.kind === 'flyers'
               ? 'Diseño gráfico y pieza promocional producida por Rodeo Studios.'
               : `Fotografía profesional de ${category.label} producida por Rodeo Studios.`,
@@ -840,7 +822,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'portfolio-card';
-        card.setAttribute('aria-label', `${item.title} — ${item.categoryLabel}`);
+        card.setAttribute('aria-label', item.categoryLabel);
 
         if (item.type === 'video' && item.source === 'file') {
           const vidPreview = document.createElement('video');
@@ -853,7 +835,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const img = document.createElement('img');
           img.className = 'portfolio-card-media';
           img.src = item.type === 'video' ? item.thumbUrl : item.src;
-          img.alt = `${item.title} (${item.categoryLabel}) — Rodeo Studios`;
+          img.alt = `${item.categoryLabel} — Rodeo Studios`;
           img.loading = 'lazy';
           img.decoding = 'async';
           if (item.fallbackSrc && item.fallbackSrc !== item.src) {
@@ -880,21 +862,6 @@ document.addEventListener('DOMContentLoaded', () => {
           playPill.textContent = '▶';
           card.appendChild(playPill);
         }
-
-        const info = document.createElement('div');
-        info.className = 'portfolio-card-info';
-
-        const client = document.createElement('span');
-        client.className = 'portfolio-card-client';
-        client.textContent = item.categoryLabel;
-
-        const title = document.createElement('h3');
-        title.className = 'portfolio-card-title';
-        title.textContent = item.title;
-
-        info.appendChild(client);
-        info.appendChild(title);
-        card.appendChild(info);
 
         card.addEventListener('click', () => openLightbox(idx));
         portfolioGrid.appendChild(card);
@@ -937,7 +904,8 @@ document.addEventListener('DOMContentLoaded', () => {
           : `${item.categoryLabel} • Rodeo Studios`;
       }
       if (lightboxTitle) {
-        lightboxTitle.textContent = item.title;
+        lightboxTitle.textContent = '';
+        lightboxTitle.style.display = 'none';
       }
       if (lightboxCounter) {
         lightboxCounter.textContent = total > 1 ? `${safeIdx + 1} / ${total}` : '';
@@ -964,7 +932,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const iframe = document.createElement('iframe');
         iframe.className = 'portfolio-video-frame';
         iframe.src = `https://www.youtube-nocookie.com/embed/${item.videoId}?autoplay=1&rel=0&playsinline=1`;
-        iframe.title = item.title;
+        iframe.title = `${item.categoryLabel} — Rodeo Studios`;
         iframe.loading = 'lazy';
         iframe.referrerPolicy = 'strict-origin-when-cross-origin';
         iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
@@ -981,7 +949,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         const fullImg = document.createElement('img');
         fullImg.src = item.src;
-        fullImg.alt = `${item.title} — ${item.categoryLabel}`;
+        fullImg.alt = `${item.categoryLabel} — Rodeo Studios`;
         fullImg.draggable = false;
         if (item.fallbackSrc && item.fallbackSrc !== item.src) {
           fullImg.addEventListener('error', () => {
