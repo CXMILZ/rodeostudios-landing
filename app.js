@@ -467,10 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (portfolioGrid) {
     // Repositorios candidatos en GitHub (pon el nombre exacto de tu repo de primero si es distinto)
     const PORTFOLIO_GITHUB_REPOS = [
-      'cxmilz/rodeo.lat',
-      'cxmilz/rodeo',
-      'cxmilz/rodeo-studios',
-      'cxmilz/rodeostudios'
+      'cxmilz/rodeostudios-landing'
     ];
     const PORTFOLIO_CACHE_KEY = 'rodeo_portfolio_dynamic_cache_v2';
     const PORTFOLIO_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutos
