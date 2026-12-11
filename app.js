@@ -451,7 +451,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 5E. PORTAFOLIO DINÁMICO ULTRARRÁPIDO (1 SOLA LLAMADA API + CACHÉ PERSISTENTE + PRECARGA 0ms):
+  /* 5E. PORTAFOLIO DINÁMICO DIRECTO (CARGA RÁPIDA + PRECARGA LIGHTBOX 0ms + ANTIBLOQUEO API):
      Estructura esperada en el repositorio:
        Portafolio/
          Fotografía/
@@ -465,9 +465,27 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================================== */
   const portfolioGrid = document.getElementById('portfolioGrid');
   if (portfolioGrid) {
-    const PORTFOLIO_REPO = 'CXMILZ/rodeostudios-landing';
-    const PORTFOLIO_CACHE_KEY = 'rodeo_portfolio_tree_cache_v5';
-    const PORTFOLIO_CACHE_TTL_MS = 15 * 60 * 1000; // 15 min SWR
+    const detectRepoSlug = () => {
+      const explicit = portfolioGrid.getAttribute('data-repo');
+      if (explicit && /^[^/\s]+\/[^/\s]+$/.test(explicit.trim())) {
+        return explicit.trim();
+      }
+      const host = window.location.hostname || '';
+      const ghMatch = host.match(/^([a-zA-Z0-9-]+)\.github\.io$/i);
+      if (ghMatch) {
+        const owner = ghMatch[1];
+        const seg = (window.location.pathname || '').split('/').filter(Boolean)[0];
+        if (seg && !seg.includes('.')) {
+          return `${owner}/${seg}`;
+        }
+      }
+      return 'CXMILZ/rodeostudios-landing';
+    };
+
+    const PORTFOLIO_REPO = detectRepoSlug();
+    const PORTFOLIO_CACHE_KEY = 'rodeo_portfolio_tree_cache_v6';
+    const PORTFOLIO_BACKUP_KEY = 'rodeo_portfolio_tree_backup_v6';
+    const PORTFOLIO_CACHE_TTL_MS = 20 * 60 * 1000; // 20 min SWR
 
     const categoryBar = document.getElementById('portfolioCategoryBar');
     const portfolioCount = document.getElementById('portfolioCount');
@@ -488,15 +506,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const portfolioState = {
       repo: PORTFOLIO_REPO,
       branch: 'main',
-      categories: [], // [{ id, kind: 'photo-sub' | 'flyers' | 'video', label, path, serviceParam, items: [] }]
+      categories: [],
       activeCategoryId: '',
       visibleItems: [],
       lightboxIndex: 0
     };
 
-    // Caché en RAM de imágenes ya descargadas/decodificadas para apertura 0ms en Lightbox
-    const preloadedLightboxCache = new Map();
-    let lightboxRenderToken = 0;
+    // Caché en RAM de imágenes ya decodificadas para apertura 0ms en Lightbox
+    const preloadedImagePromises = new Map();
 
     const normalizeKey = (str) => {
       return String(str || '')
@@ -524,27 +541,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const encodedPath = encodeRepoPath(repoPath);
       const localUrl = encodedPath;
       const rawUrl = `https://raw.githubusercontent.com/${repo}/${branch || 'main'}/${encodedPath}`;
-      const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-      const isLocalhost = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
-      const isAnimatedOrVector = /\.(gif|svg)$/i.test(repoPath);
-
-      if (!isHttp || isLocalhost || isAnimatedOrVector) {
-        return {
-          thumbSrc: localUrl,
-          fullSrc: localUrl,
-          fallbackSrc: rawUrl
-        };
-      }
-
-      const publicOriginUrl = window.location.hostname === 'rodeo.lat'
-        ? `https://rodeo.lat/${encodedPath}`
-        : rawUrl;
-
       return {
-        thumbSrc: `https://wsrv.nl/?url=${encodeURIComponent(publicOriginUrl)}&w=640&q=78&output=webp`,
-        fullSrc: `https://wsrv.nl/?url=${encodeURIComponent(publicOriginUrl)}&w=1800&q=86&output=webp`,
-        fallbackSrc: localUrl,
-        rawFallbackSrc: rawUrl
+        src: localUrl,
+        fallbackSrc: rawUrl
       };
     };
 
@@ -604,30 +603,51 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const readPortfolioCache = () => {
-      try {
-        const raw = localStorage.getItem(PORTFOLIO_CACHE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.categories) || parsed.categories.length === 0) {
-          return null;
-        }
-        return {
-          ...parsed,
-          isFresh: (Date.now() - (parsed.savedAt || 0)) <= PORTFOLIO_CACHE_TTL_MS
-        };
-      } catch (_) {
-        return null;
+      const keys = [PORTFOLIO_CACHE_KEY, PORTFOLIO_BACKUP_KEY, 'rodeo_portfolio_tree_cache_v5'];
+      for (const key of keys) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.categories) || parsed.categories.length === 0) {
+            continue;
+          }
+          // Sanitizar rutas de caché vieja si venían con wsrv.nl
+          const sanitizedCategories = parsed.categories.map((cat) => ({
+            ...cat,
+            items: (cat.items || []).map((item) => {
+              if (item.type !== 'photo') return item;
+              const cleanSrc = item.fallbackSrc || item.src || '';
+              const cleanRaw = item.rawFallbackSrc || item.fallbackSrc || cleanSrc;
+              return {
+                ...item,
+                src: cleanSrc,
+                fallbackSrc: cleanRaw
+              };
+            })
+          }));
+
+          return {
+            repo: parsed.repo || PORTFOLIO_REPO,
+            branch: parsed.branch || 'main',
+            categories: sanitizedCategories,
+            isFresh: key === PORTFOLIO_CACHE_KEY && (Date.now() - (parsed.savedAt || 0)) <= PORTFOLIO_CACHE_TTL_MS
+          };
+        } catch (_) {}
       }
+      return null;
     };
 
     const writePortfolioCache = () => {
+      const serialized = JSON.stringify({
+        savedAt: Date.now(),
+        repo: portfolioState.repo,
+        branch: portfolioState.branch,
+        categories: portfolioState.categories
+      });
       try {
-        localStorage.setItem(PORTFOLIO_CACHE_KEY, JSON.stringify({
-          savedAt: Date.now(),
-          repo: portfolioState.repo,
-          branch: portfolioState.branch,
-          categories: portfolioState.categories
-        }));
+        localStorage.setItem(PORTFOLIO_CACHE_KEY, serialized);
+        localStorage.setItem(PORTFOLIO_BACKUP_KEY, serialized);
       } catch (_) {}
     };
 
@@ -647,239 +667,258 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    // Obtiene TODO el árbol del portafolio en UNA SOLA petición a GitHub (evita límite 403)
-    const fetchPortfolioFromGitTree = async () => {
+    const buildCategoriesFromPaths = async (filePaths, repo, branch) => {
+      let portfolioRootName = null;
+      for (const p of filePaths) {
+        const firstSeg = String(p || '').split('/')[0];
+        if (normalizeKey(firstSeg) === 'portafolio') {
+          portfolioRootName = firstSeg;
+          break;
+        }
+      }
+      if (!portfolioRootName) return [];
+
+      const prefix = `${portfolioRootName}/`;
+      const sortedPaths = filePaths
+        .filter((p) => typeof p === 'string' && p.startsWith(prefix))
+        .sort((a, b) => a.localeCompare(b, 'es', { numeric: true, sensitivity: 'base' }));
+
+      const photoSubMap = new Map();
+      const loosePhotoItems = [];
+      const flyersItems = [];
+      const directVideoItems = [];
+      let videosTxtPath = null;
+      let videoFolderLabel = 'Videos';
+      let flyersFolderLabel = 'Flyers';
+
+      for (const fullPath of sortedPaths) {
+        const relPath = fullPath.slice(prefix.length);
+        const parts = relPath.split('/').filter(Boolean);
+        if (parts.length < 2) continue;
+        if (parts.some((seg) => seg.startsWith('.'))) continue;
+
+        const topFolder = parts[0];
+        const topNorm = normalizeKey(topFolder);
+        const fileName = parts[parts.length - 1];
+        const isImage = /\.(jpe?g|png|webp|avif|gif)$/i.test(fileName);
+        const isVideoFile = /\.(mp4|webm|mov)$/i.test(fileName);
+
+        if (/^fotografia(s)?$/.test(topNorm)) {
+          if (!isImage) continue;
+          const srcs = buildImageSources(fullPath, repo, branch);
+          if (parts.length >= 3) {
+            const subFolderName = parts[1];
+            const subKey = normalizeKey(subFolderName);
+            const label = formatCategoryLabel(subFolderName);
+            const serviceParam = inferServiceParam(label, 'photo-sub');
+            if (!photoSubMap.has(subKey)) {
+              photoSubMap.set(subKey, {
+                id: `photo:${portfolioRootName}/${topFolder}/${subFolderName}`,
+                kind: 'photo-sub',
+                label,
+                path: `${portfolioRootName}/${topFolder}/${subFolderName}`,
+                serviceParam,
+                items: []
+              });
+            }
+            photoSubMap.get(subKey).items.push({
+              type: 'photo',
+              src: srcs.src,
+              fallbackSrc: srcs.fallbackSrc,
+              categoryLabel: label,
+              desc: `Fotografía profesional de ${label} producida por Rodeo Studios.`,
+              serviceParam
+            });
+          } else {
+            loosePhotoItems.push({
+              type: 'photo',
+              src: srcs.src,
+              fallbackSrc: srcs.fallbackSrc,
+              categoryLabel: 'Fotografía',
+              desc: 'Fotografía profesional producida por Rodeo Studios.',
+              serviceParam: 'Fotografía y Video'
+            });
+          }
+        } else if (/^flyer(s)?$/.test(topNorm)) {
+          flyersFolderLabel = formatCategoryLabel(topFolder) || 'Flyers';
+          if (!isImage) continue;
+          const srcs = buildImageSources(fullPath, repo, branch);
+          flyersItems.push({
+            type: 'photo',
+            src: srcs.src,
+            fallbackSrc: srcs.fallbackSrc,
+            categoryLabel: flyersFolderLabel,
+            desc: 'Diseño gráfico y pieza promocional producida por Rodeo Studios.',
+            serviceParam: 'Flyers'
+          });
+        } else if (/^video(s)?$/.test(topNorm)) {
+          videoFolderLabel = 'Videos';
+          if (/^videos?\.txt$/i.test(fileName)) {
+            videosTxtPath = fullPath;
+          } else if (isVideoFile) {
+            const localVideoUrl = encodeRepoPath(fullPath);
+            directVideoItems.push({
+              type: 'video',
+              source: 'file',
+              src: localVideoUrl,
+              fallbackSrc: `https://raw.githubusercontent.com/${repo}/${branch}/${localVideoUrl}`,
+              categoryLabel: videoFolderLabel,
+              desc: 'Producción audiovisual realizada por Rodeo Studios en Acacías, Meta.',
+              serviceParam: 'Reel Vertical'
+            });
+          }
+        }
+      }
+
+      const categories = Array.from(photoSubMap.values()).sort((a, b) =>
+        a.label.localeCompare(b.label, 'es', { numeric: true, sensitivity: 'base' })
+      );
+
+      if (loosePhotoItems.length > 0) {
+        categories.unshift({
+          id: `photo:${portfolioRootName}/Fotografía`,
+          kind: 'photo-sub',
+          label: 'Fotografía',
+          path: `${portfolioRootName}/Fotografía`,
+          serviceParam: 'Fotografía y Video',
+          items: loosePhotoItems
+        });
+      }
+
+      if (flyersItems.length > 0) {
+        categories.push({
+          id: `flyers:${portfolioRootName}/Flyers`,
+          kind: 'flyers',
+          label: flyersFolderLabel,
+          path: `${portfolioRootName}/Flyers`,
+          serviceParam: 'Flyers',
+          items: flyersItems
+        });
+      }
+
+      let youtubeVideos = [];
+      if (videosTxtPath) {
+        const rawTxtUrl = `https://raw.githubusercontent.com/${repo}/${branch}/${encodeRepoPath(videosTxtPath)}`;
+        youtubeVideos = await loadVideosFromPath(videosTxtPath, rawTxtUrl, videoFolderLabel, 'Reel Vertical');
+      }
+
+      const allVideos = [...youtubeVideos, ...directVideoItems];
+      if (allVideos.length > 0 || videosTxtPath) {
+        categories.push({
+          id: `video:${portfolioRootName}/Video`,
+          kind: 'video',
+          label: videoFolderLabel,
+          path: `${portfolioRootName}/Video`,
+          serviceParam: 'Reel Vertical',
+          items: allVideos
+        });
+      }
+
+      return categories;
+    };
+
+    // Capa opcional 0-API: lee Portafolio/manifest.json si existe en el servidor
+    const fetchPortfolioFromManifest = async () => {
+      try {
+        const res = await fetch(`Portafolio/manifest.json?t=${Math.floor(Date.now() / 60000)}`);
+        if (!res.ok) return null;
+        const json = await res.json();
+        const rawFiles = Array.isArray(json) ? json : (Array.isArray(json && json.files) ? json.files : null);
+        if (!rawFiles || rawFiles.length === 0) return null;
+        const normalizedPaths = rawFiles.map((f) => (f.startsWith('Portafolio/') ? f : `Portafolio/${f}`));
+        const categories = await buildCategoriesFromPaths(normalizedPaths, PORTFOLIO_REPO, 'main');
+        if (categories.length > 0) {
+          return { repo: PORTFOLIO_REPO, branch: 'main', categories };
+        }
+      } catch (_) {}
+      return null;
+    };
+
+    // Capa principal GitHub: 1 sola petición al árbol completo
+    const fetchPortfolioTree = async () => {
+      const fromManifest = await fetchPortfolioFromManifest();
+      if (fromManifest) return fromManifest;
+
       const branches = ['main', 'master'];
+      let rateLimited = false;
+
       for (const branch of branches) {
         try {
           const url = `https://api.github.com/repos/${PORTFOLIO_REPO}/git/trees/${branch}?recursive=1`;
           const res = await fetch(url, {
             headers: { Accept: 'application/vnd.github.v3+json' }
           });
+          if (res.status === 403 || res.status === 429) {
+            rateLimited = true;
+            break;
+          }
           if (!res.ok) continue;
 
           const data = await res.json();
           if (!data || !Array.isArray(data.tree)) continue;
 
-          // Detectar carpeta raíz Portafolio/ (insensible a mayúsculas)
-          let portfolioRootName = null;
-          for (const node of data.tree) {
-            if (!node || !node.path) continue;
-            const firstSeg = node.path.split('/')[0];
-            if (normalizeKey(firstSeg) === 'portafolio') {
-              portfolioRootName = firstSeg;
-              break;
-            }
-          }
-          if (!portfolioRootName) continue;
+          const blobPaths = data.tree
+            .filter((node) => node && node.type === 'blob' && node.path)
+            .map((node) => node.path);
 
-          const prefix = `${portfolioRootName}/`;
-          const blobs = data.tree
-            .filter((node) => node && node.type === 'blob' && node.path.startsWith(prefix))
-            .sort((a, b) => a.path.localeCompare(b.path, 'es', { numeric: true, sensitivity: 'base' }));
-
-          const photoSubMap = new Map();
-          const loosePhotoItems = [];
-          const flyersItems = [];
-          const directVideoItems = [];
-          let videosTxtNode = null;
-          let videoFolderLabel = 'Videos';
-          let flyersFolderLabel = 'Flyers';
-
-          for (const blob of blobs) {
-            const relPath = blob.path.slice(prefix.length);
-            const parts = relPath.split('/').filter(Boolean);
-            if (parts.length < 2) continue;
-            if (parts.some((seg) => seg.startsWith('.'))) continue;
-
-            const topFolder = parts[0];
-            const topNorm = normalizeKey(topFolder);
-            const fileName = parts[parts.length - 1];
-            const isImage = /\.(jpe?g|png|webp|avif|gif)$/i.test(fileName);
-            const isVideoFile = /\.(mp4|webm|mov)$/i.test(fileName);
-
-            if (/^fotografia(s)?$/.test(topNorm)) {
-              if (!isImage) continue;
-              if (parts.length >= 3) {
-                const subFolderName = parts[1];
-                const subKey = normalizeKey(subFolderName);
-                const label = formatCategoryLabel(subFolderName);
-                const serviceParam = inferServiceParam(label, 'photo-sub');
-                if (!photoSubMap.has(subKey)) {
-                  photoSubMap.set(subKey, {
-                    id: `photo:${portfolioRootName}/${topFolder}/${subFolderName}`,
-                    kind: 'photo-sub',
-                    label,
-                    path: `${portfolioRootName}/${topFolder}/${subFolderName}`,
-                    serviceParam,
-                    items: []
-                  });
-                }
-                const srcs = buildImageSources(blob.path, PORTFOLIO_REPO, branch);
-                photoSubMap.get(subKey).items.push({
-                  type: 'photo',
-                  thumbSrc: srcs.thumbSrc,
-                  fullSrc: srcs.fullSrc,
-                  fallbackSrc: srcs.fallbackSrc,
-                  rawFallbackSrc: srcs.rawFallbackSrc,
-                  categoryLabel: label,
-                  desc: `Fotografía profesional de ${label} producida por Rodeo Studios.`,
-                  serviceParam
-                });
-              } else {
-                const srcs = buildImageSources(blob.path, PORTFOLIO_REPO, branch);
-                loosePhotoItems.push({
-                  type: 'photo',
-                  thumbSrc: srcs.thumbSrc,
-                  fullSrc: srcs.fullSrc,
-                  fallbackSrc: srcs.fallbackSrc,
-                  rawFallbackSrc: srcs.rawFallbackSrc,
-                  categoryLabel: 'Fotografía',
-                  desc: 'Fotografía profesional producida por Rodeo Studios.',
-                  serviceParam: 'Fotografía y Video'
-                });
-              }
-            } else if (/^flyer(s)?$/.test(topNorm)) {
-              flyersFolderLabel = formatCategoryLabel(topFolder) || 'Flyers';
-              if (!isImage) continue;
-              const srcs = buildImageSources(blob.path, PORTFOLIO_REPO, branch);
-              flyersItems.push({
-                type: 'photo',
-                thumbSrc: srcs.thumbSrc,
-                fullSrc: srcs.fullSrc,
-                fallbackSrc: srcs.fallbackSrc,
-                rawFallbackSrc: srcs.rawFallbackSrc,
-                categoryLabel: flyersFolderLabel,
-                desc: 'Diseño gráfico y pieza promocional producida por Rodeo Studios.',
-                serviceParam: 'Flyers'
-              });
-            } else if (/^video(s)?$/.test(topNorm)) {
-              videoFolderLabel = 'Videos';
-              if (/^videos?\.txt$/i.test(fileName)) {
-                videosTxtNode = blob;
-              } else if (isVideoFile) {
-                const localVideoUrl = encodeRepoPath(blob.path);
-                directVideoItems.push({
-                  type: 'video',
-                  source: 'file',
-                  src: localVideoUrl,
-                  fallbackSrc: `https://raw.githubusercontent.com/${PORTFOLIO_REPO}/${branch}/${localVideoUrl}`,
-                  categoryLabel: videoFolderLabel,
-                  desc: 'Producción audiovisual realizada por Rodeo Studios en Acacías, Meta.',
-                  serviceParam: 'Reel Vertical'
-                });
-              }
-            }
-          }
-
-          const categories = Array.from(photoSubMap.values()).sort((a, b) =>
-            a.label.localeCompare(b.label, 'es', { numeric: true, sensitivity: 'base' })
-          );
-
-          if (loosePhotoItems.length > 0) {
-            categories.unshift({
-              id: `photo:${portfolioRootName}/Fotografía`,
-              kind: 'photo-sub',
-              label: 'Fotografía',
-              path: `${portfolioRootName}/Fotografía`,
-              serviceParam: 'Fotografía y Video',
-              items: loosePhotoItems
-            });
-          }
-
-          if (flyersItems.length > 0) {
-            categories.push({
-              id: `flyers:${portfolioRootName}/Flyers`,
-              kind: 'flyers',
-              label: flyersFolderLabel,
-              path: `${portfolioRootName}/Flyers`,
-              serviceParam: 'Flyers',
-              items: flyersItems
-            });
-          }
-
-          let youtubeVideos = [];
-          if (videosTxtNode) {
-            const rawTxtUrl = `https://raw.githubusercontent.com/${PORTFOLIO_REPO}/${branch}/${encodeRepoPath(videosTxtNode.path)}`;
-            youtubeVideos = await loadVideosFromPath(videosTxtNode.path, rawTxtUrl, videoFolderLabel, 'Reel Vertical');
-          }
-
-          const allVideos = [...youtubeVideos, ...directVideoItems];
-          if (allVideos.length > 0 || videosTxtNode) {
-            categories.push({
-              id: `video:${portfolioRootName}/Video`,
-              kind: 'video',
-              label: videoFolderLabel,
-              path: `${portfolioRootName}/Video`,
-              serviceParam: 'Reel Vertical',
-              items: allVideos
-            });
-          }
-
+          const categories = await buildCategoriesFromPaths(blobPaths, PORTFOLIO_REPO, branch);
           if (categories.length > 0) {
             return { repo: PORTFOLIO_REPO, branch, categories };
           }
-        } catch (_) {
-          // Probar siguiente rama
-        }
+        } catch (_) {}
       }
-      return null;
+
+      return { error: rateLimited ? 'rate_limit' : 'not_found' };
     };
 
-    // Precarga silenciosa en RAM + decode() para apertura 0ms en Lightbox
-    const preloadLightboxImage = (item) => {
+    // Precarga y decodifica imágenes en RAM para apertura instantánea (0ms) en Lightbox
+    const preloadPhotoItem = (item) => {
       if (!item || item.type !== 'photo') return Promise.resolve(null);
-      const targetSrc = item.fullSrc || item.thumbSrc;
-      if (!targetSrc) return Promise.resolve(null);
+      const primaryUrl = item.resolvedSrc || item.src;
+      if (!primaryUrl) return Promise.resolve(null);
 
-      if (preloadedLightboxCache.has(targetSrc)) {
-        return preloadedLightboxCache.get(targetSrc);
+      if (preloadedImagePromises.has(primaryUrl)) {
+        return preloadedImagePromises.get(primaryUrl);
       }
 
-      const promise = new Promise((resolve) => {
+      const task = new Promise((resolve) => {
         const img = new Image();
         img.decoding = 'async';
-        let triedLocalFallback = false;
-        let triedRawFallback = false;
+        let triedFallback = false;
 
-        const finish = async (resolvedSrc) => {
+        const done = async (finalSrc) => {
+          item.resolvedSrc = finalSrc;
           try {
             if (typeof img.decode === 'function') {
               await img.decode();
             }
           } catch (_) {}
-          resolve({ img, resolvedSrc });
+          resolve(finalSrc);
         };
 
-        img.onload = () => finish(img.src);
+        img.onload = () => done(img.src);
         img.onerror = () => {
-          if (!triedLocalFallback && item.fallbackSrc && img.src !== item.fallbackSrc) {
-            triedLocalFallback = true;
+          if (!triedFallback && item.fallbackSrc && img.src !== item.fallbackSrc) {
+            triedFallback = true;
             img.src = item.fallbackSrc;
-            return;
-          }
-          if (!triedRawFallback && item.rawFallbackSrc && img.src !== item.rawFallbackSrc) {
-            triedRawFallback = true;
-            img.src = item.rawFallbackSrc;
             return;
           }
           resolve(null);
         };
 
-        img.src = targetSrc;
+        img.src = primaryUrl;
       });
 
-      preloadedLightboxCache.set(targetSrc, promise);
-      return promise;
+      preloadedImagePromises.set(primaryUrl, task);
+      return task;
     };
 
     const preloadNeighbors = (centerIndex) => {
       const list = portfolioState.visibleItems || [];
       if (list.length === 0) return;
-      const offsets = [0, 1, -1, 2, 3];
-      offsets.forEach((offset) => {
+      [0, 1, -1, 2].forEach((offset) => {
         const idx = ((centerIndex + offset) % list.length + list.length) % list.length;
-        preloadLightboxImage(list[idx]);
+        preloadPhotoItem(list[idx]);
       });
     };
 
@@ -947,20 +986,23 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           const img = document.createElement('img');
           img.className = 'portfolio-card-media';
-          const primaryThumb = item.type === 'video' ? item.thumbUrl : (item.thumbSrc || item.src);
-          img.src = primaryThumb;
+          const initialSrc = item.type === 'video' ? item.thumbUrl : (item.resolvedSrc || item.src);
+          img.src = initialSrc;
           img.alt = `${item.categoryLabel} — Rodeo Studios`;
-          img.loading = idx < 6 ? 'eager' : 'lazy';
+          img.loading = idx < 8 ? 'eager' : 'lazy';
           img.decoding = 'async';
 
-          let fallbackStep = 0;
+          let triedFallback = false;
+          img.addEventListener('load', () => {
+            if (item.type === 'photo') {
+              item.resolvedSrc = img.src;
+            }
+          }, { once: true });
+
           img.addEventListener('error', () => {
-            if (fallbackStep === 0 && item.fallbackSrc && img.src !== item.fallbackSrc) {
-              fallbackStep = 1;
+            if (!triedFallback && item.fallbackSrc && img.src !== item.fallbackSrc) {
+              triedFallback = true;
               img.src = item.fallbackSrc;
-            } else if (fallbackStep <= 1 && item.rawFallbackSrc && img.src !== item.rawFallbackSrc) {
-              fallbackStep = 2;
-              img.src = item.rawFallbackSrc;
             }
           });
           card.appendChild(img);
@@ -982,18 +1024,13 @@ document.addEventListener('DOMContentLoaded', () => {
           playPill.textContent = '▶';
           card.appendChild(playPill);
         } else {
-          // Al pasar el dedo o cursor sobre la tarjeta, precarga la versión HD antes del clic
-          card.addEventListener('pointerenter', () => preloadLightboxImage(item), { once: true, passive: true });
-          card.addEventListener('touchstart', () => preloadLightboxImage(item), { once: true, passive: true });
+          card.addEventListener('pointerenter', () => preloadNeighbors(idx), { once: true, passive: true });
+          card.addEventListener('touchstart', () => preloadNeighbors(idx), { once: true, passive: true });
         }
 
         card.addEventListener('click', () => openLightbox(idx));
         portfolioGrid.appendChild(card);
       });
-
-      // Precarga en segundo plano las 2 primeras fotos de la categoría activa
-      if (items[0] && items[0].type === 'photo') preloadLightboxImage(items[0]);
-      if (items[1] && items[1].type === 'photo') preloadLightboxImage(items[1]);
     };
 
     const selectCategory = (categoryId) => {
@@ -1010,7 +1047,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const safeIdx = ((portfolioState.lightboxIndex % total) + total) % total;
       portfolioState.lightboxIndex = safeIdx;
       const item = list[safeIdx];
-      const currentToken = ++lightboxRenderToken;
 
       if (lightboxBadge) {
         lightboxBadge.textContent = item.type === 'video'
@@ -1066,40 +1102,29 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Renderizado instantáneo 0ms usando miniatura ya en caché + swap limpio a HD
-      const stageWrap = document.createElement('div');
-      stageWrap.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;';
+      // Render directo en #lightboxStage (0ms porque la imagen ya está en caché de navegador)
+      const img = document.createElement('img');
+      img.alt = `${item.categoryLabel} — Rodeo Studios`;
+      img.draggable = false;
+      img.decoding = 'async';
 
-      const displayImg = document.createElement('img');
-      displayImg.alt = `${item.categoryLabel} — Rodeo Studios`;
-      displayImg.draggable = false;
-      displayImg.src = item.thumbSrc || item.fullSrc || item.src;
-      stageWrap.appendChild(displayImg);
+      let triedFallback = false;
+      img.addEventListener('load', () => {
+        item.resolvedSrc = img.src;
+      }, { once: true });
 
-      const hdBadge = document.createElement('span');
-      hdBadge.textContent = 'Optimizando HD...';
-      hdBadge.style.cssText =
-        'position:absolute;bottom:12px;right:12px;padding:5px 11px;border-radius:999px;' +
-        'background:rgba(5,5,7,0.78);border:1px solid rgba(16,185,129,0.45);color:#10b981;' +
-        'font-size:0.72rem;font-weight:600;letter-spacing:0.03em;pointer-events:none;' +
-        'backdrop-filter:blur(8px);transition:opacity 0.18s ease;';
-      stageWrap.appendChild(hdBadge);
-
-      lightboxStage.innerHTML = '';
-      lightboxStage.appendChild(stageWrap);
-
-      preloadLightboxImage(item).then((loaded) => {
-        if (currentToken !== lightboxRenderToken) return;
-        if (loaded && loaded.resolvedSrc && displayImg.src !== loaded.resolvedSrc) {
-          displayImg.src = loaded.resolvedSrc;
+      img.addEventListener('error', () => {
+        if (!triedFallback && item.fallbackSrc && img.src !== item.fallbackSrc) {
+          triedFallback = true;
+          img.src = item.fallbackSrc;
         }
-        hdBadge.style.opacity = '0';
-        setTimeout(() => {
-          if (hdBadge.parentNode) hdBadge.remove();
-        }, 200);
       });
 
-      // Precargar inmediatamente las fotos vecinas (siguiente, anterior, +2, +3)
+      img.src = item.resolvedSrc || item.src;
+      lightboxStage.innerHTML = '';
+      lightboxStage.appendChild(img);
+
+      // Precargar y decodificar vecinas (+1, -1, +2) para navegación instantánea
       preloadNeighbors(safeIdx);
     };
 
@@ -1114,7 +1139,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const closeLightbox = () => {
       if (!lightbox) return;
-      lightboxRenderToken += 1;
       lightbox.classList.remove('open');
       lightbox.setAttribute('aria-hidden', 'true');
       if (lightboxStage) lightboxStage.innerHTML = '';
@@ -1175,45 +1199,64 @@ document.addEventListener('DOMContentLoaded', () => {
       }, { passive: true });
     }
 
-    // Inicializar portafolio con Stale-While-Revalidate (0ms si hay caché + actualización en segundo plano)
-    (async () => {
+    const initPortfolio = async () => {
       const cached = readPortfolioCache();
       if (cached) {
-        portfolioState.repo = cached.repo || PORTFOLIO_REPO;
-        portfolioState.branch = cached.branch || 'main';
+        portfolioState.repo = cached.repo;
+        portfolioState.branch = cached.branch;
         portfolioState.categories = cached.categories;
         selectCategory(portfolioState.categories[0].id);
 
         if (cached.isFresh) return;
 
-        // Refresco silencioso en segundo plano sin borrar lo que ya ve el usuario
-        const freshData = await fetchPortfolioFromGitTree();
-        if (freshData && freshData.categories.length > 0) {
-          portfolioState.repo = freshData.repo;
-          portfolioState.branch = freshData.branch;
-          portfolioState.categories = freshData.categories;
+        // Refresco silencioso en segundo plano sin borrar lo visible si falla la red/API
+        const fresh = await fetchPortfolioTree();
+        if (fresh && Array.isArray(fresh.categories) && fresh.categories.length > 0) {
+          portfolioState.repo = fresh.repo;
+          portfolioState.branch = fresh.branch;
+          portfolioState.categories = fresh.categories;
           writePortfolioCache();
-          const stillExists = freshData.categories.some((c) => c.id === portfolioState.activeCategoryId);
-          selectCategory(stillExists ? portfolioState.activeCategoryId : freshData.categories[0].id);
+          const stillExists = fresh.categories.some((c) => c.id === portfolioState.activeCategoryId);
+          selectCategory(stillExists ? portfolioState.activeCategoryId : fresh.categories[0].id);
         }
         return;
       }
 
       portfolioGrid.innerHTML = '<div class="portfolio-state-box">Cargando portafolio...</div>';
-      const treeData = await fetchPortfolioFromGitTree();
-      if (!treeData || treeData.categories.length === 0) {
-        if (portfolioCount) portfolioCount.textContent = 'Sin archivos detectados';
-        portfolioGrid.innerHTML =
-          '<div class="portfolio-state-box">Verifica que la carpeta <code>Portafolio/</code> exista en la raíz del repositorio con <code>Fotografía/</code>, <code>Flyers/</code> o <code>Video/videos.txt</code>.</div>';
+      const result = await fetchPortfolioTree();
+
+      if (!result || !Array.isArray(result.categories) || result.categories.length === 0) {
+        const isRateLimit = result && result.error === 'rate_limit';
+        if (portfolioCount) {
+          portfolioCount.textContent = isRateLimit ? 'Límite temporal de GitHub' : 'Sin archivos detectados';
+        }
+        portfolioGrid.innerHTML = '';
+        const box = document.createElement('div');
+        box.className = 'portfolio-state-box';
+        box.innerHTML = isRateLimit
+          ? 'GitHub limitó temporalmente las consultas desde tu conexión. Espera unos minutos o explora el archivo completo en Google Drive.'
+          : 'No se encontraron archivos en <code>Portafolio/</code>. Verifica que exista <code>Fotografía/</code>, <code>Flyers/</code> o <code>Video/videos.txt</code>.';
+
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn-ghost';
+        retryBtn.style.marginTop = '14px';
+        retryBtn.textContent = 'Reintentar carga';
+        retryBtn.addEventListener('click', () => initPortfolio());
+        box.appendChild(document.createElement('br'));
+        box.appendChild(retryBtn);
+        portfolioGrid.appendChild(box);
         return;
       }
 
-      portfolioState.repo = treeData.repo;
-      portfolioState.branch = treeData.branch;
-      portfolioState.categories = treeData.categories;
+      portfolioState.repo = result.repo;
+      portfolioState.branch = result.branch;
+      portfolioState.categories = result.categories;
       writePortfolioCache();
       selectCategory(portfolioState.categories[0].id);
-    })();
+    };
+
+    initPortfolio();
   }
 
   /* 6. FILTROS, BUSCADOR Y SELECCIÓN MÚLTIPLE EN TIENDA */
