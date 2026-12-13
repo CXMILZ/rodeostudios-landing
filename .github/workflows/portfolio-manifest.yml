@@ -1,0 +1,105 @@
+name: Optimizar Portafolio y Manifiesto
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'Portafolio/**'
+      - '.github/workflows/portfolio-manifest.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  optimize-and-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Pillow
+        run: pip install --quiet Pillow
+
+      - name: Comprimir imágenes y generar Portafolio/manifest.json
+        run: |
+          python3 - << 'EOF'
+          import os, json
+          from PIL import Image, ImageOps
+
+          root = "Portafolio"
+          max_side = 1800
+          size_threshold = 450 * 1024  # 450 KB
+          img_exts = {".jpg", ".jpeg", ".png", ".webp"}
+          files = []
+
+          if os.path.isdir(root):
+              for dirpath, dirnames, filenames in os.walk(root):
+                  dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
+                  for fn in sorted(filenames):
+                      if fn.startswith(".") or fn == "manifest.json":
+                          continue
+
+                      full_path = os.path.join(dirpath, fn)
+                      ext = os.path.splitext(fn)[1].lower()
+
+                      if ext in img_exts:
+                          try:
+                              file_size = os.path.getsize(full_path)
+                              with Image.open(full_path) as im:
+                                  im = ImageOps.exif_transpose(im)
+                                  w, h = im.size
+                                  needs_resize = max(w, h) > max_side
+                                  needs_compress = file_size > size_threshold
+
+                                  if needs_resize or needs_compress:
+                                      if needs_resize:
+                                          im.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+
+                                      icc = im.info.get("icc_profile")
+                                      save_kwargs = {"optimize": True}
+                                      if icc:
+                                          save_kwargs["icc_profile"] = icc
+
+                                      if ext in {".jpg", ".jpeg"}:
+                                          if im.mode not in ("RGB", "L"):
+                                              im = im.convert("RGB")
+                                          im.save(
+                                              full_path,
+                                              format="JPEG",
+                                              quality=85,
+                                              subsampling=0,
+                                              progressive=True,
+                                              **save_kwargs
+                                          )
+                                      elif ext == ".webp":
+                                          im.save(full_path, format="WEBP", quality=85, method=6, **save_kwargs)
+                                      elif ext == ".png":
+                                          im.save(full_path, format="PNG", compress_level=9, **save_kwargs)
+
+                                      new_size = os.path.getsize(full_path)
+                                      print(f"Optimizado: {full_path} ({file_size//1024}KB -> {new_size//1024}KB)")
+                          except Exception as e:
+                              print(f"Omitido {full_path}: {e}")
+
+                      rel = full_path.replace("\\", "/")
+                      files.append(rel)
+
+          files.sort()
+          os.makedirs(root, exist_ok=True)
+          with open(os.path.join(root, "manifest.json"), "w", encoding="utf-8") as f:
+              json.dump({"files": files}, f, ensure_ascii=False, indent=2)
+          print(f"Manifiesto actualizado con {len(files)} archivos.")
+          EOF
+
+      - name: Guardar cambios en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Portafolio/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: optimizar portafolio y manifiesto [skip ci]"
+            git push
+          fi
