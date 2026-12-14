@@ -9,7 +9,7 @@
     try {
       window.top.location = window.self.location;
     } catch (_) {
-      document.documentElement.style.display = 'none';
+      // No ocultar el documento si falla en visores embebidos
     }
   }
 
@@ -612,7 +612,6 @@ document.addEventListener('DOMContentLoaded', () => {
           if (!parsed || !Array.isArray(parsed.categories) || parsed.categories.length === 0) {
             continue;
           }
-          // Sanitizar rutas de caché vieja si venían con wsrv.nl
           const sanitizedCategories = parsed.categories.map((cat) => ({
             ...cat,
             items: (cat.items || []).map((item) => {
@@ -817,7 +816,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return categories;
     };
 
-    // Capa opcional 0-API: lee Portafolio/manifest.json si existe en el servidor
     const fetchPortfolioFromManifest = async () => {
       try {
         const res = await fetch(`Portafolio/manifest.json?t=${Math.floor(Date.now() / 60000)}`);
@@ -834,7 +832,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return null;
     };
 
-    // Capa principal GitHub: 1 sola petición al árbol completo
     const fetchPortfolioTree = async () => {
       const fromManifest = await fetchPortfolioFromManifest();
       if (fromManifest) return fromManifest;
@@ -871,7 +868,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return { error: rateLimited ? 'rate_limit' : 'not_found' };
     };
 
-    // Precarga y decodifica imágenes en RAM para apertura instantánea (0ms) en Lightbox
     const preloadPhotoItem = (item) => {
       if (!item || item.type !== 'photo') return Promise.resolve(null);
       const primaryUrl = item.resolvedSrc || item.src;
@@ -1102,7 +1098,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Render directo en #lightboxStage (0ms porque la imagen ya está en caché de navegador)
       const img = document.createElement('img');
       img.alt = `${item.categoryLabel} — Rodeo Studios`;
       img.draggable = false;
@@ -1124,7 +1119,6 @@ document.addEventListener('DOMContentLoaded', () => {
       lightboxStage.innerHTML = '';
       lightboxStage.appendChild(img);
 
-      // Precargar y decodificar vecinas (+1, -1, +2) para navegación instantánea
       preloadNeighbors(safeIdx);
     };
 
@@ -1209,7 +1203,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cached.isFresh) return;
 
-        // Refresco silencioso en segundo plano sin borrar lo visible si falla la red/API
         const fresh = await fetchPortfolioTree();
         if (fresh && Array.isArray(fresh.categories) && fresh.categories.length > 0) {
           portfolioState.repo = fresh.repo;
