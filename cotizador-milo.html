@@ -168,6 +168,17 @@
       outline: 1px solid var(--emerald);
       border-color: var(--emerald);
     }
+    input[readonly].floor-fixed {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      border-color: rgba(255, 255, 255, 0.06);
+      cursor: not-allowed;
+      user-select: none;
+    }
+    select:disabled, input:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
 
     .check-list {
       display: grid;
@@ -192,13 +203,89 @@
     .check-item strong { font-size: 0.85rem; display: block; color: var(--text); }
     .check-item small { font-size: 0.75rem; color: var(--muted); display: block; }
 
+    /* Ítems expandidos y colapsados */
     .item-row {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
+      width: 100%;
     }
+    .item-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .item-row-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .item-collapsed {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--emerald);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .item-collapsed:hover {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.07);
+    }
+    .item-collapsed-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .item-collapsed-badge {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .item-collapsed-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-collapsed-meta {
+      font-size: 0.78rem;
+      color: #6ee7b7;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .item-collapsed-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .picker-grid {
       display: grid;
       grid-template-columns: 1fr 1.2fr;
@@ -210,7 +297,7 @@
     }
     .item-top {
       display: grid;
-      grid-template-columns: 2fr 0.8fr 1fr 1fr auto;
+      grid-template-columns: 2fr 0.75fr 1fr 1fr auto;
       gap: 8px;
       align-items: end;
       margin-bottom: 8px;
@@ -676,7 +763,7 @@
     </div>
     <h1>Panel de Cotizaciones y Proyectos</h1>
     <p>Ingresa tu clave de acceso para gestionar cotizaciones, clientes y producción.</p>
-    <input type="password" id="pinInput" autocomplete="current-password" placeholder="Clave de acceso" style="margin-bottom: 12px;" onkeydown="if(event.key==='Enter') unlockPanel()" />
+    <input type="password" id="pinInput" autocomplete="current-password" style="margin-bottom: 12px;" onkeydown="if(event.key==='Enter') unlockPanel()" />
     <button id="btnUnlock" class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="unlockPanel()">Entrar</button>
     <p id="pinError" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px;"></p>
   </div>
@@ -797,30 +884,30 @@
           <div style="margin-bottom: 12px;">
             <label>Cliente guardado</label>
             <select id="savedClientsSelect" onchange="applySelectedClient()">
-              <option value="">— Seleccionar cliente o diligenciar nuevo —</option>
+              <option value=""></option>
             </select>
           </div>
 
           <div class="form-grid">
             <div>
               <label>Nombre del cliente</label>
-              <input type="text" id="clientName" maxlength="120" placeholder="Nombre o NN" oninput="renderAll()" />
+              <input type="text" id="clientName" maxlength="120" oninput="renderAll()" />
             </div>
             <div>
               <label>Marca o empresa</label>
-              <input type="text" id="clientBrand" maxlength="120" placeholder="Marca / negocio" oninput="renderAll()" />
+              <input type="text" id="clientBrand" maxlength="120" oninput="renderAll()" />
             </div>
             <div>
               <label>Documento / NIT</label>
-              <input type="text" id="clientDoc" maxlength="40" placeholder="CC, NIT o NN" oninput="renderAll()" />
+              <input type="text" id="clientDoc" maxlength="40" oninput="renderAll()" />
             </div>
             <div>
               <label>WhatsApp / Teléfono</label>
-              <input type="text" id="clientPhone" maxlength="40" placeholder="3XX XXX XXXX" oninput="renderAll()" />
+              <input type="text" id="clientPhone" maxlength="40" oninput="renderAll()" />
             </div>
             <div>
               <label>Correo electrónico</label>
-              <input type="email" id="clientEmail" maxlength="140" placeholder="correo@ejemplo.com" oninput="renderAll()" />
+              <input type="email" id="clientEmail" maxlength="140" oninput="renderAll()" />
             </div>
             <div>
               <label>Ciudad</label>
@@ -834,7 +921,7 @@
           <div class="form-grid">
             <div>
               <label>Nombre del proyecto</label>
-              <input type="text" id="projectName" maxlength="160" placeholder="Ej. Aftermovie y Foto" oninput="renderAll()" />
+              <input type="text" id="projectName" maxlength="160" oninput="renderAll()" />
             </div>
             <div>
               <label>Tiempo estimado de entrega</label>
@@ -891,7 +978,7 @@
               </div>
               <div>
                 <label>Referencia de comprobante</label>
-                <input type="text" id="paymentRef" maxlength="100" placeholder="Ej. Comprobante #8492" oninput="renderAll()" />
+                <input type="text" id="paymentRef" maxlength="100" oninput="renderAll()" />
               </div>
             </div>
 
@@ -904,7 +991,7 @@
                 </select>
               </div>
               <div>
-                <label>Estado Segundo Abono</label>
+                <label id="abono2StatusLabel">Estado Segundo Abono</label>
                 <select id="abono2Status" onchange="renderAll()">
                   <option value="PENDIENTE">PENDIENTE</option>
                   <option value="CONFIRMADO">CONFIRMADO</option>
@@ -919,7 +1006,7 @@
             <div class="summary-line"><span>Descuento:</span><span id="sumDiscount">$0</span></div>
             <div class="summary-total"><span>TOTAL COTIZACIÓN:</span><span id="sumTotal">$0</span></div>
             <div class="summary-line" style="margin-top: 8px;"><span id="lblAbono1">Abono 1:</span><strong id="valAbono1">$0</strong></div>
-            <div class="summary-line"><span id="lblAbono2">Abono 2:</span><strong id="valAbono2">$0</strong></div>
+            <div class="summary-line" id="rowAbono2Summary"><span id="lblAbono2">Abono 2:</span><strong id="valAbono2">$0</strong></div>
           </div>
         </div>
 
@@ -1075,7 +1162,7 @@
                   <td class="text-right" id="p2A1Val">$0</td>
                   <td class="text-right"><span id="p2A1Pill" class="status-pill pill-pending">PENDIENTE</span></td>
                 </tr>
-                <tr>
+                <tr id="p2RowAbono2">
                   <td><strong id="p2A2Name">Segundo Abono</strong></td>
                   <td class="text-right" id="p2A2Val">$0</td>
                   <td class="text-right"><span id="p2A2Pill" class="status-pill pill-pending">PENDIENTE</span></td>
@@ -1113,13 +1200,13 @@
   </div>
 
   <script>
-    // Protección Anti-Clickjacking (impide embeber este panel en iframes externos)
+    // Protección Anti-Clickjacking
     if (window.top !== window.self) {
       try { window.top.location = window.self.location; } catch (_) { document.documentElement.style.display = 'none'; }
     }
 
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWUTKhjqvvHHXX0hjK0rjPSswPERe5hTIhVqJ8xytX88qeSn9NG1pI9VvzbMrgwsu9/exec";
-    const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // Bloqueo automático tras 15 minutos sin actividad
+    const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 
     const CATALOGO_RODEO = [
       { label: "Fotografía de 15 años", name: "Fotografía de 15 años", desc: "Cobertura fotográfica de celebración de 15 años y edición de selección final", floor: 250000, price: 420000 },
@@ -1156,9 +1243,9 @@
     let items = [
       { name: CATALOGO_RODEO[6].name, desc: CATALOGO_RODEO[6].desc, qty: 1, floor: CATALOGO_RODEO[6].floor, price: CATALOGO_RODEO[6].price }
     ];
+    let activeItemIndex = 0;
     let activeDoc = "quote";
 
-    // Seguridad: almacén en memoria para textos dinámicos y control de sesión
     const WA_STORE = new Map();
     let failedPinAttempts = 0;
     let lockUntilTs = 0;
@@ -1381,6 +1468,7 @@
           price: Number(it.price || 0)
         }));
         itemFilters = items.map(() => "");
+        activeItemIndex = items.length - 1;
       }
 
       renderItemsForm();
@@ -1540,7 +1628,6 @@
           ${isSafeHttpUrl(p.folderUrl) ? ` · <a href="${escapeHtml(p.folderUrl)}" target="_blank" rel="noopener noreferrer" style="color:#6ee7b7; font-weight:700;">Abrir carpeta Drive ↗</a>` : ""}
         </div>
 
-        <!-- 1. SEMÁFORO PRE-INICIO Y DOCUMENTOS -->
         <div class="semaphore-grid">
           <div class="sem-item">
             <strong style="color:#6ee7b7;">✅ Aprobación de Cotización</strong>
@@ -1569,7 +1656,6 @@
           ${docsStatusHtml}
         </div>
 
-        <!-- 2. CRONÓMETRO / CONTROL DE TIEMPOS REALES -->
         <div class="summary-box" style="margin-bottom:14px;">
           <strong style="font-size:0.84rem; color:#6ee7b7; display:block; margin-bottom:8px;">Control de Ejecución y Tiempos Reales</strong>
           <div class="form-grid" style="font-size:0.8rem; margin-bottom:10px;">
@@ -1602,7 +1688,6 @@
           </div>
         </div>
 
-        <!-- 3. RONDAS DE CAMBIOS (2 -> 1 -> 0 + 3ra RONDA) -->
         <div class="summary-box" style="margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
             <strong style="font-size:0.84rem; color:#6ee7b7;">Control de Rondas de Cambios</strong>
@@ -1615,7 +1700,7 @@
 
           <div style="margin-top:10px; border-top:1px solid var(--border-subtle); padding-top:10px;">
             <label>Registrar solicitud de cambios del cliente</label>
-            <textarea id="roundDetailInput" maxlength="1000" rows="2" placeholder="Ej. Ajustar color en escena 2, recortar 4 segundos al inicio y cambiar texto final..."></textarea>
+            <textarea id="roundDetailInput" maxlength="1000" rows="2"></textarea>
 
             ${rondasDisp > 0 ? `
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
@@ -1650,7 +1735,6 @@
           </div>
         </div>
 
-        <!-- 4. LIQUIDACIÓN FINANCIERA, ABONOS Y ENTREGA -->
         <div class="summary-box">
           <strong style="font-size:0.84rem; color:#6ee7b7; display:block; margin-bottom:8px;">Liquidación Financiera y Entregables</strong>
           <div class="summary-line"><span>Valor inicial cotizado:</span><span>${fmtCOP(p.valorInicial)}</span></div>
@@ -1681,11 +1765,11 @@
 
           <div style="margin-bottom:8px;">
             <label>Enlace final de entregables en Drive (para el cliente)</label>
-            <input type="text" id="projDeliverableLink" maxlength="500" value="${escapeHtml(p.enlaceEntregables || "")}" placeholder="https://drive.google.com/..." />
+            <input type="text" id="projDeliverableLink" maxlength="500" value="${escapeHtml(p.enlaceEntregables || "")}" />
           </div>
           <div style="margin-bottom:10px;">
             <label>Notas internas de producción</label>
-            <textarea id="projInternalNotes" maxlength="2500" rows="2" placeholder="Observaciones técnicas, equipo usado, acuerdos...">${escapeHtml(p.notasInternas || "")}</textarea>
+            <textarea id="projInternalNotes" maxlength="2500" rows="2">${escapeHtml(p.notasInternas || "")}</textarea>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-secondary" onclick="saveProjectNotes('${escapeHtml(p.idProyecto)}')">Guardar enlace y notas</button>
@@ -1865,6 +1949,7 @@
         document.getElementById("lockScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
         resetIdleTimer();
+        toggleCustomScheme();
         renderItemsForm();
         renderAll();
       } catch (e) {
@@ -1878,7 +1963,7 @@
 
     function populateClientsDropdown() {
       const sel = document.getElementById("savedClientsSelect");
-      sel.innerHTML = '<option value="">— Seleccionar cliente o diligenciar nuevo —</option>';
+      sel.innerHTML = '<option value=""></option>';
       savedClients.forEach(c => {
         const opt = document.createElement("option");
         opt.value = c.id;
@@ -1964,21 +2049,52 @@
     function addItem() {
       items.push({ name: "", desc: "", qty: 1, floor: 0, price: 0 });
       itemFilters.push("");
+      activeItemIndex = items.length - 1;
       renderItemsForm();
       renderAll();
     }
 
-    function removeItem(idx) {
+    function expandItem(idx) {
+      if (activeItemIndex === idx) return;
+      activeItemIndex = idx;
+      renderItemsForm();
+    }
+
+    function removeItem(idx, evt) {
+      if (evt) evt.stopPropagation();
       if (items.length <= 1) return;
       items.splice(idx, 1);
       itemFilters.splice(idx, 1);
+      if (activeItemIndex >= items.length) {
+        activeItemIndex = items.length - 1;
+      } else if (idx < activeItemIndex) {
+        activeItemIndex -= 1;
+      }
       renderItemsForm();
       renderAll();
     }
 
+    function getCatalogMatches(filterText) {
+      const q = (filterText || "").trim().toLowerCase();
+      return CATALOGO_RODEO
+        .map((p, idx) => ({ ...p, idx }))
+        .filter(p => !q || p.label.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+    }
+
+    // Actualiza SOLO el select y el conteo sin reconstruir el input (evita perder el foco al escribir)
     function updateItemFilter(idx, val) {
       itemFilters[idx] = val || "";
-      renderItemsForm();
+      const matches = getCatalogMatches(itemFilters[idx]);
+      const sel = document.getElementById(`catalogSelect_${idx}`);
+      const countLbl = document.getElementById(`catalogCountLabel_${idx}`);
+      if (countLbl) {
+        countLbl.textContent = `Resultados (${matches.length}) — elegir para cargar`;
+      }
+      if (sel) {
+        sel.innerHTML = `<option value=""></option>` + matches.map(p =>
+          `<option value="${p.idx}">${escapeHtml(p.label)} (${fmtCOP(p.price)})</option>`
+        ).join("");
+      }
     }
 
     function applyCatalogPreset(idx, catalogIndexStr) {
@@ -2001,12 +2117,44 @@
       const box = document.getElementById("itemsContainer");
       box.innerHTML = "";
 
-      items.forEach((it, i) => {
-        const q = (itemFilters[i] || "").trim().toLowerCase();
-        const matches = CATALOGO_RODEO
-          .map((p, idx) => ({ ...p, idx }))
-          .filter(p => !q || p.label.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+      if (activeItemIndex < 0 || activeItemIndex >= items.length) {
+        activeItemIndex = items.length - 1;
+      }
 
+      items.forEach((it, i) => {
+        const isExpanded = (i === activeItemIndex);
+        const lineSub = Number(it.qty || 0) * Number(it.price || 0);
+
+        if (!isExpanded) {
+          const collapsed = document.createElement("div");
+          collapsed.className = "item-collapsed";
+          collapsed.setAttribute("role", "button");
+          collapsed.setAttribute("tabindex", "0");
+          collapsed.onclick = () => expandItem(i);
+          collapsed.onkeydown = (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              expandItem(i);
+            }
+          };
+
+          const titleLabel = it.name && it.name.trim() ? it.name.trim() : "Servicio sin definir";
+          collapsed.innerHTML = `
+            <div class="item-collapsed-info">
+              <span class="item-collapsed-badge">#${i + 1}</span>
+              <span class="item-collapsed-name">${escapeHtml(titleLabel)}</span>
+            </div>
+            <div class="item-collapsed-meta">${Number(it.qty || 1)} × ${fmtCOP(it.price)} = ${fmtCOP(lineSub)}</div>
+            <div class="item-collapsed-actions">
+              <button type="button" class="btn btn-secondary btn-xs" onclick="event.stopPropagation(); expandItem(${i})">Editar ▾</button>
+              ${items.length > 1 ? `<button type="button" class="btn btn-danger btn-xs" onclick="removeItem(${i}, event)" title="Eliminar">✕</button>` : ""}
+            </div>
+          `;
+          box.appendChild(collapsed);
+          return;
+        }
+
+        const matches = getCatalogMatches(itemFilters[i] || "");
         const selectOptions = matches.map(p =>
           `<option value="${p.idx}">${escapeHtml(p.label)} (${fmtCOP(p.price)})</option>`
         ).join("");
@@ -2015,15 +2163,19 @@
         const div = document.createElement("div");
         div.className = "item-row";
         div.innerHTML = `
+          <div class="item-row-header">
+            <span class="item-row-title">Editando ítem #${i + 1} de ${items.length}</span>
+            ${items.length > 1 ? `<span style="font-size:0.74rem; color:var(--muted);">Toca otro ítem arriba para desplegarlo</span>` : ""}
+          </div>
           <div class="picker-grid">
             <div>
               <label>Indexador / Buscar servicio</label>
-              <input type="text" maxlength="80" value="${escapeHtml(itemFilters[i] || "")}" placeholder="Ej. Aftermovie, drones, 15 años..." oninput="updateItemFilter(${i}, this.value)" />
+              <input type="text" id="filterInput_${i}" maxlength="80" value="${escapeHtml(itemFilters[i] || "")}" oninput="updateItemFilter(${i}, this.value)" />
             </div>
             <div>
-              <label>Resultados (${matches.length}) — elegir para cargar</label>
-              <select onchange="applyCatalogPreset(${i}, this.value)">
-                <option value="">— Seleccionar servicio o producto —</option>
+              <label id="catalogCountLabel_${i}">Resultados (${matches.length}) — elegir para cargar</label>
+              <select id="catalogSelect_${i}" onchange="applyCatalogPreset(${i}, this.value)">
+                <option value=""></option>
                 ${selectOptions}
               </select>
             </div>
@@ -2031,36 +2183,43 @@
           <div class="item-top">
             <div>
               <label>Servicio / Producto #${i + 1}</label>
-              <input type="text" maxlength="140" value="${escapeHtml(it.name)}" placeholder="Nombre del servicio o producto" oninput="updateItem(${i}, 'name', this.value)" />
+              <input type="text" maxlength="140" value="${escapeHtml(it.name)}" oninput="updateItem(${i}, 'name', this.value)" />
             </div>
             <div>
               <label>Cant.</label>
               <input type="number" min="1" max="999" value="${it.qty}" oninput="updateItem(${i}, 'qty', this.value)" />
             </div>
             <div>
-              <label>Precio piso</label>
-              <input type="number" min="0" value="${it.floor}" oninput="updateItem(${i}, 'floor', this.value)" />
+              <label>Precio piso (fijo)</label>
+              <input type="number" class="floor-fixed" value="${it.floor}" readonly tabindex="-1" />
             </div>
             <div>
               <label>Valor unit. ($)</label>
               <input type="number" min="0" value="${it.price}" oninput="updateItem(${i}, 'price', this.value)" />
-              ${belowFloor ? '<div class="floor-alert">Debajo de tu piso</div>' : ''}
+              <div id="floorAlert_${i}" class="floor-alert ${belowFloor ? "" : "hidden"}">Debajo de tu piso</div>
             </div>
-            <button class="btn btn-danger" onclick="removeItem(${i})" title="Eliminar">✕</button>
+            <button type="button" class="btn btn-danger" onclick="removeItem(${i}, event)" title="Eliminar">✕</button>
           </div>
           <div>
             <label>Alcance / entregables</label>
-            <input type="text" maxlength="350" value="${escapeHtml(it.desc)}" placeholder="Detalle breve de lo que incluye" oninput="updateItem(${i}, 'desc', this.value)" />
+            <input type="text" maxlength="350" value="${escapeHtml(it.desc)}" oninput="updateItem(${i}, 'desc', this.value)" />
           </div>
         `;
         box.appendChild(div);
       });
     }
 
+    // Actualiza estado y alertas sin reconstruir los inputs activos (no pierde el foco)
     function updateItem(idx, field, value) {
+      if (field === "floor") return;
       items[idx][field] = (field === "name" || field === "desc") ? value : Number(value || 0);
-      if (field === "price" || field === "floor") {
-        renderItemsForm();
+      if (field === "price") {
+        const it = items[idx];
+        const belowFloor = Number(it.price) > 0 && Number(it.floor) > 0 && Number(it.price) < Number(it.floor);
+        const alertEl = document.getElementById(`floorAlert_${idx}`);
+        if (alertEl) {
+          alertEl.classList.toggle("hidden", !belowFloor);
+        }
       }
       renderAll();
     }
@@ -2071,9 +2230,22 @@
       const lbl = document.getElementById("customSchemeLabel");
       if (scheme === "custom_pct" || scheme === "custom_val") {
         box.classList.remove("hidden");
-        lbl.textContent = scheme === "custom_pct" ? "% Primer Abono (ej. 35)" : "Monto Primer Abono en $ COP";
+        lbl.textContent = scheme === "custom_pct" ? "% Primer Abono" : "Monto Primer Abono en $ COP";
       } else {
         box.classList.add("hidden");
+      }
+
+      const isSinglePayment = (scheme === "100");
+      const abono2Sel = document.getElementById("abono2Status");
+      const abono2Lbl = document.getElementById("abono2StatusLabel");
+      if (abono2Sel) {
+        abono2Sel.disabled = isSinglePayment;
+        if (isSinglePayment) {
+          abono2Sel.value = "PENDIENTE";
+        }
+      }
+      if (abono2Lbl) {
+        abono2Lbl.style.opacity = isSinglePayment ? "0.45" : "1";
       }
     }
 
@@ -2112,6 +2284,7 @@
       const scheme = document.getElementById("paymentScheme").value;
       const customVal = Number(document.getElementById("customSchemeValue").value || 0);
       let a1 = 0, a2 = 0, a1Label = "Abono 1", a2Label = "Abono 2";
+      const isSinglePayment = (scheme === "100");
 
       if (scheme === "50_50") {
         a1 = total * 0.5; a2 = total * 0.5;
@@ -2119,7 +2292,7 @@
       } else if (scheme === "60_40") {
         a1 = total * 0.6; a2 = total * 0.4;
         a1Label = "Primer Abono (60%)"; a2Label = "Segundo Abono (40%)";
-      } else if (scheme === "100") {
+      } else if (isSinglePayment) {
         a1 = total; a2 = 0;
         a1Label = "Pago Único (100%)"; a2Label = "Saldo restante";
       } else if (scheme === "custom_pct") {
@@ -2135,7 +2308,7 @@
         a2Label = "Segundo Abono (Saldo)";
       }
 
-      return { subtotal, priorityFee, discount, total, a1, a2, a1Label, a2Label, pct };
+      return { subtotal, priorityFee, discount, total, a1, a2, a1Label, a2Label, pct, isSinglePayment };
     }
 
     function renderAll() {
@@ -2164,6 +2337,7 @@
       document.getElementById("lblAbono2").textContent = t.a2Label + ":";
       document.getElementById("valAbono1").textContent = fmtCOP(t.a1);
       document.getElementById("valAbono2").textContent = fmtCOP(t.a2);
+      document.getElementById("rowAbono2Summary").classList.toggle("hidden", t.isSinglePayment);
 
       // PDF 1
       document.getElementById("p1Badge").textContent = `${code} · ${ver}`;
@@ -2200,6 +2374,7 @@
       document.getElementById("p2A2Name").textContent = t.a2Label;
       document.getElementById("p2A1Val").textContent = fmtCOP(t.a1);
       document.getElementById("p2A2Val").textContent = fmtCOP(t.a2);
+      document.getElementById("p2RowAbono2").classList.toggle("hidden", t.isSinglePayment);
 
       const pill1 = document.getElementById("p2A1Pill");
       pill1.textContent = s1;
@@ -2257,7 +2432,7 @@
         prioridadPct: totals.pct,
         esquemaPago: document.getElementById("paymentScheme").value,
         abono1Estado: document.getElementById("abono1Status").value,
-        abono2Estado: document.getElementById("abono2Status").value,
+        abono2Estado: totals.isSinglePayment ? "NO_APLICA" : document.getElementById("abono2Status").value,
         referenciaPago: sanitizeForSheet(document.getElementById("paymentRef").value, 100),
         reglasDocs: {
           datos: document.getElementById("ruleDatos").checked,
