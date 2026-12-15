@@ -165,6 +165,53 @@ document.addEventListener('DOMContentLoaded', () => {
     preloader.classList.add('hidden');
   }
 
+  /* 1B. VIDEO AMBIENTAL RESPONSIVO EN EL HERO (HORIZONTAL / VERTICAL SIN FRENAR LA WEB) */
+  const heroAmbientVideo = document.getElementById('heroAmbientVideo');
+  if (heroAmbientVideo) {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = navigator.connection && navigator.connection.saveData;
+
+    if (!prefersReduced && !saveData) {
+      const isMobilePortrait = window.matchMedia('(max-width: 820px)').matches;
+      const chosenSrc = isMobilePortrait
+        ? heroAmbientVideo.dataset.srcMobile
+        : heroAmbientVideo.dataset.srcDesktop;
+
+      if (chosenSrc) {
+        const loadHeroVideo = () => {
+          heroAmbientVideo.src = chosenSrc;
+          heroAmbientVideo.load();
+
+          heroAmbientVideo.addEventListener('loadeddata', () => {
+            heroAmbientVideo.classList.add('is-ready');
+            const p = heroAmbientVideo.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }, { once: true });
+
+          if ('IntersectionObserver' in window) {
+            const videoObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  heroAmbientVideo.play().catch(() => {});
+                } else {
+                  heroAmbientVideo.pause();
+                }
+              });
+            }, { threshold: 0.05 });
+
+            videoObserver.observe(heroAmbientVideo);
+          }
+        };
+
+        if (document.readyState === 'complete') {
+          setTimeout(loadHeroVideo, 120);
+        } else {
+          window.addEventListener('load', () => setTimeout(loadHeroVideo, 120), { once: true });
+        }
+      }
+    }
+  }
+
   /* 2. TOP BANNER ROTATIVO DE IMÁGENES */
   const bannerTrack = document.getElementById('bannerTrack');
   if (bannerTrack) {
@@ -451,18 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* 5E. PORTAFOLIO DINÁMICO DIRECTO (CARGA RÁPIDA + PRECARGA LIGHTBOX 0ms + ANTIBLOQUEO API):
-     Estructura esperada en el repositorio:
-       Portafolio/
-         Fotografía/
-           Eventos/          (fotos .jpg/.png/.webp)
-           Gastronomía/      (fotos)
-           Moda y Retratos/  (fotos)
-           Party/            (fotos)
-         Flyers/             (fotos de flyers directamente adentro)
-         Video/
-           videos.txt        (enlaces de YouTube, 1 por línea, sin subcategorías)
-     ========================================================================== */
+  /* 5E. PORTAFOLIO DINÁMICO DIRECTO */
   const portfolioGrid = document.getElementById('portfolioGrid');
   if (portfolioGrid) {
     const detectRepoSlug = () => {
@@ -485,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const PORTFOLIO_REPO = detectRepoSlug();
     const PORTFOLIO_CACHE_KEY = 'rodeo_portfolio_tree_cache_v6';
     const PORTFOLIO_BACKUP_KEY = 'rodeo_portfolio_tree_backup_v6';
-    const PORTFOLIO_CACHE_TTL_MS = 20 * 60 * 1000; // 20 min SWR
+    const PORTFOLIO_CACHE_TTL_MS = 20 * 60 * 1000;
 
     const categoryBar = document.getElementById('portfolioCategoryBar');
     const portfolioCount = document.getElementById('portfolioCount');
@@ -512,7 +548,6 @@ document.addEventListener('DOMContentLoaded', () => {
       lightboxIndex: 0
     };
 
-    // Caché en RAM de imágenes ya decodificadas para apertura 0ms en Lightbox
     const preloadedImagePromises = new Map();
 
     const normalizeKey = (str) => {
